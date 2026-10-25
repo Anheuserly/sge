@@ -480,8 +480,8 @@ export const pricingPlans: PricingTier[] = [
   },
   {
     id: "silver",
-    name: "Business Starter",
-    badge: "Business Workspace",
+    name: "Silver Partner",
+    badge: "Business Starter",
     badgeColor: "#64748b",
     target: "For independent MEP technicians, electricians, HVAC consultants & building service contractors.",
     teamCapacity: "Business Owner + 5 Users Team (6 Seats)",
@@ -503,13 +503,13 @@ export const pricingPlans: PricingTier[] = [
       "Verified business profile across the central service directory",
       "Standard SGE operational support (+91 93102 86848)"
     ],
-    ctaText: "Choose in One App",
+    ctaText: "Join Silver",
     ctaLink: "https://amcmep.in/login"
   },
   {
     id: "gold",
-    name: "Business Growth",
-    badge: "Recommended",
+    name: "Gold Partner",
+    badge: "Business Growth • Recommended",
     badgeColor: "#0f172a",
     target: "For architecture studios, turnkey interior firms, MEP contracting agencies, HVAC specialists & fire protection firms.",
     teamCapacity: "Business Owner + 10 Users Team (11 Seats)",
@@ -520,7 +520,7 @@ export const pricingPlans: PricingTier[] = [
     description: "Expanded team collaboration workspace with priority lead distribution, live operational readings, and digital signature sign-offs.",
     features: [
       "11 Active Team Seats (Business Owner + 10 Staff Members)",
-      "All Business Starter features included",
+      "All Silver Partner features included",
       "Higher seat capacity for expanding field service teams",
       "Priority listing placement in local service directory & client inquiries",
       "MEP Plant Health Check with live electrical & pressure readings (V, A, Bar, °C)",
@@ -531,13 +531,13 @@ export const pricingPlans: PricingTier[] = [
       "Digital document archive with exportable service records",
       "Priority business support desk for operational queries"
     ],
-    ctaText: "Choose in One App",
+    ctaText: "Join Gold",
     ctaLink: "https://amcmep.in/login"
   },
   {
     id: "platinum",
-    name: "Business Enterprise",
-    badge: "Enterprise Grade",
+    name: "Platinum Partner",
+    badge: "Business Enterprise",
     badgeColor: "#09131f",
     target: "For large construction & MEP contracting enterprises, multi-city architectural studios & facility management corporations.",
     teamCapacity: "Business Owner + 15 Users Team (16 Seats)",
@@ -547,7 +547,7 @@ export const pricingPlans: PricingTier[] = [
     description: "Full enterprise power with 16 team seats, multi-branch tracking, custom co-branding, and dedicated account manager.",
     features: [
       "16 Active Team Seats (Business Owner + 15 Staff Members)",
-      "All Business Growth features included",
+      "All Gold Partner features included",
       "Maximum team capacity for multi-team contractors & MEP enterprises",
       "Priority allocation for commercial complexes, industrial plants & IT parks",
       "Multi-site facility asset registry across multiple properties",
@@ -557,7 +557,31 @@ export const pricingPlans: PricingTier[] = [
       "Dedicated SGE business account manager for onboarding and operational assistance",
       "24x7 VIP operational escalation helpline"
     ],
-    ctaText: "Choose in One App",
+    ctaText: "Join Platinum",
+    ctaLink: "https://amcmep.in/login"
+  },
+  {
+    id: "unlimited",
+    name: "Enterprise Unlimited",
+    badge: "Unlimited Scale • No Limits",
+    badgeColor: "#7c3aed",
+    target: "For national facility corporations, large EPC conglomerates, multi-state service networks & unlimited team organizations.",
+    teamCapacity: "Unlimited Team Seats (∞ No Limits)",
+    isFree: false,
+    priceMonthlyINR: 9999,
+    priceMonthlyUSD: 129,
+    description: "Maximum operational freedom with unlimited team members, unlimited marketplace listings, SLA compliance, and dedicated engineering hotline.",
+    features: [
+      "Unlimited Team Seats (∞ No limitations on staff accounts)",
+      "All Platinum Partner features included",
+      "Unlimited marketplace products, services & equipment listings",
+      "Enterprise DataHub sync with custom API & webhooks",
+      "Multi-branch organizational routing & team duty management",
+      "Custom company domain & white-label report exports",
+      "Dedicated senior SGE solutions architect & account manager",
+      "24x7 VIP operational escalation helpline & SLA compliance guarantee"
+    ],
+    ctaText: "Get Unlimited",
     ctaLink: "https://amcmep.in/login"
   }
 ];
