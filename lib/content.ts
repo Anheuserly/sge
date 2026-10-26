@@ -480,7 +480,7 @@ export const pricingPlans: PricingTier[] = [
   },
   {
     id: "silver",
-    name: "Silver Partner",
+    name: "Silver",
     badge: "Business Starter",
     badgeColor: "#64748b",
     target: "For independent MEP technicians, electricians, HVAC consultants & building service contractors.",
@@ -503,12 +503,12 @@ export const pricingPlans: PricingTier[] = [
       "Verified business profile across the central service directory",
       "Standard SGE operational support (+91 93102 86848)"
     ],
-    ctaText: "Join Silver",
+    ctaText: "Choose Silver",
     ctaLink: "https://amcmep.in/login"
   },
   {
     id: "gold",
-    name: "Gold Partner",
+    name: "Gold",
     badge: "Business Growth • Recommended",
     badgeColor: "#0f172a",
     target: "For architecture studios, turnkey interior firms, MEP contracting agencies, HVAC specialists & fire protection firms.",
@@ -520,7 +520,7 @@ export const pricingPlans: PricingTier[] = [
     description: "Expanded team collaboration workspace with priority lead distribution, live operational readings, and digital signature sign-offs.",
     features: [
       "11 Active Team Seats (Business Owner + 10 Staff Members)",
-      "All Silver Partner features included",
+      "All Silver features included",
       "Higher seat capacity for expanding field service teams",
       "Priority listing placement in local service directory & client inquiries",
       "MEP Plant Health Check with live electrical & pressure readings (V, A, Bar, °C)",
@@ -531,12 +531,12 @@ export const pricingPlans: PricingTier[] = [
       "Digital document archive with exportable service records",
       "Priority business support desk for operational queries"
     ],
-    ctaText: "Join Gold",
+    ctaText: "Choose Gold",
     ctaLink: "https://amcmep.in/login"
   },
   {
     id: "platinum",
-    name: "Platinum Partner",
+    name: "Platinum",
     badge: "Business Enterprise",
     badgeColor: "#09131f",
     target: "For large construction & MEP contracting enterprises, multi-city architectural studios & facility management corporations.",
@@ -547,7 +547,7 @@ export const pricingPlans: PricingTier[] = [
     description: "Full enterprise power with 16 team seats, multi-branch tracking, custom co-branding, and dedicated account manager.",
     features: [
       "16 Active Team Seats (Business Owner + 15 Staff Members)",
-      "All Gold Partner features included",
+      "All Gold features included",
       "Maximum team capacity for multi-team contractors & MEP enterprises",
       "Priority allocation for commercial complexes, industrial plants & IT parks",
       "Multi-site facility asset registry across multiple properties",
@@ -557,7 +557,7 @@ export const pricingPlans: PricingTier[] = [
       "Dedicated SGE business account manager for onboarding and operational assistance",
       "24x7 VIP operational escalation helpline"
     ],
-    ctaText: "Join Platinum",
+    ctaText: "Choose Platinum",
     ctaLink: "https://amcmep.in/login"
   },
   {
@@ -573,7 +573,7 @@ export const pricingPlans: PricingTier[] = [
     description: "Maximum operational freedom with unlimited team members, unlimited marketplace listings, SLA compliance, and dedicated engineering hotline.",
     features: [
       "Unlimited Team Seats (∞ No limitations on staff accounts)",
-      "All Platinum Partner features included",
+      "All Platinum features included",
       "Unlimited marketplace products, services & equipment listings",
       "Enterprise DataHub sync with custom API & webhooks",
       "Multi-branch organizational routing & team duty management",
