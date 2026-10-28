@@ -61,7 +61,14 @@ Shree Ganesh Enterprises delivers turnkey design, supply, installation, testing,
 - **QR-Code Asset Tagging:** Weatherproof QR stickers affixed to chillers, pumps, and electrical panels allowing technicians and clients to scan and view full machine repair history and telemetry on-site.
 - **Offline Field Mode:** Allows field engineers to capture photos and log maintenance telemetry in basements without signal; auto-syncs when cellular signal returns.
 
-## 5. Primary Web Navigation Links
+## 5. Commercial Membership & Pricing Plans
+- **Client Access (100% Free Forever):** For building owners, RWAs, and facility managers to raise tickets, track engineers, review PPM reports, and pay via UPI QR.
+- **Silver (Badge: STARTUP MEP):** ₹2,100/mo (₹22,680/yr). 6 team seats, GST invoicing, BOQ quotation builder, digital PPM logs, verified directory listing.
+- **Gold (Badge: MOST POPULAR):** ₹3,999/mo (₹43,189/yr). 11 team seats, unlimited project leads, electrical/pressure telemetry readings (V, A, Bar, °C), customer digital signature.
+- **Platinum (Badge: ENTERPRISE):** ₹4,999/mo (₹53,989/yr). 16 team seats, multi-site facility registry, custom company branding on A4 PDFs, dedicated account manager.
+- **Enterprise Unlimited (Badge: UNLIMITED SCALE):** ₹9,999/mo (₹99,999/yr). Unlimited team seats, DataHub API sync & webhooks, white-label exports, 24x7 VIP SLA escalation.
+
+## 6. Primary Web Navigation Links
 - Home: https://sge.org.in
 - Academy & Masterclasses: https://sge.org.in/academy
 - Engineering Services: https://sge.org.in/services

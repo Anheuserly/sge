@@ -150,14 +150,16 @@ export default function PricingPage() {
               {/* Badge Tag */}
               <div style={{ marginBottom: '0.65rem' }}>
                 <span style={{
-                  backgroundColor: tier.isFree ? 'rgba(22, 163, 74, 0.1)' : 'rgba(15, 23, 42, 0.08)',
-                  color: tier.isFree ? '#16a34a' : 'var(--navy)',
+                  backgroundColor: `${tier.badgeColor}15`,
+                  color: tier.badgeColor,
+                  border: `1px solid ${tier.badgeColor}35`,
                   padding: '3px 10px',
                   borderRadius: '16px',
                   fontSize: '0.7rem',
                   fontWeight: 800,
                   textTransform: 'uppercase',
-                  letterSpacing: '0.4px'
+                  letterSpacing: '0.4px',
+                  display: 'inline-block'
                 }}>
                   {tier.badge}
                 </span>

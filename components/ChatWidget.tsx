@@ -48,7 +48,7 @@ export default function ChatWidget() {
       text: "Thanks for reaching out! Saini Global Engineering (SGE) provides turnkey MEP engineering, AMC, and Fire Safety solutions across India. For custom projects or emergency inquiries, please email contact@sge.org.in or explore our sections below.",
       links: [
         { label: "Explore Services", url: "/services" },
-        { label: "Partner Plans", url: "/pricing" },
+        { label: "Pricing Plans", url: "/pricing" },
         { label: "Contact Us", url: "/team" },
       ],
     };
@@ -89,10 +89,10 @@ export default function ChatWidget() {
     ) {
       botResponse = {
         sender: "bot",
-        text: "SGE offers three partner membership tiers for MEP vendors and contractors:\n\n• Silver (₹4,999/mo): Up to 15 verified project leads, standard directory listing, QR asset tag access.\n• Gold (₹11,999/mo - Popular): Unlimited project leads, verified trust badge, 24/7 priority SLA dispatch, portfolio showcase.\n• Platinum (₹24,999/mo): Dedicated key account manager, pan-India enterprise lead dispatch, offline sync license, and custom brand profile.",
+        text: "SGE provides transparent workspace plans for MEP contractors and businesses:\n\n• Silver (₹2,100/mo or ₹22,680/yr - STARTUP MEP): 6 team seats, verified local leads, GST billing, and digital PPM logs.\n• Gold (₹3,999/mo or ₹43,189/yr - MOST POPULAR): 11 team seats, unlimited leads, telemetry health checks, and priority placement.\n• Platinum (₹4,999/mo or ₹53,989/yr - ENTERPRISE): 16 team seats, multi-site registry, custom branding, and dedicated account manager.\n• Enterprise Unlimited (₹9,999/mo or ₹99,999/yr - UNLIMITED SCALE): Unlimited staff seats, DataHub API sync, and VIP 24x7 support.",
         links: [
           { label: "View Pricing Details", url: "/pricing" },
-          { label: "Join Network", url: "/partner" },
+          { label: "Explore Platform", url: "/activity" },
         ],
       };
     } else if (

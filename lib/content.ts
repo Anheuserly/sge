@@ -490,7 +490,7 @@ export const pricingPlans: PricingTier[] = [
   {
     id: "silver",
     name: "Silver",
-    badge: "Business Starter",
+    badge: "STARTUP MEP",
     badgeColor: "#64748b",
     target: "For independent MEP technicians, electricians, HVAC consultants & building service contractors.",
     teamCapacity: "Business Owner + 5 Users Team (6 Seats)",
@@ -518,8 +518,8 @@ export const pricingPlans: PricingTier[] = [
   {
     id: "gold",
     name: "Gold",
-    badge: "Business Growth • Recommended",
-    badgeColor: "#0f172a",
+    badge: "MOST POPULAR",
+    badgeColor: "#d97706",
     target: "For architecture studios, turnkey interior firms, MEP contracting agencies, HVAC specialists & fire protection firms.",
     teamCapacity: "Business Owner + 10 Users Team (11 Seats)",
     isFree: false,
@@ -546,8 +546,8 @@ export const pricingPlans: PricingTier[] = [
   {
     id: "platinum",
     name: "Platinum",
-    badge: "Business Enterprise",
-    badgeColor: "#09131f",
+    badge: "ENTERPRISE",
+    badgeColor: "#0f172a",
     target: "For large construction & MEP contracting enterprises, multi-city architectural studios & facility management corporations.",
     teamCapacity: "Business Owner + 15 Users Team (16 Seats)",
     isFree: false,
@@ -572,7 +572,7 @@ export const pricingPlans: PricingTier[] = [
   {
     id: "unlimited",
     name: "Enterprise Unlimited",
-    badge: "Unlimited Scale • No Limits",
+    badge: "UNLIMITED SCALE",
     badgeColor: "#7c3aed",
     target: "For national facility corporations, large EPC conglomerates, multi-state service networks & unlimited team organizations.",
     teamCapacity: "Unlimited Team Seats (∞ No Limits)",

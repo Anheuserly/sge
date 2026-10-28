@@ -93,7 +93,30 @@ To educate the next generation of engineers and help MEP contractors build susta
 
 ---
 
-## Contact & Corporate Verification
+## 6. Commercial Membership & Pricing Tiers
+- **Client Access (100% Free Forever):**
+  - Target: Building owners, architects, facility managers, commercial tenants.
+  - Features: Raise repair tickets, live engineer tracking, view before/after photo logs, review digital PPM reports, instant UPI scan-to-pay.
+- **Silver (Badge: STARTUP MEP):**
+  - Pricing: ₹2,100/mo (₹22,680/yr billed annually).
+  - Capacity: 6 team seats (Owner + 5 staff).
+  - Features: Role-based permissions, GST tax invoicing (SAC 998717), BOQ builder, digital PPM inspection reports, direct client communication, verified listing.
+- **Gold (Badge: MOST POPULAR):**
+  - Pricing: ₹3,999/mo (₹43,189/yr billed annually).
+  - Capacity: 11 team seats (Owner + 10 staff).
+  - Features: Unlimited project inquiries, plant health checks with live electrical & pressure telemetry (V, A, Bar, °C), Work Completion Reports (WCR) with customer digital signatures, technician duty status tracker.
+- **Platinum (Badge: ENTERPRISE):**
+  - Pricing: ₹4,999/mo (₹53,989/yr billed annually).
+  - Capacity: 16 team seats (Owner + 15 staff).
+  - Features: Multi-property asset registry, custom co-branding on reports, emergency 45-min SLA templates, revenue export (CSV/Excel), dedicated account manager, 24x7 VIP helpline.
+- **Enterprise Unlimited (Badge: UNLIMITED SCALE):**
+  - Pricing: ₹9,999/mo (₹99,999/yr billed annually).
+  - Capacity: Unlimited team seats (∞ No Limits).
+  - Features: Unlimited marketplace listings, Enterprise DataHub API sync & webhooks, multi-branch routing, white-label report exports, dedicated senior solutions architect.
+
+---
+
+## 7. Contact & Corporate Verification
 - **Registered Office:** Plot No 535, Second Floor, Left Side, Khasra No. 60, 128-D21, Chattarpur Pahadi, New Delhi, Delhi 110074, India
 - **GSTIN / UIN:** 07ITNPS4205M1ZZ
 - **Official Portal:** https://sge.org.in
