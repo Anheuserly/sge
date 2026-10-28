@@ -3,6 +3,7 @@ import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
 import CatalogSlider from "@/components/CatalogSlider";
 import ClientMarquee from "@/components/ClientMarquee";
+import HeroSection from "@/components/HeroSection";
 
 import { company, appLinks, homeContent, heroMetrics } from "@/lib/content";
 import { createProductJsonLd } from "@/lib/merchant-schema";
@@ -43,63 +44,8 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdProducts) }}
       />
       
-      {/* Modern & Clean Hero Section */}
-      <section style={{ backgroundColor: '#09131f', color: 'white', padding: '3.5rem 0 3rem', borderBottom: '1px solid #1e293b' }}>
-        <div className="container" style={{ maxWidth: '920px', textAlign: 'center' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', backgroundColor: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.12)', padding: '5px 14px', borderRadius: '30px', marginBottom: '1.25rem' }}>
-            <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--brand)' }}></span>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#e2e8f0', letterSpacing: '0.5px' }}>
-              {homeContent.hero.badge}
-            </span>
-          </div>
-
-          <h1 style={{ fontSize: 'clamp(1.9rem, 3.8vw, 3rem)', fontWeight: 800, lineHeight: 1.2, marginBottom: '1rem', fontFamily: 'var(--font-heading)', color: '#ffffff' }}>
-            {homeContent.hero.title}
-          </h1>
-
-          <p style={{ fontSize: '1.02rem', color: '#94a3b8', lineHeight: 1.65, marginBottom: '2rem', maxWidth: '720px', margin: '0 auto 2rem' }}>
-            {homeContent.hero.subtitle}
-          </p>
-
-          {/* Action Buttons & App Download */}
-          <div style={{ display: 'flex', gap: '0.85rem', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginBottom: '2rem' }}>
-            <a
-              href="https://amcmep.in/?utm_source=sge&utm_medium=cta&utm_campaign=platform"
-              target="_blank"
-              rel="noreferrer"
-              style={{
-                padding: '0.75rem 1.6rem',
-                backgroundColor: 'var(--brand)',
-                color: 'white',
-                borderRadius: '8px',
-                fontWeight: 700,
-                textDecoration: 'none',
-                fontSize: '0.92rem',
-                boxShadow: '0 4px 12px rgba(200, 24, 29, 0.3)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <span>Launch AMC MEP Platform</span>
-              <span>↗</span>
-            </a>
-            <Link href="/about-platform" style={{ padding: '0.75rem 1.4rem', backgroundColor: '#1e293b', color: '#f1f5f9', border: '1px solid #334155', borderRadius: '8px', fontWeight: 700, textDecoration: 'none', fontSize: '0.92rem' }}>
-              About the Platform
-            </Link>
-            <Link href="/pricing" style={{ padding: '0.75rem 1.4rem', backgroundColor: '#1e293b', color: '#f1f5f9', border: '1px solid #334155', borderRadius: '8px', fontWeight: 700, textDecoration: 'none', fontSize: '0.92rem' }}>
-              Pricing &amp; Plans
-            </Link>
-          </div>
-
-          {/* Clean Key Metrics Bar */}
-          <div style={{ display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1.5rem', borderTop: '1px solid #1e293b', paddingTop: '1.5rem', color: '#cbd5e1', fontSize: '0.85rem' }}>
-            {heroMetrics.map((metric, mIdx) => (
-              <span key={mIdx}>{metric.icon} <strong>{metric.value}</strong> {metric.label}</span>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Smarter, Dynamic 2-Column Hero Section with Live Telemetry Showcase */}
+      <HeroSection />
 
       <ClientMarquee />
 
