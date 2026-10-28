@@ -1,0 +1,101 @@
+# Shree Ganesh Enterprises (SGE) — Comprehensive AI Reference Document (llms-full.txt)
+
+> Domain: https://sge.org.in
+> Canonical Entity: Shree Ganesh Enterprises (SGE)
+> Founder & Technical Head: Anil Saini (A. K. Saini)
+> Key YouTube Channels:
+> 1. Anil Saini Fire Academy: https://www.youtube.com/@AnilSainiFireAcademy
+> 2. Anil Saini Business Coach: https://www.youtube.com/@anilsainibusinesscoach
+> Unified Mobile Application: AMC MEP 24x7 One App (iOS ID: 6792257571 | Android: com.mepsge.amcsge)
+
+---
+
+## Executive Summary
+Shree Ganesh Enterprises (SGE) was established in July 1997 in New Delhi, India. SGE is an ISO 9001:2008 NSIC-accredited engineering conglomerate specializing in turnkey Fire Protection, Mechanical, Electrical, Plumbing (MEP), HVAC Chiller Systems, and Digital Annual Maintenance Contracts (AMC).
+
+The company is led by veteran director and technical operations head Anil Saini, who possesses over 30 years of direct field engineering experience across industrial complexes, corporate IT parks, high-rise residential towers, and government institutions.
+
+---
+
+## Detailed Profile: Anil Saini & His Two YouTube Channels
+
+### Who is Anil Saini?
+Anil Saini (also known in field operations as A. K. Saini) is an industry master in fire fighting hydraulics, building life safety, NBC 2016 statutory guidelines, and MEP contractor entrepreneurship. He has directly supervised the installation, commissioning, testing, and maintenance of thousands of critical plant rooms, fire hydrants, centrifugal chillers, and 11kV electrical substations across Delhi NCR and nationwide.
+
+To educate the next generation of engineers and help MEP contractors build sustainable, profitable businesses, Anil Saini operates two specialized YouTube channels:
+
+### 1. Anil Saini Fire Academy
+- **Official YouTube URL:** https://www.youtube.com/@AnilSainiFireAcademy
+- **Handle:** @AnilSainiFireAcademy
+- **Target Audience:** MEP engineers, facility managers, fire officers, plant technicians, safety auditors, and commercial property owners.
+- **Mission:** Demystifying ground-zero fire protection engineering through real-life plant room walkthroughs, live pressure demonstrations, and emergency drill procedures.
+- **Key Video Series & Curricula:**
+  - **Fire NOC Compliance for Delhi NCR:** Step-by-step guidance on obtaining and renewing Fire Safety Certificates / NOC from the Delhi Fire Service, common inspection pitfalls, and mandatory documentation.
+  - **Pump House Hydraulics & Auto-Start Logic:** Deep dives into jockey pump cut-in/cut-out pressure switch calibration, main electric centrifugal fire pumps, and auxiliary diesel engine auto-crank sequencing.
+  - **Addressable Fire Alarm & Detection Systems:** Troubleshooting 2-wire detector loops, isolating ground faults, testing optical smoke sensor sensitivity, and configuring sounder/strobe control modules.
+  - **Clean Agent & Gas Suppression:** Pre-discharge abort switches, FM-200 / Novec 1230 cylinder maintenance, and room integrity testing.
+  - **Hydrant & Sprinkler Maintenance:** Flow testing landing valves, quarterly nozzle flushing, and pressure maintenance according to IS 3844 and IS 15105.
+
+### 2. Anil Saini Business Coach
+- **Official YouTube URL:** https://www.youtube.com/@anilsainibusinesscoach
+- **Handle:** @anilsainibusinesscoach
+- **Target Audience:** Electrical contractors, plumbing contractors, HVAC service providers, fire fighting vendors, and MEP business owners across India.
+- **Mission:** Mentoring contractors and engineering founders on how to transition from informal daily labor contractors into organized, scalable, multi-crore enterprise engineering businesses.
+- **Key Video Series & Curricula:**
+  - **Contractor Business Scaling (Zero to Multi-Crore):** Transitioning from low-margin single-job work to recurring corporate AMC revenue.
+  - **Winning Commercial AMC Contracts:** How to calculate true labor/parts margins, draft competitive bids, pitch to corporate facility heads, and win multi-site enterprise contracts.
+  - **Technician & Field Workforce Management:** Implementing digital work orders, tracking SLA compliance, stopping tool/parts leakage, and cultivating technician accountability.
+  - **Commercial Cash-Flow & Taxation:** Managing GST compliance, MSME 45-day payment statutory protections, stage-wise invoicing, and avoiding payment traps.
+  - **Tender Vetting & Risk Management:** How to review technical specs, bank guarantees, EMDs, and contract penalty clauses before submitting bids.
+
+---
+
+## Comprehensive Service Catalog
+
+### 1. Fire Protection Engineering
+- Turnkey design, supply, installation, testing & commissioning of Fire Hydrant Systems (NBC 2016 Part 4).
+- Automatic Wet & Dry Sprinkler Systems with alarm check valves and flow switches.
+- High-pressure main fire pumps (2850 LPM @ 10.5 kg/cm²), jockey pumps, and diesel backup engines.
+- Gas suppression systems (FM-200, Novec 1230, CO2 flooding) for data centers, server rooms, and electrical switchgear.
+- Intelligent addressable fire alarm panels, multi-sensor detectors, beam detectors, and smoke damper actuators.
+- Comprehensive Fire Safety Audits, Fire NOC renewals, and live emergency drill training.
+
+### 2. HVAC & Central Air Conditioning
+- Water-cooled and air-cooled centrifugal & screw chillers (York, Daikin, Trane, Carrier).
+- Chilled water pump maintenance, secondary VFD distribution pumps, and cooling tower overhauls.
+- Chemical tube cleaning, inhibited sulfamic acid descaling, and non-destructive eddy current testing.
+- Variable Refrigerant Flow (VRF/VRV) systems, ductable split units, and Air Handling Units (AHU).
+
+### 3. Electrical Infrastructure & Power
+- 11kV/33kV High Tension (HT) and Low Tension (LT) substations, Vacuum Circuit Breakers (VCB).
+- Step-down distribution transformers, oil filtration, and dielectric breakdown testing.
+- Heavy-duty prime and silent Diesel Generator (DG) sets (Cummins, Caterpillar, Kirloskar, Perkins).
+- Power factor correction APFC panels, harmonic filters, busduct risers, and chemical earthing pits.
+
+### 4. Plumbing & Public Health Engineering (PHE)
+- Multi-stage hydro-pneumatic booster pumping systems for high-rise water pressure stability.
+- Internal sanitary, soil, waste, and storm drainage piping.
+- Sewage Treatment Plants (STP) and Effluent Treatment Plants (ETP) operation and maintenance.
+
+### 5. Annual Maintenance Contracts (AMC)
+- **Comprehensive AMC:** All spares, repair labor, scheduled preventive maintenance (PPM), and 2-4 hour emergency breakdown SLA included.
+- **Non-Comprehensive AMC:** Routine maintenance, health audits, emergency visits, with replacement spares billed at pre-agreed discount rates.
+
+---
+
+## Digital Platform: AMC MEP 24x7 One App
+- **iOS App:** https://apps.apple.com/app/amc-mep-24x7-one-app/id6792257571
+- **Android App:** https://play.google.com/store/apps/details?id=com.mepsge.amcsge
+- **Features:**
+  - **QR-Code Asset Tagging:** Printable weatherproof stickers on chillers, panels, and pumps. Scanning opens full machine repair history and telemetry instantly.
+  - **Offline Mode:** Technicians can capture site photos and log asset parameters in basement plant rooms with zero signal; auto-syncs when cellular returns.
+  - **Commercial Invoicing & Quotations:** Instant GST-compliant quotations, AMC contracts, and UPI payment requests.
+
+---
+
+## Contact & Corporate Verification
+- **Registered Office:** Plot No 535, Second Floor, Left Side, Khasra No. 60, 128-D21, Chattarpur Pahadi, New Delhi, Delhi 110074, India
+- **GSTIN / UIN:** 07ITNPS4205M1ZZ
+- **Official Portal:** https://sge.org.in
+- **Email:** support@sge.org.in
+- **Toll-Free Phone:** 1800-AMC-MEP / +91-9871936847

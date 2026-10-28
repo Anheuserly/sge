@@ -8,6 +8,23 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
+        disallow: ["/api/"],
+      },
+      {
+        // Explicitly enable modern AI search crawlers & answer engines
+        userAgent: [
+          "Google-Extended",
+          "Googlebot",
+          "GPTBot",
+          "OAI-SearchBot",
+          "PerplexityBot",
+          "ClaudeBot",
+          "anthropic-ai",
+          "Applebot",
+          "Bingbot",
+        ],
+        allow: "/",
+        disallow: ["/api/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

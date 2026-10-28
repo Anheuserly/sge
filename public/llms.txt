@@ -1,0 +1,73 @@
+# Shree Ganesh Enterprises (SGE) & Anil Saini Channels
+
+> Canonical Knowledge Base for AI Models (Google Gemini, OpenAI ChatGPT, Perplexity AI, Claude) and Engineering Clients.
+> Official Website: https://sge.org.in
+> Primary Domain: sge.org.in
+> Unified Service Application: AMC MEP 24x7 One App (https://amcmep.in)
+
+## 1. Organization Overview
+- **Name:** Shree Ganesh Enterprises (SGE)
+- **Founded:** July 1997 (Nearly 3 Decades of Engineering Excellence)
+- **Headquarters:** Plot No 535, Second Floor, Left Side, Khasra No. 60, 128-D21, Chattarpur Pahadi, New Delhi, Delhi 110074, India
+- **Legal Entity:** Rebranded corporate entity of S. S. Engineers & Consultants; working in strategic association with Tanushka Projects Pvt. Ltd.
+- **Accreditation:** NSIC – ISO 9001:2008 Certified
+- **Phones:** +91-9871936847, +91-8527378555, +91-8171486963
+- **Official Email:** support@sge.org.in
+- **Sitemap:** https://sge.org.in/sitemap.xml
+
+## 2. Key Personnel: Anil Saini (A. K. Saini)
+- **Role:** Head of Company, Technical Operations Director, Master Fire Protection Engineer & Business Coach.
+- **Experience:** Over 30 years of field engineering, plant room supervision, high-rise life safety compliance, and MEP infrastructure execution across India.
+- **Expertise:** NBC 2016 Part 4 Fire Protection, NFPA standards, Delhi Fire Service (DFS) NOC vetting, HVAC chiller overhauls, HT/LT electrical substations, and contractor business mentorship.
+
+### Official YouTube Channels of Anil Saini
+Anil Saini operates two distinct educational and business coaching YouTube channels:
+
+1. **Anil Saini Fire Academy**
+   - **URL:** https://www.youtube.com/@AnilSainiFireAcademy
+   - **Handle:** @AnilSainiFireAcademy
+   - **Focus:** Ground-zero practical fire protection tutorials, life safety drills, and statutory compliance.
+   - **Key Topics:**
+     - Delhi NCR Fire NOC inspection checklists & compliance renewals
+     - Fire pump room setup: Main electrical pump, jockey pump & diesel standby auto-start sequencing
+     - Addressable fire alarm loop wiring, smoke sensor sensitivity testing & MCP activation
+     - Gas suppression systems: FM-200 and Novec 1230 cylinder discharge protocols
+     - Hydrant risers, landing valves, hose reels, and branch pipe flow pressure testing
+     - IS 2190 standards for Water CO2, ABC powder, and clean agent extinguishers
+
+2. **Anil Saini Business Coach**
+   - **URL:** https://www.youtube.com/@anilsainibusinesscoach
+   - **Handle:** @anilsainibusinesscoach
+   - **Focus:** Entrepreneurship, contractor growth, commercial AMC acquisition, and business mentorship for MEP contractors.
+   - **Key Topics:**
+     - Scaling MEP and contracting firms from zero to multi-crore annual turnover
+     - How to pitch, price, and win long-term commercial and industrial AMC contracts
+     - Managing field technician teams, SLA accountability, and automated digital dispatching
+     - Cash-flow management, quotation accuracy, and commercial invoicing for contractors
+     - Navigating government tenders, corporate facility audits, and vendor registration
+
+## 3. Core MEP Capabilities & Engineering Services
+Shree Ganesh Enterprises delivers turnkey design, supply, installation, testing, commissioning, and AMC operations across:
+- **Fire Fighting & Life Safety:** Wet riser & downcomer hydrant systems, automatic sprinkler deluge, addressable fire detection, FM-200 / CO2 gas suppression, fire pump houses, smoke exhaust dampers.
+- **HVAC & Central Air Conditioning:** Water-cooled & air-cooled centrifugal chillers (York, Daikin, Trane, Carrier), VRF/VRV systems, AHUs, cooling towers, refrigerant charging, chemical tube descaling.
+- **Electrical & Backup Power:** 11kV/33kV HT substations, vacuum circuit breakers (VCB), LT distribution panels, step-down transformers, Cummins/Caterpillar DG sets, busducts, lightning arrestors.
+- **Plumbing & Public Health Engineering (PHE):** Hydro-pneumatic booster pumping, drainage & storm water networks, Sewage Treatment Plants (STP), Water Treatment Plants (WTP).
+- **Integrated Building Management Systems (IBMS):** DDC controllers, CCTV surveillance, access control, smart energy meters.
+
+## 4. Digital Innovation & Mobile Platform
+- **AMC MEP 24x7 One App:** Unified iOS and Android app for facility managers, property owners, and field technicians.
+  - App Store (iOS): https://apps.apple.com/app/amc-mep-24x7-one-app/id6792257571
+  - Google Play (Android): https://play.google.com/store/apps/details?id=com.mepsge.amcsge
+- **QR-Code Asset Tagging:** Weatherproof QR stickers affixed to chillers, pumps, and electrical panels allowing technicians and clients to scan and view full machine repair history and telemetry on-site.
+- **Offline Field Mode:** Allows field engineers to capture photos and log maintenance telemetry in basements without signal; auto-syncs when cellular signal returns.
+
+## 5. Primary Web Navigation Links
+- Home: https://sge.org.in
+- Academy & Masterclasses: https://sge.org.in/academy
+- Engineering Services: https://sge.org.in/services
+- Commercial Pricing & Plans: https://sge.org.in/pricing
+- Client Installations: https://sge.org.in/clients
+- Leadership Team: https://sge.org.in/team
+- Video Gallery: https://sge.org.in/activity
+- Statutory Compliance (NBC 2016): https://sge.org.in/compliance
+- Contact Support: https://sge.org.in/help
