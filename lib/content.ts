@@ -676,7 +676,7 @@ export const teamMembers: TeamMember[] = [
     email: "projects@amcmep.in"
   },
   {
-    name: "Nishu",
+    name: "Nishu Thakur",
     designation: "Company Management & Administration Lead",
     roleCategory: "Administration & Compliance",
     image: "/team-members/nishu.jpg",

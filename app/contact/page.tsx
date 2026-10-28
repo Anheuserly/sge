@@ -156,7 +156,7 @@ export default function ContactPage() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem", fontSize: "0.85rem" }}>
               <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
                 <span style={{ display: "block", color: "#64748b", fontSize: "0.72rem", fontWeight: 700 }}>Administration &amp; Electrical</span>
-                <strong style={{ color: "var(--navy)" }}>Nishu Saini</strong>
+                <strong style={{ color: "var(--navy)" }}>Nishu Thakur</strong>
                 <a href="mailto:nishu@amcmep.in" style={{ display: "block", color: "var(--brand)", textDecoration: "none", marginTop: "2px", fontWeight: 600 }}>nishu@amcmep.in</a>
               </div>
               <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
