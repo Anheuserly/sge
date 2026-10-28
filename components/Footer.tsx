@@ -47,6 +47,7 @@ export default function Footer() {
             <li><Link href="/activity" style={{ color: '#f87171', fontWeight: 700, textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>▶ Activity &amp; Video Gallery</Link></li>
             <li><Link href="/academy" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>Anil Saini Fire Academy</Link></li>
             <li><a href="https://www.youtube.com/@AnilSainiFireAcademy" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>Fire Safety YouTube</a></li>
+            <li><a href="https://www.youtube.com/@anilsainibusinesscoach" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>Anil Saini Business Coach</a></li>
             <li><Link href="/compliance" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>Compliance Norms</Link></li>
             <li><Link href="/blog" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>Industry Insights</Link></li>
           </ul>
@@ -71,7 +72,8 @@ export default function Footer() {
             <li><a href="https://facebook.com" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>Facebook</a></li>
             <li><a href="https://twitter.com" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>Twitter (X)</a></li>
             <li><a href="https://instagram.com" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>Instagram</a></li>
-            <li><a href="https://youtube.com/@AnilSainiFireAcamedy" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>YouTube</a></li>
+            <li><a href="https://www.youtube.com/@AnilSainiFireAcademy" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>YouTube: Fire Academy</a></li>
+            <li><a href="https://www.youtube.com/@anilsainibusinesscoach" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }}>YouTube: Business Coach</a></li>
           </ul>
         </div>
       </div>

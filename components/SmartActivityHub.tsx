@@ -135,11 +135,12 @@ const AUDIENCE_PERSONAS = [
 // --- Data: Who Is With Us ---
 const TEAM_EXPERTS = [
   {
-    name: "A. K. Saini",
-    designation: "Founder & Chief Fire Protection Master",
-    badge: "30+ Years Field Engineering",
-    bio: "Pioneer in turnkey fire protection contracting, IS code standards, and founder of Anil Saini Fire Academy. Has supervised millions of minutes of active MEP operations across India.",
+    name: "Anil Saini (A. K. Saini)",
+    designation: "Founder, Chief Fire Protection Master & Business Coach",
+    badge: "30+ Years Field & Enterprise Leadership",
+    bio: "Pioneer in turnkey fire protection contracting, IS code standards, and founder of Anil Saini Fire Academy and Business Coaching channel. Mentoring MEP engineers and contracting firms across India.",
     channel: "https://www.youtube.com/@AnilSainiFireAcademy",
+    businessChannel: "https://www.youtube.com/@anilsainibusinesscoach",
   },
   {
     name: "Shashank Saini",
@@ -874,7 +875,7 @@ export default function SmartActivityHub() {
                 </p>
               </div>
 
-              <div style={{ marginTop: "1.5rem", paddingTop: "1rem", borderTop: "1px solid #f1f5f9" }}>
+              <div style={{ marginTop: "1.5rem", paddingTop: "1rem", borderTop: "1px solid #f1f5f9", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                 <a
                   href={member.channel}
                   target={member.channel.startsWith("http") ? "_blank" : undefined}
@@ -889,8 +890,26 @@ export default function SmartActivityHub() {
                     gap: "4px",
                   }}
                 >
-                  {member.channel.includes("youtube") ? "Watch Academy Masterclasses →" : "Learn More →"}
+                  {member.channel.includes("youtube") ? "▶ Watch Fire Academy Tutorials →" : "Learn More →"}
                 </a>
+                {"businessChannel" in member && member.businessChannel && (
+                  <a
+                    href={member.businessChannel}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      fontSize: "0.85rem",
+                      fontWeight: 700,
+                      color: "#b45309",
+                      textDecoration: "none",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
+                    ★ Watch Business Coach Masterclasses →
+                  </a>
+                )}
               </div>
             </div>
           ))}

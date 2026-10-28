@@ -3,7 +3,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
-import { company } from "@/lib/content";
+import { company, socialLinks } from "@/lib/content";
 
 export { metadata } from "./metadata";
 
@@ -19,7 +19,7 @@ const bodyFont = Source_Sans_3({
   variable: "--font-body",
 });
 
-const siteUrl = "https://www.sge.org.in";
+const siteUrl = process.env.NEXT_PUBLIC_MAIN_WEB_BASE_URL || "https://sge.org.in";
 
 export default function RootLayout({
   children,
@@ -60,9 +60,13 @@ export default function RootLayout({
                 areaServed: "IN",
                 availableLanguage: ["en", "hi"],
               })),
-              sameAs: company.websites.map((website) =>
-                website.startsWith("http") ? website : `https://${website}`
-              ),
+              sameAs: [
+                ...company.websites.map((website) =>
+                  website.startsWith("http") ? website : `https://${website}`
+                ),
+                socialLinks.fireAcademyYoutube,
+                socialLinks.businessCoachYoutube,
+              ],
             }),
           }}
         />

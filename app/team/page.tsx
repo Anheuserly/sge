@@ -79,6 +79,33 @@ export default function TeamPage() {
                   {member.focus}
                 </span>
               </div>
+
+              {member.channels && member.channels.length > 0 && (
+                <div style={{ marginTop: '0.75rem', paddingTop: '0.5rem', borderTop: '1px dashed #e2e8f0', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  {member.channels.map((ch, cIdx) => (
+                    <a
+                      key={cIdx}
+                      href={ch.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        color: ch.name.includes("Business") ? "#b45309" : "#dc2626",
+                        backgroundColor: ch.name.includes("Business") ? "#fef3c7" : "#fee2e2",
+                        padding: '0.25rem 0.55rem',
+                        borderRadius: '6px',
+                        textDecoration: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      ▶ {ch.name}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         ))}

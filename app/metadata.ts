@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const siteUrl = "https://www.sge.org.in";
+const siteUrl = process.env.NEXT_PUBLIC_MAIN_WEB_BASE_URL || "https://sge.org.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

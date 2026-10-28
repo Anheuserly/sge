@@ -12,11 +12,20 @@ export const company = {
     "Plot No 535, Second Floor, Left Side, Khasra No. 60, 128-D21, Chattarpur Pahadi, New Delhi, Delhi 110074",
   phones: ["9871936847", "8527378555", "8171486963"],
   websites: [
+    "sge.org.in",
     "www.sge.org.in",
     "www.ssengineers.in",
     "www.amcmep.in",
   ],
   email: "support@sge.org.in",
+};
+
+export const socialLinks = {
+  fireAcademyYoutube: "https://www.youtube.com/@AnilSainiFireAcademy",
+  businessCoachYoutube: "https://www.youtube.com/@anilsainibusinesscoach",
+  facebook: "https://facebook.com",
+  twitter: "https://twitter.com",
+  instagram: "https://instagram.com",
 };
 
 export const appLinks = {
@@ -593,6 +602,7 @@ export interface TeamMember {
   image: string;
   bio: string;
   focus: string;
+  channels?: { name: string; url: string }[];
 }
 
 export const teamMembers: TeamMember[] = [
@@ -616,11 +626,15 @@ export const teamMembers: TeamMember[] = [
   
   {
     name: "Anil Saini",
-    designation: "Head of Company & Technical Operations",
+    designation: "Head of Company & Technical Operations | Business Coach",
     roleCategory: "Operations & Fire Engineering",
     image: "/team-members/anil saini.jpeg",
-    bio: "Veteran industry pioneer with nearly three decades of experience leading fire fighting networks, electrical substations, and industrial MEP engineering across India.",
-    focus: "Fire Safety Systems, NBC 2016 Compliance, Executive Operations"
+    bio: "Veteran industry pioneer with nearly three decades of experience leading fire fighting networks, electrical substations, and industrial MEP engineering across India. Founder of Anil Saini Fire Academy and Anil Saini Business Coach channel.",
+    focus: "Fire Safety Systems, NBC 2016 Compliance, Contractor Business Coaching",
+    channels: [
+      { name: "Fire Academy", url: "https://www.youtube.com/@AnilSainiFireAcademy" },
+      { name: "Business Coach", url: "https://www.youtube.com/@anilsainibusinesscoach" },
+    ]
   },
     {
     name: "Rakesh Tiwari",
@@ -935,22 +949,37 @@ export interface AcademyModule {
 }
 
 export const academyContent = {
-  badge: "Official YouTube Education Channel",
-  title: "Anil Saini Fire Academy",
-  subtitle: "Dedicated to spreading life-saving fire protection knowledge. Watch comprehensive, hands-on tutorials on firefighting equipment, statutory compliance, and emergency drill procedures.",
-  youtubeChannelUrl: "https://www.youtube.com/@AnilSainiFireAcamedy",
-  youtubeChannelName: "@AnilSainiFireAcamedy",
+  badge: "Official Education & Masterclass Hub",
+  title: "Anil Saini Fire Academy & Business Coach",
+  subtitle: "Dedicated to spreading life-saving fire protection knowledge and empowering engineering entrepreneurs. Watch hands-on tutorials on firefighting equipment, statutory compliance, and contracting business leadership.",
+  youtubeChannelUrl: "https://www.youtube.com/@AnilSainiFireAcademy",
+  youtubeChannelName: "@AnilSainiFireAcademy",
+  businessCoachChannelUrl: "https://www.youtube.com/@anilsainibusinesscoach",
+  businessCoachChannelName: "@anilsainibusinesscoach",
   featuredBox: {
     tag: "Practical Ground-Zero Training",
     heading: "Demystifying Life Safety for Facility Managers & Engineers",
     description: "Unlike theoretical textbooks, the Anil Saini Fire Academy walks viewers through real plant rooms, live fire pump houses, addressable control panels, and fire drill executions. Whether you are an MEP engineer or a building owner, these tutorials prepare your facility for actual emergencies and government audits.",
-    buttonText: "Explore Playlist on YouTube →",
+    buttonText: "Watch Fire Academy on YouTube →",
     popularSeriesTitle: "Popular Tutorial Series:",
     popularSeries: [
       "Fire NOC Inspection Checklist for Delhi NCR Buildings",
       "Main Pump, Jockey Pump & Diesel Engine Auto-Start Setup",
       "Gas Suppression (FM-200) Server Room Discharges",
       "Smoke Damper Interlocking with Air Handling Units (AHU)",
+    ],
+  },
+  businessCoachBox: {
+    tag: "MEP & Contractor Business Mastery",
+    heading: "Anil Saini Business Coach — Scale Your Contracting Firm",
+    description: "Practical business coaching for electrical, plumbing, HVAC, and fire fighting contractors. Learn proven strategies for securing commercial AMC contracts, managing technician cash-flow, winning tenders, and establishing client trust across India.",
+    buttonText: "Watch Business Coach on YouTube →",
+    popularTopicsTitle: "Popular Business Masterclasses:",
+    popularTopics: [
+      "Zero to Multi-Crore: Scaling an MEP Contracting Firm in India",
+      "How to Pitch & Secure Long-Term Corporate AMC Contracts",
+      "Managing Field Technicians, SLA Accountability & Daily Dispatch",
+      "Cash Flow, Digital Quotations & Commercial Billing Systems",
     ],
   },
   curriculumHeading: "Curriculum & Technical Coverage",
