@@ -602,6 +602,7 @@ export interface TeamMember {
   image: string;
   bio: string;
   focus: string;
+  email?: string;
   channels?: { name: string; url: string }[];
 }
 
@@ -612,16 +613,18 @@ export const teamMembers: TeamMember[] = [
     roleCategory: "Architecture & Governance",
     image: "/team-members/shashank-saini.png",
     bio: "Leads firm governance, architectural design coordination, building infrastructure planning, and turnkey project execution.",
-    focus: "Architectural Planning, Project Feasibility, Strategic Leadership"
+    focus: "Architectural Planning, Project Feasibility, Strategic Leadership",
+    email: "shashank@amcmep.in"
   },
 
     {
     name: "Poonam Saini",
-    designation: "",
-    roleCategory: "",
+    designation: "Procurement & Commercial Coordinator",
+    roleCategory: "Procurement & Tenders",
     image: "/team-members/poonam-saini.jpeg",
-    bio: "",
-    focus: ""
+    bio: "Oversees vendor material procurement, supply tenders, statutory compliance filings, and commercial vendor accounts.",
+    focus: "Procurement Logistics, Vendor Tenders, Commercial Accounts",
+    email: "poonam@amcmep.in"
   },
   
   {
@@ -631,6 +634,7 @@ export const teamMembers: TeamMember[] = [
     image: "/team-members/anil saini.jpeg",
     bio: "Veteran industry pioneer with nearly three decades of experience leading fire fighting networks, electrical substations, and industrial MEP engineering across India. Founder of Anil Saini Fire Academy and Anil Saini Business Coach channel.",
     focus: "Fire Safety Systems, NBC 2016 Compliance, Contractor Business Coaching",
+    email: "anil@amcmep.in",
     channels: [
       { name: "Fire Academy", url: "https://www.youtube.com/@AnilSainiFireAcademy" },
       { name: "Business Coach", url: "https://www.youtube.com/@anilsainibusinesscoach" },
@@ -638,11 +642,11 @@ export const teamMembers: TeamMember[] = [
   },
     {
     name: "Rakesh Tiwari",
-    designation: "",
-    roleCategory: "",
+    designation: "Senior Site Operations Coordinator",
+    roleCategory: "Site Operations",
     image: "/team-members/rakesh-tiwari.png",
-    bio: "",
-    focus: ""
+    bio: "Manages on-ground installation teams, MEP equipment deliveries, safety protocols, and daily site reporting.",
+    focus: "Site Logistics, Equipment Delivery, Safety Compliance"
   },
   {
     name: "Shubham Kumar",
@@ -650,7 +654,8 @@ export const teamMembers: TeamMember[] = [
     roleCategory: "Core Systems & Infrastructure",
     image: "/team-members/shubham.png",
     bio: "Core backbone member driving system engineering, workflow orchestration, digital AMC platform management, and cross-functional field execution.",
-    focus: "Core System Architecture, Digital Dispatch, Operations Control"
+    focus: "Core System Architecture, Digital Dispatch, Operations Control",
+    email: "shubham@amcmep.in"
   },
   {
     name: "Gaurav",
@@ -658,7 +663,8 @@ export const teamMembers: TeamMember[] = [
     roleCategory: "Design & Technical Drawings",
     image: "/team-members/gaurav.png",
     bio: "Specializes in high-precision 3D architectural rendering, MEP spatial coordination, equipment modeling, and AutoCAD BIM visualization.",
-    focus: "3D Rendering, MEP Coordination Drawings, BIM Walkthroughs"
+    focus: "3D Rendering, MEP Coordination Drawings, BIM Walkthroughs",
+    email: "gaurav@amcmep.in"
   },
   {
     name: "Manoj",
@@ -666,15 +672,17 @@ export const teamMembers: TeamMember[] = [
     roleCategory: "Site Engineering & Delivery",
     image: "/team-members/manoj.png",
     bio: "Supervises on-site installation, contractor workflows, testing & commissioning timelines, and procurement logistics across commercial sites.",
-    focus: "On-Site Execution, Vendor Coordination, Quality Assurance"
+    focus: "On-Site Execution, Vendor Coordination, Quality Assurance",
+    email: "projects@amcmep.in"
   },
   {
     name: "Nishu",
     designation: "Company Management & Administration Lead",
     roleCategory: "Administration & Compliance",
     image: "/team-members/nishu.jpg",
-    bio: "Manages day-to-day administrative operations, statutory documentation, client relationships, accounts, and internal organizational workflows.",
-    focus: "Corporate Operations, Billing Administration, Client Relations"
+    bio: "Manages day-to-day administrative operations, statutory documentation, client relationships, accounts, electrical lead coordination, and internal organizational workflows.",
+    focus: "Corporate Operations, Billing Administration, Client Relations",
+    email: "nishu@amcmep.in"
   },
   {
     name: "Shani Nirala",
@@ -1040,7 +1048,7 @@ export const careersContent = {
     },
   ],
   openRolesHeading: "Current Open Positions",
-  contactEmail: "admin@amcmep.in",
+  contactEmail: "careers@amcmep.in",
   roles: [
     {
       title: "Senior MEP Project Engineer",

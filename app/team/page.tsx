@@ -80,6 +80,26 @@ export default function TeamPage() {
                 </span>
               </div>
 
+              {member.email && (
+                <div style={{ marginTop: '0.65rem', paddingTop: '0.5rem', borderTop: '1px solid #f1f5f9' }}>
+                  <a
+                    href={`mailto:${member.email}`}
+                    style={{
+                      fontSize: '0.78rem',
+                      fontWeight: 600,
+                      color: 'var(--brand)',
+                      textDecoration: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <span>✉️</span>
+                    <span>{member.email}</span>
+                  </a>
+                </div>
+              )}
+
               {member.channels && member.channels.length > 0 && (
                 <div style={{ marginTop: '0.75rem', paddingTop: '0.5rem', borderTop: '1px dashed #e2e8f0', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                   {member.channels.map((ch, cIdx) => (

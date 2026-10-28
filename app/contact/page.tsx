@@ -129,6 +129,68 @@ export default function ContactPage() {
             </div>
           </div>
 
+          {/* Departmental & Key Contacts Box */}
+          <div
+            style={{
+              backgroundColor: "#ffffff",
+              padding: "1.75rem",
+              borderRadius: "16px",
+              border: "1px solid #e2e8f0",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
+            }}
+          >
+            <span
+              style={{
+                fontSize: "0.72rem",
+                textTransform: "uppercase",
+                letterSpacing: "0.5px",
+                color: "var(--brand)",
+                fontWeight: 800,
+              }}
+            >
+              Direct Desks
+            </span>
+            <h4 style={{ fontSize: "1.1rem", margin: "0.4rem 0 1rem", color: "var(--navy)" }}>
+              Departmental &amp; Team Inboxes
+            </h4>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem", fontSize: "0.85rem" }}>
+              <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
+                <span style={{ display: "block", color: "#64748b", fontSize: "0.72rem", fontWeight: 700 }}>Administration &amp; Electrical</span>
+                <strong style={{ color: "var(--navy)" }}>Nishu Saini</strong>
+                <a href="mailto:nishu@amcmep.in" style={{ display: "block", color: "var(--brand)", textDecoration: "none", marginTop: "2px", fontWeight: 600 }}>nishu@amcmep.in</a>
+              </div>
+              <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
+                <span style={{ display: "block", color: "#64748b", fontSize: "0.72rem", fontWeight: 700 }}>Core Systems &amp; Operations</span>
+                <strong style={{ color: "var(--navy)" }}>Shubham Kumar</strong>
+                <a href="mailto:shubham@amcmep.in" style={{ display: "block", color: "var(--brand)", textDecoration: "none", marginTop: "2px", fontWeight: 600 }}>shubham@amcmep.in</a>
+              </div>
+              <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
+                <span style={{ display: "block", color: "#64748b", fontSize: "0.72rem", fontWeight: 700 }}>HVAC &amp; Architecture</span>
+                <strong style={{ color: "var(--navy)" }}>Shashank Saini</strong>
+                <a href="mailto:shashank@amcmep.in" style={{ display: "block", color: "var(--brand)", textDecoration: "none", marginTop: "2px", fontWeight: 600 }}>shashank@amcmep.in</a>
+              </div>
+              <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
+                <span style={{ display: "block", color: "#64748b", fontSize: "0.72rem", fontWeight: 700 }}>Technical Leadership</span>
+                <strong style={{ color: "var(--navy)" }}>Anil Saini</strong>
+                <a href="mailto:anil@amcmep.in" style={{ display: "block", color: "var(--brand)", textDecoration: "none", marginTop: "2px", fontWeight: 600 }}>anil@amcmep.in</a>
+              </div>
+              <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
+                <span style={{ display: "block", color: "#64748b", fontSize: "0.72rem", fontWeight: 700 }}>Electrical Engineering</span>
+                <strong style={{ color: "var(--navy)" }}>Electrical Desk</strong>
+                <a href="mailto:electrical@amcmep.in" style={{ display: "block", color: "var(--brand)", textDecoration: "none", marginTop: "2px", fontWeight: 600 }}>electrical@amcmep.in</a>
+              </div>
+              <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
+                <span style={{ display: "block", color: "#64748b", fontSize: "0.72rem", fontWeight: 700 }}>Tenders &amp; Estimations</span>
+                <strong style={{ color: "var(--navy)" }}>Tender Desk</strong>
+                <a href="mailto:tenders@amcmep.in" style={{ display: "block", color: "var(--brand)", textDecoration: "none", marginTop: "2px", fontWeight: 600 }}>tenders@amcmep.in</a>
+              </div>
+            </div>
+            <div style={{ marginTop: "1rem", paddingTop: "0.75rem", borderTop: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Enterprise Webmail Login:</span>
+              <a href="https://webmail.amcmep.in" target="_blank" rel="noreferrer" style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--navy)", textDecoration: "none" }}>webmail.amcmep.in ↗</a>
+            </div>
+          </div>
+
           {/* Official YouTube Channels Box */}
           <div
             style={{
