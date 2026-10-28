@@ -32,12 +32,18 @@ export default function Header() {
             <Link href="/projects" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.92rem' }}>
               Projects
             </Link>
+            <Link href="/pricing" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.92rem' }}>
+              Pricing
+            </Link>
             <Link href="/activity" style={{ textDecoration: 'none', color: '#dc2626', fontWeight: 700, fontSize: '0.92rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', backgroundColor: '#fef2f2', padding: '0.35rem 0.75rem', borderRadius: '20px', border: '1px solid #fee2e2' }}>
               <span style={{ display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#dc2626' }}></span>
               Activity
             </Link>
             <Link href="/academy" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.92rem' }}>
               Academy
+            </Link>
+            <Link href="/contact" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.92rem' }}>
+              Contact
             </Link>
           </nav>
 

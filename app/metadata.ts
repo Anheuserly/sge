@@ -6,23 +6,31 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default:
-      "Shree Ganesh Enterprises (SGE) | Fire, Plumbing, Electrical & AMC Solutions",
+      "Shree Ganesh Enterprises (SGE) | MEP Engineering & AMC MEP 24x7 Platform",
     template: "%s | Shree Ganesh Enterprises",
   },
   description:
-    "Shree Ganesh Enterprises (SGE) delivers end-to-end fire protection, electrical, plumbing, IBMS, and e-security solutions since 1997.",
+    "Shree Ganesh Enterprises (SGE) delivers turnkey MEP engineering, fire safety systems, HVAC, electrical infrastructure, and digital facility operations powered by the AMC MEP 24x7 One App.",
   keywords: [
     "Shree Ganesh Enterprises",
     "SGE",
+    "sge.org.in",
+    "AMC MEP",
+    "AMC MEP 24x7",
+    "AMC MEP One App",
+    "Anil Saini",
+    "Anil Saini Fire Academy",
+    "Anil Saini Business Coach",
     "fire protection systems",
     "fire fighting systems",
+    "HVAC chiller maintenance",
     "fire detection",
     "sprinkler systems",
     "hydrant systems",
     "IBMS",
-    "e-security",
     "plumbing services",
-    "electrical systems",
+    "electrical substations",
+    "LT panels",
     "AMC services",
     "New Delhi",
     "India",
@@ -33,18 +41,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteUrl,
-    siteName: "Shree Ganesh Enterprises",
+    siteName: "Shree Ganesh Enterprises & AMC MEP 24x7",
     title:
-      "Shree Ganesh Enterprises (SGE) | Fire, Plumbing, Electrical & AMC Solutions",
+      "Shree Ganesh Enterprises (SGE) | MEP Engineering & AMC MEP 24x7 Platform",
     description:
-      "End-to-end fire protection, electrical, plumbing, IBMS, and e-security solutions since 1997.",
+      "Turnkey MEP engineering, fire protection systems, HVAC, and digital facility operations powered by the AMC MEP 24x7 One App.",
   },
   twitter: {
     card: "summary_large_image",
     title:
-      "Shree Ganesh Enterprises (SGE) | Fire, Plumbing, Electrical & AMC Solutions",
+      "Shree Ganesh Enterprises (SGE) | MEP Engineering & AMC MEP 24x7 Platform",
     description:
-      "End-to-end fire protection, electrical, plumbing, IBMS, and e-security solutions since 1997.",
+      "Turnkey MEP engineering, fire protection systems, HVAC, and digital facility operations powered by the AMC MEP 24x7 One App.",
   },
   robots: {
     index: true,

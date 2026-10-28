@@ -13,6 +13,8 @@ const routes: RouteConfig[] = [
   { path: "/services", priority: 0.9, changeFrequency: "weekly" },
   { path: "/pricing", priority: 0.9, changeFrequency: "weekly" },
   { path: "/academy", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/capabilities", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/contact", priority: 0.85, changeFrequency: "weekly" },
   { path: "/projects", priority: 0.85, changeFrequency: "weekly" },
   { path: "/listings", priority: 0.85, changeFrequency: "weekly" },
   { path: "/about", priority: 0.8, changeFrequency: "monthly" },
