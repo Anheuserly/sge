@@ -29,7 +29,7 @@ export default function PricingPage() {
   }, []);
 
   return (
-    <main className="container mx-auto px-4 py-10" style={{ maxWidth: '1160px' }}>
+    <main id="main-content" className="container mx-auto px-4 py-10" style={{ maxWidth: '1160px' }}>
       {/* Title & Description */}
       <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
         <span style={{ backgroundColor: 'rgba(200, 24, 29, 0.08)', color: 'var(--brand)', padding: '0.35rem 0.9rem', borderRadius: '30px', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.5px', textTransform: 'uppercase', display: 'inline-block', marginBottom: '0.75rem' }}>

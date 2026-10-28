@@ -29,6 +29,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${headingFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <div className="page" suppressHydrationWarning>
           <Header />
           {children}
@@ -42,7 +45,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@graph": [
                 {
-                  "@type": "Organization",
+                  "@type": ["Organization", "LocalBusiness"],
                   "@id": `${siteUrl}/#organization`,
                   name: company.name,
                   legalName: company.legal,
@@ -70,6 +73,7 @@ export default function RootLayout({
                     ...company.websites.map((website) =>
                       website.startsWith("http") ? website : `https://${website}`
                     ),
+                    "https://amcmep.in",
                     socialLinks.fireAcademyYoutube,
                     socialLinks.businessCoachYoutube,
                   ],

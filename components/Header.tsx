@@ -25,27 +25,53 @@ export default function Header() {
         </div>
 
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <nav className="header-nav" style={{ display: 'flex', alignItems: 'center', gap: '1.15rem' }}>
-            <Link href="/services" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.92rem' }}>
+          <nav className="header-nav" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <Link href="/services" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
               Services
             </Link>
-            <Link href="/projects" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.92rem' }}>
-              Projects
+            <Link href="/about-platform" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
+              Platform
             </Link>
-            <Link href="/pricing" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.92rem' }}>
+            <Link href="/pricing" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
               Pricing
             </Link>
-            <Link href="/activity" style={{ textDecoration: 'none', color: '#dc2626', fontWeight: 700, fontSize: '0.92rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', backgroundColor: '#fef2f2', padding: '0.35rem 0.75rem', borderRadius: '20px', border: '1px solid #fee2e2' }}>
-              <span style={{ display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#dc2626' }}></span>
+            <Link href="/projects" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
+              Projects
+            </Link>
+            <Link href="/activity" style={{ textDecoration: 'none', color: '#dc2626', fontWeight: 700, fontSize: '0.9rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', backgroundColor: '#fef2f2', padding: '0.3rem 0.65rem', borderRadius: '20px', border: '1px solid #fee2e2' }}>
+              <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#dc2626' }}></span>
               Activity
             </Link>
-            <Link href="/academy" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.92rem' }}>
+            <Link href="/academy" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
               Academy
             </Link>
-            <Link href="/contact" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.92rem' }}>
+            <Link href="/contact" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
               Contact
             </Link>
           </nav>
+
+          <a
+            href="https://amcmep.in/?utm_source=sge&utm_medium=cta&utm_campaign=platform"
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              backgroundColor: 'var(--brand)',
+              color: 'white',
+              padding: '0.42rem 0.85rem',
+              borderRadius: '8px',
+              fontWeight: 700,
+              fontSize: '0.82rem',
+              textDecoration: 'none',
+              boxShadow: '0 2px 6px rgba(200, 24, 29, 0.25)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span>Launch AMC MEP</span>
+            <span style={{ fontSize: '0.75rem' }}>↗</span>
+          </a>
 
           <Link href="/bucket" suppressHydrationWarning style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#f1f5f9', color: 'var(--navy)', transition: 'background-color 0.2s' }} aria-label="Bucket / Cart">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
