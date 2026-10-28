@@ -89,7 +89,7 @@ export default function AccessibilityPage() {
             We welcome feedback on the accessibility of sge.org.in. If you encounter accessibility barriers or require information in an alternative format, please let us know:
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.95rem" }}>
-            <p style={{ margin: 0 }}><strong>Email:</strong> <a href="mailto:support@sge.org.in" style={{ color: "var(--brand)" }}>support@sge.org.in</a></p>
+            <p style={{ margin: 0 }}><strong>Email:</strong> <a href="mailto:support@amcmep.in" style={{ color: "var(--brand)" }}>support@amcmep.in</a></p>
             <p style={{ margin: 0 }}><strong>Phone:</strong> +91 98719 36847 / 1800-AMC-MEP</p>
             <p style={{ margin: 0 }}><strong>Postal Address:</strong> {company.address}</p>
           </div>

@@ -116,12 +116,12 @@ export default function ContactPage() {
                 <div>
                   <strong style={{ color: "var(--navy)" }}>Official Email:</strong>
                   <p style={{ margin: "0.25rem 0 0" }}>
-                    <a href="mailto:contact@sge.org.in" style={{ color: "var(--brand)", textDecoration: "none" }}>
-                      contact@sge.org.in
+                    <a href="mailto:support@amcmep.in" style={{ color: "var(--brand)", textDecoration: "none" }}>
+                      support@amcmep.in
                     </a>{" "}
                     /{" "}
-                    <a href="mailto:support@sge.org.in" style={{ color: "var(--brand)", textDecoration: "none" }}>
-                      support@sge.org.in
+                    <a href="mailto:admin@amcmep.in" style={{ color: "var(--brand)", textDecoration: "none" }}>
+                      admin@amcmep.in
                     </a>
                   </p>
                 </div>

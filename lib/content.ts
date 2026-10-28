@@ -17,7 +17,7 @@ export const company = {
     "www.ssengineers.in",
     "www.amcmep.in",
   ],
-  email: "support@sge.org.in",
+  email: "support@amcmep.in",
 };
 
 export const socialLinks = {
@@ -1040,7 +1040,7 @@ export const careersContent = {
     },
   ],
   openRolesHeading: "Current Open Positions",
-  contactEmail: "careers@sge.org.in",
+  contactEmail: "admin@amcmep.in",
   roles: [
     {
       title: "Senior MEP Project Engineer",

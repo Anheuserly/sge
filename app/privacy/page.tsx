@@ -136,7 +136,7 @@ export default function PrivacyPolicy() {
           <div style={{ backgroundColor: '#f8fafc', padding: '1.5rem', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
             <p style={{ margin: 0, fontWeight: 700, color: 'var(--navy)' }}>Shree Ganesh Enterprises (SGE) — Data Protection Office</p>
             <p style={{ margin: '0.25rem 0' }}>App Support: AMC MEP 24x7 Operations Division</p>
-            <p style={{ margin: '0.25rem 0' }}>Official Email: <a href="mailto:support@sge.org.in" style={{ color: 'var(--brand)', fontWeight: 600 }}>support@sge.org.in</a></p>
+            <p style={{ margin: '0.25rem 0' }}>Official Email: <a href="mailto:support@amcmep.in" style={{ color: 'var(--brand)', fontWeight: 600 }}>support@amcmep.in</a></p>
             <p style={{ margin: '0.25rem 0' }}>Website: <a href="https://sge.org.in" style={{ color: 'var(--brand)' }}>https://sge.org.in</a></p>
           </div>
         </section>

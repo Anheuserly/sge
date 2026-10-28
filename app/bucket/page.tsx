@@ -58,7 +58,7 @@ export default function BucketPage() {
           <div style={{ padding: '2rem', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
             <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>{bucketContent.readyTitle}</h3>
             <p style={{ color: '#64748b', marginBottom: '2rem' }}>{bucketContent.readyDescription}</p>
-            <Link href="mailto:support@sge.org.in?subject=AMC Quote Request" style={{ padding: '1rem 2.5rem', backgroundColor: 'var(--brand)', color: 'white', fontWeight: 'bold', borderRadius: '8px', textDecoration: 'none', display: 'inline-block', fontSize: '1.1rem' }}>
+            <Link href="mailto:support@amcmep.in?subject=AMC Quote Request" style={{ padding: '1rem 2.5rem', backgroundColor: 'var(--brand)', color: 'white', fontWeight: 'bold', borderRadius: '8px', textDecoration: 'none', display: 'inline-block', fontSize: '1.1rem' }}>
               {bucketContent.requestQuoteButtonText}
             </Link>
           </div>

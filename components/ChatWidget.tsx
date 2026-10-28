@@ -45,7 +45,7 @@ export default function ChatWidget() {
 
     let botResponse: Message = {
       sender: "bot",
-      text: "Thanks for reaching out! Saini Global Engineering (SGE) provides turnkey MEP engineering, AMC, and Fire Safety solutions across India. For custom projects or emergency inquiries, please email contact@sge.org.in or explore our sections below.",
+      text: "Thanks for reaching out! Saini Global Engineering (SGE) provides turnkey MEP engineering, AMC, and Fire Safety solutions across India. For custom projects or emergency inquiries, please email support@amcmep.in or explore our sections below.",
       links: [
         { label: "Explore Services", url: "/services" },
         { label: "Pricing Plans", url: "/pricing" },

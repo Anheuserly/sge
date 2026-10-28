@@ -48,7 +48,7 @@ export default function TermsOfService() {
           <ul style={{ paddingLeft: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             <li>You agree to provide accurate, current, and complete organization and contact information during mobile phone OTP or email authentication.</li>
             <li>You are solely responsible for maintaining the confidentiality of your credentials and all activities occurring under your account.</li>
-            <li>You must notify SGE immediately at <code>support@sge.org.in</code> if you suspect unauthorized access or compromise of your login session.</li>
+            <li>You must notify SGE immediately at <code>support@amcmep.in</code> if you suspect unauthorized access or compromise of your login session.</li>
           </ul>
         </section>
 
@@ -137,7 +137,7 @@ export default function TermsOfService() {
           <div style={{ backgroundColor: '#f8fafc', padding: '1.5rem', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
             <p style={{ margin: 0, fontWeight: 700, color: 'var(--navy)' }}>Shree Ganesh Enterprises (SGE) — Legal Operations</p>
             <p style={{ margin: '0.25rem 0' }}>Official Portal: <a href="https://sge.org.in" style={{ color: 'var(--brand)' }}>https://sge.org.in</a></p>
-            <p style={{ margin: '0.25rem 0' }}>Support &amp; Inquiries: <a href="mailto:support@sge.org.in" style={{ color: 'var(--brand)', fontWeight: 600 }}>support@sge.org.in</a></p>
+            <p style={{ margin: '0.25rem 0' }}>Support &amp; Inquiries: <a href="mailto:support@amcmep.in" style={{ color: 'var(--brand)', fontWeight: 600 }}>support@amcmep.in</a></p>
           </div>
         </section>
       </div>

@@ -1,5 +1,5 @@
-Contact: mailto:security@sge.org.in
-Contact: mailto:contact@sge.org.in
+Contact: mailto:admin@amcmep.in
+Contact: mailto:support@amcmep.in
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en, hi
 Canonical: https://sge.org.in/.well-known/security.txt
