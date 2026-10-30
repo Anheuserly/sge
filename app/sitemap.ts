@@ -10,15 +10,13 @@ interface RouteConfig {
 
 const routes: RouteConfig[] = [
   { path: "", priority: 1.0, changeFrequency: "daily" },
+  { path: "/about", priority: 0.95, changeFrequency: "weekly" },
   { path: "/services", priority: 0.9, changeFrequency: "weekly" },
   { path: "/pricing", priority: 0.9, changeFrequency: "weekly" },
   { path: "/about-platform", priority: 0.9, changeFrequency: "weekly" },
   { path: "/academy", priority: 0.9, changeFrequency: "weekly" },
   { path: "/capabilities", priority: 0.9, changeFrequency: "weekly" },
-  { path: "/contact", priority: 0.85, changeFrequency: "weekly" },
-  { path: "/projects", priority: 0.85, changeFrequency: "weekly" },
   { path: "/listings", priority: 0.85, changeFrequency: "weekly" },
-  { path: "/about", priority: 0.8, changeFrequency: "monthly" },
   { path: "/team", priority: 0.8, changeFrequency: "monthly" },
   { path: "/clients", priority: 0.8, changeFrequency: "monthly" },
   { path: "/activity", priority: 0.8, changeFrequency: "weekly" },

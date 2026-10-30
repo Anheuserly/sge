@@ -41,6 +41,18 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
+  redirects: async () => [
+    {
+      source: "/projects",
+      destination: "/about#projects",
+      permanent: true,
+    },
+    {
+      source: "/contact",
+      destination: "/about#contact",
+      permanent: true,
+    },
+  ],
   headers: async () => [
     {
       source: "/:path*",

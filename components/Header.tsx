@@ -4,49 +4,156 @@ import HeaderSearch from "./HeaderSearch";
 
 export default function Header() {
   return (
-    <header className="site-header" suppressHydrationWarning style={{ borderBottom: '1px solid #f1f5f9', backgroundColor: 'white', padding: '0.75rem 0' }}>
-      <div className="container header-inner" suppressHydrationWarning style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link className="brand" href="/" suppressHydrationWarning style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', textDecoration: 'none' }}>
+    <header
+      className="site-header"
+      suppressHydrationWarning
+      style={{
+        borderBottom: "1px solid var(--line)",
+        backgroundColor: "rgba(255, 255, 255, 0.97)",
+        padding: "0.65rem 0",
+      }}
+    >
+      <div
+        className="container header-inner"
+        suppressHydrationWarning
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1.25rem",
+        }}
+      >
+        <Link
+          className="brand"
+          href="/"
+          suppressHydrationWarning
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.75rem",
+            textDecoration: "none",
+            flexShrink: 0,
+          }}
+        >
           <Image
             src="/shreeganeshlogo.jpeg"
             alt="Shree Ganesh Enterprises logo"
-            width={52}
-            height={52}
-            style={{ borderRadius: "50%", objectFit: "cover", boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}
+            width={46}
+            height={46}
+            style={{
+              borderRadius: "50%",
+              objectFit: "cover",
+              border: "1px solid var(--line)",
+            }}
             priority
           />
-          <span style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--navy)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+          <span
+            style={{
+              fontSize: "1.08rem",
+              fontWeight: 800,
+              color: "var(--navy)",
+              letterSpacing: "-0.02em",
+              fontFamily: "var(--font-heading)",
+              textTransform: "uppercase",
+            }}
+          >
             SHREE GANESH ENTERPRISES
           </span>
         </Link>
-        
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'center', padding: '0 1.5rem' }}>
+
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            justifyContent: "center",
+            padding: "0 1rem",
+          }}
+        >
           <HeaderSearch />
         </div>
 
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <nav className="header-nav" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <Link href="/services" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
+        <div style={{ display: "flex", gap: "1.1rem", alignItems: "center" }}>
+          <nav
+            className="header-nav"
+            style={{ display: "flex", alignItems: "center", gap: "1.15rem" }}
+          >
+            <Link
+              href="/about"
+              style={{
+                textDecoration: "none",
+                color: "var(--navy)",
+                fontWeight: 600,
+                fontSize: "0.88rem",
+              }}
+            >
+              About
+            </Link>
+            <Link
+              href="/services"
+              style={{
+                textDecoration: "none",
+                color: "var(--navy)",
+                fontWeight: 600,
+                fontSize: "0.88rem",
+              }}
+            >
               Services
             </Link>
-            <Link href="/about-platform" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
+            <Link
+              href="/about-platform"
+              style={{
+                textDecoration: "none",
+                color: "var(--navy)",
+                fontWeight: 600,
+                fontSize: "0.88rem",
+              }}
+            >
               Platform
             </Link>
-            <Link href="/pricing" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
+            <Link
+              href="/pricing"
+              style={{
+                textDecoration: "none",
+                color: "var(--navy)",
+                fontWeight: 600,
+                fontSize: "0.88rem",
+              }}
+            >
               Pricing
             </Link>
-            <Link href="/projects" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
-              Projects
-            </Link>
-            <Link href="/activity" style={{ textDecoration: 'none', color: '#dc2626', fontWeight: 700, fontSize: '0.9rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', backgroundColor: '#fef2f2', padding: '0.3rem 0.65rem', borderRadius: '20px', border: '1px solid #fee2e2' }}>
-              <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#dc2626' }}></span>
+            <Link
+              href="/activity"
+              style={{
+                textDecoration: "none",
+                color: "var(--navy)",
+                fontWeight: 600,
+                fontSize: "0.88rem",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+              }}
+            >
+              <span
+                style={{
+                  display: "inline-block",
+                  width: "6px",
+                  height: "6px",
+                  borderRadius: "50%",
+                  backgroundColor: "var(--brand)",
+                }}
+              />
               Activity
             </Link>
-            <Link href="/academy" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
+            <Link
+              href="/academy"
+              style={{
+                textDecoration: "none",
+                color: "var(--navy)",
+                fontWeight: 600,
+                fontSize: "0.88rem",
+              }}
+            >
               Academy
-            </Link>
-            <Link href="/contact" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600, fontSize: '0.9rem' }}>
-              Contact
             </Link>
           </nav>
 
@@ -55,26 +162,50 @@ export default function Header() {
             target="_blank"
             rel="noreferrer"
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              backgroundColor: 'var(--brand)',
-              color: 'white',
-              padding: '0.42rem 0.85rem',
-              borderRadius: '8px',
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              backgroundColor: "var(--brand)",
+              color: "#ffffff",
+              padding: "0.48rem 0.95rem",
+              borderRadius: "8px",
               fontWeight: 700,
-              fontSize: '0.82rem',
-              textDecoration: 'none',
-              boxShadow: '0 2px 6px rgba(200, 24, 29, 0.25)',
-              whiteSpace: 'nowrap',
+              fontSize: "0.82rem",
+              textDecoration: "none",
+              whiteSpace: "nowrap",
             }}
           >
-            <span>Launch AMC MEP</span>
-            <span style={{ fontSize: '0.75rem' }}>↗</span>
+            <span>AMC MEP App</span>
+            <span style={{ fontSize: "0.75rem" }}>↗</span>
           </a>
 
-          <Link href="/bucket" suppressHydrationWarning style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#f1f5f9', color: 'var(--navy)', transition: 'background-color 0.2s' }} aria-label="Bucket / Cart">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <Link
+            href="/bucket"
+            suppressHydrationWarning
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "38px",
+              height: "38px",
+              borderRadius: "8px",
+              backgroundColor: "var(--surface-alt)",
+              border: "1px solid var(--line)",
+              color: "var(--navy)",
+            }}
+            aria-label="Bucket / Cart"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
               <line x1="3" y1="6" x2="21" y2="6"></line>
               <path d="M16 10a4 4 0 0 1-8 0"></path>

@@ -108,7 +108,7 @@ export default function ChatWidget() {
         text: "SGE delivers comprehensive turnkey MEP solutions:\n• Fire Fighting & Suppression (Hydrants, Sprinklers, Gas Flooding)\n• HVAC Systems (Chillers, VRV/VRF, Ducting)\n• Electrical Infrastructure (Substations, LT/HT Panels, Transformers)\n• Industrial Plumbing & STP\n• 24/7 Facility AMC & NOC Audits",
         links: [
           { label: "All MEP Services", url: "/services" },
-          { label: "Projects Portfolio", url: "/projects" },
+          { label: "Company & Projects", url: "/about#projects" },
         ],
       };
     } else if (
