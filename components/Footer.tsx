@@ -163,19 +163,26 @@ export default function Footer() {
                 Client &amp; Business Plans
               </Link>
             </li>
-            <li>
+            <li style={{ marginTop: "0.35rem" }}>
               <a
-                href="https://amcmep.in/?utm_source=sge&utm_medium=cta&utm_campaign=platform"
+                href="https://amcmep.in/?utm_source=sge&utm_medium=cta&utm_campaign=footer"
                 target="_blank"
                 rel="noreferrer"
                 style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  backgroundColor: "var(--brand)",
                   color: "#ffffff",
+                  padding: "0.45rem 0.9rem",
+                  borderRadius: "8px",
                   fontWeight: 700,
+                  fontSize: "0.82rem",
                   textDecoration: "none",
-                  fontSize: "0.88rem",
                 }}
               >
-                Launch AMC MEP App ↗
+                <span>AMC MEP App</span>
+                <span style={{ fontSize: "0.75rem" }}>↗</span>
               </a>
             </li>
             <li>

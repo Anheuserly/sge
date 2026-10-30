@@ -157,28 +157,6 @@ export default function Header() {
             </Link>
           </nav>
 
-          <a
-            href="https://amcmep.in/?utm_source=sge&utm_medium=cta&utm_campaign=platform"
-            target="_blank"
-            rel="noreferrer"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              backgroundColor: "var(--brand)",
-              color: "#ffffff",
-              padding: "0.48rem 0.95rem",
-              borderRadius: "8px",
-              fontWeight: 700,
-              fontSize: "0.82rem",
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <span>AMC MEP App</span>
-            <span style={{ fontSize: "0.75rem" }}>↗</span>
-          </a>
-
           <Link
             href="/bucket"
             suppressHydrationWarning
