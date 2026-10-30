@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useId, useEffect } from "react";
+import { useState, useId } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
@@ -8,27 +8,13 @@ import { company, appLinks } from "@/lib/content";
 import {
   companyProjectsData,
   credentialDocumentsData,
-  ProjectRecord,
 } from "@/lib/companyProjects";
 
 export default function AboutProjectsCredentialsHub() {
   const [selectedSector, setSelectedSector] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [activeProject, setActiveProject] = useState<ProjectRecord | null>(null);
   const [activeCredentialCat, setActiveCredentialCat] = useState<string>("All");
   const searchInputId = useId();
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setActiveProject(null);
-      }
-    };
-    if (activeProject) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeProject]);
 
   const sectors = [
     "All",
@@ -58,7 +44,6 @@ export default function AboutProjectsCredentialsHub() {
       p.name.toLowerCase().includes(q) ||
       p.client.toLowerCase().includes(q) ||
       p.location.toLowerCase().includes(q) ||
-      p.officerName.toLowerCase().includes(q) ||
       p.disciplines.some((d) => d.toLowerCase().includes(q));
     return matchesSector && matchesSearch;
   });
@@ -170,8 +155,8 @@ export default function AboutProjectsCredentialsHub() {
               Completed &amp; Secured Projects
             </h2>
             <p className="muted" style={{ margin: 0, maxWidth: "620px" }}>
-              Click any project card to inspect contract value, dates, verifying
-              officer reference, and official signed certificates.
+              Select any project below to open its full engineering case study,
+              site gallery, technical specifications, and completion certificates.
             </p>
           </div>
 
@@ -227,7 +212,7 @@ export default function AboutProjectsCredentialsHub() {
             <input
               id={searchInputId}
               type="text"
-              placeholder="Search by project name, client (Voltas, Adani, Flipkart, DLF), location, or officer..."
+              placeholder="Search by project name, client (Voltas, Adani, Flipkart, DLF), location, or discipline..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
@@ -269,12 +254,12 @@ export default function AboutProjectsCredentialsHub() {
           </div>
         </div>
 
-        {/* Projects Grid */}
+        {/* Projects Grid — Each Card Links to Dedicated Case Study Page */}
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(310px, 1fr))",
-            gap: "1.15rem",
+            gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
+            gap: "1.25rem",
           }}
         >
           {filteredProjects.map((proj) => {
@@ -282,22 +267,23 @@ export default function AboutProjectsCredentialsHub() {
             const hasWO = !!proj.workOrderPdf;
 
             return (
-              <div
+              <Link
                 key={proj.id}
-                onClick={() => setActiveProject(proj)}
+                href={`/about/projects/${proj.slug}`}
                 style={{
                   backgroundColor: "#ffffff",
-                  borderRadius: "14px",
-                  padding: "1.35rem",
+                  borderRadius: "16px",
+                  overflow: "hidden",
                   border: "1px solid var(--line)",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
-                  cursor: "pointer",
-                  transition: "transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease",
+                  textDecoration: "none",
+                  transition:
+                    "transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "translateY(-2px)";
+                  e.currentTarget.style.transform = "translateY(-3px)";
                   e.currentTarget.style.borderColor = "var(--navy)";
                   e.currentTarget.style.boxShadow = "var(--shadow)";
                 }}
@@ -308,107 +294,142 @@ export default function AboutProjectsCredentialsHub() {
                 }}
               >
                 <div>
+                  {/* Visual Image Header */}
                   <div
                     style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      marginBottom: "0.65rem",
+                      position: "relative",
+                      height: "175px",
+                      width: "100%",
+                      backgroundColor: "var(--navy)",
                     }}
                   >
-                    <span
+                    <Image
+                      src={proj.heroImage}
+                      alt={proj.name}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 380px"
+                      style={{ objectFit: "cover" }}
+                    />
+                    <div
                       style={{
-                        fontSize: "0.7rem",
-                        fontWeight: 700,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.06em",
-                        padding: "0.22rem 0.55rem",
-                        borderRadius: "6px",
-                        backgroundColor: "var(--surface-alt)",
-                        border: "1px solid var(--line)",
-                        color: "var(--navy)",
+                        position: "absolute",
+                        inset: 0,
+                        background:
+                          "linear-gradient(180deg, rgba(11,19,43,0.45) 0%, transparent 45%, rgba(11,19,43,0.75) 100%)",
+                      }}
+                    />
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "0.75rem",
+                        left: "0.85rem",
+                        right: "0.85rem",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
                       }}
                     >
-                      {proj.sector}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: "0.72rem",
-                        fontWeight: 700,
-                        color:
-                          proj.status === "Completed"
-                            ? "var(--navy)"
-                            : "var(--brand)",
-                      }}
-                    >
-                      ● {proj.status}
-                    </span>
+                      <span
+                        style={{
+                          fontSize: "0.68rem",
+                          fontWeight: 700,
+                          textTransform: "uppercase",
+                          letterSpacing: "0.06em",
+                          padding: "0.24rem 0.6rem",
+                          borderRadius: "4px",
+                          backgroundColor: "var(--navy)",
+                          color: "#ffffff",
+                        }}
+                      >
+                        {proj.sector}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "0.68rem",
+                          fontWeight: 700,
+                          padding: "0.24rem 0.6rem",
+                          borderRadius: "4px",
+                          backgroundColor:
+                            proj.status === "Completed"
+                              ? "#ffffff"
+                              : "var(--brand)",
+                          color:
+                            proj.status === "Completed"
+                              ? "var(--navy)"
+                              : "#ffffff",
+                        }}
+                      >
+                        ● {proj.status}
+                      </span>
+                    </div>
                   </div>
 
-                  <h3
-                    style={{
-                      fontSize: "1.05rem",
-                      fontWeight: 700,
-                      color: "var(--navy)",
-                      margin: "0 0 0.35rem",
-                      lineHeight: 1.35,
-                    }}
-                  >
-                    {proj.name}
-                  </h3>
-
-                  <p
-                    style={{
-                      fontSize: "0.82rem",
-                      color: "var(--muted)",
-                      margin: "0 0 0.85rem",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
-                    {proj.location}
-                  </p>
-
-                  <div
-                    style={{
-                      backgroundColor: "var(--surface-alt)",
-                      padding: "0.7rem 0.85rem",
-                      borderRadius: "8px",
-                      border: "1px solid var(--line)",
-                      marginBottom: "0.85rem",
-                      fontSize: "0.82rem",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: "0.5rem",
-                    }}
-                  >
-                    <span
+                  {/* Card Body */}
+                  <div style={{ padding: "1.25rem 1.25rem 0.85rem" }}>
+                    <h3
                       style={{
+                        fontSize: "1.06rem",
+                        fontWeight: 700,
+                        color: "var(--navy)",
+                        margin: "0 0 0.35rem",
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      {proj.name}
+                    </h3>
+
+                    <p
+                      style={{
+                        fontSize: "0.82rem",
                         color: "var(--muted)",
+                        margin: "0 0 0.85rem",
+                        whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
                       }}
                     >
-                      {proj.client.split("\n")[0]}
-                    </span>
-                    <strong
+                      {proj.location}
+                    </p>
+
+                    <div
                       style={{
-                        color: "var(--navy)",
-                        fontWeight: 800,
-                        whiteSpace: "nowrap",
+                        backgroundColor: "var(--surface-alt)",
+                        padding: "0.65rem 0.85rem",
+                        borderRadius: "8px",
+                        border: "1px solid var(--line)",
+                        fontSize: "0.82rem",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: "0.5rem",
                       }}
                     >
-                      ₹{proj.costInLacs.toFixed(2)} L
-                    </strong>
+                      <span
+                        style={{
+                          color: "var(--muted)",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {proj.client.split("\n")[0]}
+                      </span>
+                      <strong
+                        style={{
+                          color: "var(--navy)",
+                          fontWeight: 800,
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        ₹{proj.costInLacs.toFixed(2)} L
+                      </strong>
+                    </div>
                   </div>
                 </div>
 
                 <div
                   style={{
-                    paddingTop: "0.65rem",
+                    padding: "0.75rem 1.25rem 1.15rem",
                     borderTop: "1px solid var(--line)",
                     display: "flex",
                     justifyContent: "space-between",
@@ -451,13 +472,13 @@ export default function AboutProjectsCredentialsHub() {
                     style={{
                       color: "var(--brand)",
                       fontWeight: 700,
-                      fontSize: "0.8rem",
+                      fontSize: "0.82rem",
                     }}
                   >
-                    Inspect →
+                    Full Case Study →
                   </span>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -478,285 +499,6 @@ export default function AboutProjectsCredentialsHub() {
           </div>
         )}
       </section>
-
-      {/* ======================================================== */}
-      {/* PROJECT DETAILS MODAL                                    */}
-      {/* ======================================================== */}
-      {activeProject && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            backgroundColor: "rgba(11, 19, 43, 0.72)",
-            backdropFilter: "blur(6px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1rem",
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActiveProject(null);
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              borderRadius: "18px",
-              maxWidth: "660px",
-              width: "100%",
-              maxHeight: "90vh",
-              overflowY: "auto",
-              padding: "2rem",
-              boxShadow: "0 24px 48px rgba(11, 19, 43, 0.25)",
-              border: "1px solid var(--line)",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                gap: "1rem",
-                marginBottom: "1rem",
-              }}
-            >
-              <div>
-                <span className="eyebrow" style={{ marginBottom: "0.25rem" }}>
-                  Project #{activeProject.id} • {activeProject.sector} • {activeProject.contractorEntity}
-                </span>
-                <h3 style={{ fontSize: "1.35rem", margin: 0 }}>
-                  {activeProject.name}
-                </h3>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveProject(null)}
-                aria-label="Close dialog"
-                style={{
-                  background: "var(--surface-alt)",
-                  border: "1px solid var(--line)",
-                  borderRadius: "8px",
-                  width: "34px",
-                  height: "34px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "1rem",
-                  cursor: "pointer",
-                  color: "var(--navy)",
-                  flexShrink: 0,
-                }}
-              >
-                ✕
-              </button>
-            </div>
-
-            <p
-              style={{
-                color: "var(--muted)",
-                fontSize: "0.92rem",
-                lineHeight: 1.55,
-                marginBottom: "1.25rem",
-                backgroundColor: "var(--surface-alt)",
-                padding: "0.9rem 1rem",
-                borderRadius: "10px",
-                border: "1px solid var(--line)",
-              }}
-            >
-              {activeProject.description}
-            </p>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                gap: "0.85rem",
-                marginBottom: "1.25rem",
-              }}
-            >
-              <div
-                style={{
-                  border: "1px solid var(--line)",
-                  padding: "0.8rem 1rem",
-                  borderRadius: "10px",
-                }}
-              >
-                <span style={{ fontSize: "0.74rem", color: "var(--muted)", display: "block" }}>
-                  Contract Work Value
-                </span>
-                <strong style={{ fontSize: "1.15rem", color: "var(--brand)" }}>
-                  ₹{activeProject.costInLacs.toFixed(2)} Lacs
-                </strong>
-              </div>
-
-              <div
-                style={{
-                  border: "1px solid var(--line)",
-                  padding: "0.8rem 1rem",
-                  borderRadius: "10px",
-                }}
-              >
-                <span style={{ fontSize: "0.74rem", color: "var(--muted)", display: "block" }}>
-                  Status &amp; Litigation
-                </span>
-                <strong style={{ fontSize: "0.92rem", color: "var(--navy)" }}>
-                  {activeProject.status} ({activeProject.litigation})
-                </strong>
-              </div>
-
-              <div
-                style={{
-                  border: "1px solid var(--line)",
-                  padding: "0.8rem 1rem",
-                  borderRadius: "10px",
-                }}
-              >
-                <span style={{ fontSize: "0.74rem", color: "var(--muted)", display: "block" }}>
-                  Commencement Date
-                </span>
-                <strong style={{ fontSize: "0.92rem", color: "var(--navy)" }}>
-                  {activeProject.commencementDate}
-                </strong>
-              </div>
-
-              <div
-                style={{
-                  border: "1px solid var(--line)",
-                  padding: "0.8rem 1rem",
-                  borderRadius: "10px",
-                }}
-              >
-                <span style={{ fontSize: "0.74rem", color: "var(--muted)", display: "block" }}>
-                  Duration &amp; Completion
-                </span>
-                <strong style={{ fontSize: "0.92rem", color: "var(--navy)" }}>
-                  {activeProject.duration} ({activeProject.actualCompletionDate})
-                </strong>
-              </div>
-            </div>
-
-            <div
-              style={{
-                backgroundColor: "var(--surface-alt)",
-                border: "1px solid var(--line)",
-                borderRadius: "10px",
-                padding: "1rem",
-                marginBottom: "1.25rem",
-                fontSize: "0.88rem",
-              }}
-            >
-              <div style={{ marginBottom: "0.65rem" }}>
-                <strong style={{ color: "var(--navy)" }}>Sponsoring Organization:</strong>
-                <p style={{ margin: "0.15rem 0 0", color: "var(--ink)" }}>{activeProject.client}</p>
-                <p style={{ margin: "0.1rem 0 0", color: "var(--muted)", fontSize: "0.8rem" }}>
-                  {activeProject.clientAddress}
-                </p>
-              </div>
-
-              <div style={{ borderTop: "1px solid var(--line)", paddingTop: "0.65rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-                <div>
-                  <span style={{ fontSize: "0.75rem", color: "var(--muted)", display: "block" }}>
-                    Reference Officer:
-                  </span>
-                  <strong style={{ color: "var(--navy)" }}>{activeProject.officerName}</strong>
-                </div>
-                <a
-                  href={`tel:${activeProject.officerPhone.replace(/\s+/g, "")}`}
-                  style={{
-                    backgroundColor: "#ffffff",
-                    border: "1px solid var(--line)",
-                    padding: "0.35rem 0.75rem",
-                    borderRadius: "6px",
-                    color: "var(--brand)",
-                    fontWeight: 700,
-                    fontSize: "0.82rem",
-                  }}
-                >
-                  Call +91 {activeProject.officerPhone}
-                </a>
-              </div>
-            </div>
-
-            {(activeProject.completionCertPdf ||
-              activeProject.workOrderPdf ||
-              activeProject.clientLetterPdf) && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                {activeProject.completionCertPdf && (
-                  <a
-                    href={encodeURI(activeProject.completionCertPdf)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      backgroundColor: "var(--navy)",
-                      padding: "0.75rem 1rem",
-                      borderRadius: "8px",
-                      color: "#ffffff",
-                      fontWeight: 700,
-                      fontSize: "0.86rem",
-                    }}
-                  >
-                    <span>Official Completion Certificate (PDF)</span>
-                    <span>Open ↗</span>
-                  </a>
-                )}
-
-                {activeProject.workOrderPdf && (
-                  <a
-                    href={encodeURI(activeProject.workOrderPdf)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      backgroundColor: "var(--surface-alt)",
-                      border: "1px solid var(--line)",
-                      padding: "0.75rem 1rem",
-                      borderRadius: "8px",
-                      color: "var(--navy)",
-                      fontWeight: 700,
-                      fontSize: "0.86rem",
-                    }}
-                  >
-                    <span>Contract Work Order (PDF)</span>
-                    <span>Open ↗</span>
-                  </a>
-                )}
-
-                {activeProject.clientLetterPdf && (
-                  <a
-                    href={encodeURI(activeProject.clientLetterPdf)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      backgroundColor: "var(--surface-alt)",
-                      border: "1px solid var(--line)",
-                      padding: "0.75rem 1rem",
-                      borderRadius: "8px",
-                      color: "var(--navy)",
-                      fontWeight: 700,
-                      fontSize: "0.86rem",
-                    }}
-                  >
-                    <span>Client Satisfaction Letter (PDF)</span>
-                    <span>Open ↗</span>
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* ======================================================== */}
       {/* SECTION 2: COMPANY CREDENTIALS & STATUTORY VAULT         */}
@@ -951,8 +693,8 @@ export default function AboutProjectsCredentialsHub() {
       >
         <div style={{ marginBottom: "2rem" }}>
           <span className="eyebrow">Direct Engagement</span>
-          <h2 style={{ margin: "0 0 0.35rem" }}>
-            Contact Shree Ganesh Enterprises
+          <h2 style={{ margin: "0 0 0.35rem", fontFamily: "Arial, Helvetica, sans-serif", letterSpacing: "0" }}>
+            Contact <span style={{ fontFamily: "Arial, Helvetica, sans-serif", textTransform: "uppercase" }}>SHREE GANESH ENTERPRISES</span>
           </h2>
           <p className="muted" style={{ margin: 0 }}>
             Head office, 24/7 helplines, departmental desks, and online service requests.

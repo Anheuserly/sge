@@ -50,10 +50,10 @@ export default function Header() {
           <span
             style={{
               fontSize: "1.08rem",
-              fontWeight: 800,
+              fontWeight: 700,
               color: "var(--navy)",
-              letterSpacing: "-0.02em",
-              fontFamily: "var(--font-heading)",
+              letterSpacing: "0.02em",
+              fontFamily: "Arial, Helvetica, sans-serif",
               textTransform: "uppercase",
             }}
           >

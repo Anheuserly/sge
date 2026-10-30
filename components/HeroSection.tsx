@@ -35,7 +35,7 @@ const slides: HeroSlide[] = [
     id: "turnkey-mep",
     image: "/banners/slide-sge-turnkey-mep.jpg",
     tag: "Shree Ganesh Enterprises • Est. 1997",
-    title: "Turnkey Fire, HVAC & Electrical.",
+    title: "Turnkey Fire, MEP & Electrical.",
     subtitle: "Design, supply, installation, testing, and commissioning for India's critical infrastructure.",
     primaryCta: {
       label: "Explore Services",
@@ -51,7 +51,7 @@ const slides: HeroSlide[] = [
     image: "/banners/slide-fire-substation.jpg",
     tag: "Data Centers & Commercial Towers",
     title: "Engineered for Zero Downtime.",
-    subtitle: "Trusted by Adani Connex, Voltas, DLF, and premier healthcare & government institutions.",
+    subtitle: "Trusted by Adani Connex, Voltas, DLF, L & T , DMRC, Mahagun, Sabdajang Hospital and premier healthcare & government institutions.",
     primaryCta: {
       label: "View Credentials & Projects",
       href: "/about",

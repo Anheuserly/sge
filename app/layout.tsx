@@ -1,4 +1,4 @@
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -6,12 +6,6 @@ import ChatWidget from "@/components/ChatWidget";
 import { company, socialLinks } from "@/lib/content";
 
 export { metadata } from "./metadata";
-
-const headingFont = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-heading",
-});
 
 const bodyFont = Inter({
   subsets: ["latin"],
@@ -28,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${headingFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
+      <body className={bodyFont.variable} suppressHydrationWarning>
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

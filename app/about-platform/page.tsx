@@ -38,7 +38,7 @@ export default function AboutPlatformPage() {
             color: "var(--navy)",
           }}
         >
-          SGE &amp; The AMC MEP 24x7 Ecosystem
+          SGE &amp; The AMC MEP 24x7 One Ecosystem
         </h1>
         <p
           style={{
@@ -49,7 +49,7 @@ export default function AboutPlatformPage() {
             lineHeight: 1.6,
           }}
         >
-          Shree Ganesh Enterprises (SGE) is the primary developer organization and operational backbone behind the <strong>AMC MEP 24x7 platform</strong>. We combine 28+ years of MEP field engineering with cutting-edge mobile dispatch systems.
+          Shree Ganesh Enterprises (SGE) is the primary developer organization and operational backbone behind the <strong>AMC MEP 24x7 One platform</strong>. We combine 28+ years of MEP field engineering with cutting-edge mobile dispatch systems.
         </p>
 
         <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>

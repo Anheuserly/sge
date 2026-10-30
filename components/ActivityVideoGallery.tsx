@@ -12,7 +12,27 @@ export interface VideoItem {
   highlight?: boolean;
 }
 
-const FIRE_ACADEMY_VIDEOS: VideoItem[] = [
+const FIRE_ACADEMY_VIDEOS: VideoItem[] =
+ [
+
+   {
+    id: "8hBeuZq_1e8",
+    title: "फायर फाइटिंग का यह स्विच फेल हुआ तो पूरा सिस्टम बर्बाद! | Pressure Switch Wiring & Working",
+    category: "NBC & Standards",
+    duration: "12:45",
+    description: "",
+    highlight: true,
+  },
+
+   {
+    id: "UU7kWlW2YHE",
+    title: "केबल साइज़ निकालने का सबसे आसान फॉर्मूला | Cable Selection Guide in Hindi | Cable Size Calculation",
+    category: "NBC & Standards",
+    duration: "12:45",
+    description: "",
+    highlight: true,
+  },
+
   {
     id: "yd0272DReYY",
     title: "NBC क्या है? Building Design में इसका इतना महत्व क्यों है? 🏗️ | National Building Code India",
