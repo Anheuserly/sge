@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PipeSchedulesMatrix from "@/components/tools/PipeSchedulesMatrix";
-import { ArrowLeft, Ruler, Scale, Layers, Droplets, Zap, Box } from "lucide-react";
+import { ArrowLeft, Ruler, Scale, Layers, Box, FileText } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Piping Schedules, MS Angle Supports, Wrapping & Pump Engineering Suite (IS:1239 / IS:808 / IS:10221)",
+  title: "Universal Metal Weight & Structural Steel Calculator (Pipes, Angles, I-Beams, Z-Purlins, Sheets & Channels)",
   description:
-    "Interactive 3D mechanical engineering suite covering MS/GI heavy class pipe dimensions, IS:808 structural MS angle support calculations, underground 4mm tape wrapping & coating, pump velocity sizing, and motor control panels.",
+    "Comprehensive metal and structural steel weight calculator covering circular pipes, MS angles (IS:808), I-sections (ISMB), Z-purlins, sheets/plates, checkered plates, and channels with real-time 3D CAD parametric visualization.",
   keywords: [
-    "MS Angle weight calculation IS 808",
-    "IS 1239 pipe dimensions weight",
-    "MS heavy class pipe schedule",
-    "Pipe wrapping and coating calculation IS 10221",
-    "Fire pump suction delivery pipe sizing velocity",
-    "Pump control panel switchgear sizing",
-    "Pipe hanger support spacing",
-    "Trapeze hanger MS angle kg per meter",
+    "MS Angle weight calculator",
+    "Pipe weight calculator",
+    "I Section weight calculator ISMB",
+    "Z Section purlin weight calculator",
+    "Steel sheet plate weight calculator",
+    "Checkered plate weight calculation",
+    "ISMC channel weight per meter",
+    "Structural steel metal weight calculator",
   ],
 };
 
@@ -56,7 +56,7 @@ export default function PipeSchedulesPage() {
                 borderRadius: "4px",
               }}
             >
-              <Ruler size={12} /> IS:1239 • IS:3589
+              <Ruler size={12} /> Pipe &amp; Tube
             </span>
             <span
               style={{
@@ -73,7 +73,7 @@ export default function PipeSchedulesPage() {
                 borderRadius: "4px",
               }}
             >
-              <Scale size={12} /> IS:808 Structural MS Angle
+              <Scale size={12} /> MS Angle (L-Profile)
             </span>
             <span
               style={{
@@ -90,7 +90,7 @@ export default function PipeSchedulesPage() {
                 borderRadius: "4px",
               }}
             >
-              <Layers size={12} /> IS:10221 Wrapping
+              <Box size={12} /> I-Beam &amp; Z-Purlin
             </span>
             <span
               style={{
@@ -107,7 +107,24 @@ export default function PipeSchedulesPage() {
                 borderRadius: "4px",
               }}
             >
-              <Box size={12} /> 3D CAD Parametric Visualizer
+              <FileText size={12} /> Sheet &amp; Checkered Plate
+            </span>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                color: "#e2e8f0",
+                backgroundColor: "rgba(255,255,255,0.12)",
+                padding: "0.22rem 0.6rem",
+                borderRadius: "4px",
+              }}
+            >
+              <Layers size={12} /> 3D CAD Parametric
             </span>
           </div>
 
@@ -119,10 +136,10 @@ export default function PipeSchedulesPage() {
               fontFamily: "var(--font-heading)",
             }}
           >
-            Piping Schedules, MS Angle Supports, Wrapping &amp; Pump Engineering Suite
+            Universal Metal Weight &amp; Structural Steel Engineering Suite
           </h1>
-          <p style={{ margin: 0, fontSize: "1rem", color: "#cbd5e1", maxWidth: "780px", lineHeight: 1.6 }}>
-            Unified 3D calculation workstation covering heavy class steel pipe dimensions, IS:808 structural MS angle supports, anti-corrosive coal tar/polymeric tape wrapping, pump station header velocities, and electrical motor starter panels.
+          <p style={{ margin: 0, fontSize: "1rem", color: "#cbd5e1", maxWidth: "820px", lineHeight: 1.6 }}>
+            Accurate calculations for MS Angles, I-Beams, Z-Purlins, Circular Pipes, Rectangular Tubes, Sheets, Checkered Plates, and Channels with interactive 3D cross-sections and multi-metal density presets.
           </p>
         </div>
       </section>

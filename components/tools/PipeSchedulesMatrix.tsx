@@ -11,17 +11,33 @@ import {
   Droplets,
   Scale,
   Zap,
-  Activity,
-  ShieldAlert,
-  Sliders,
-  ChevronRight,
-  Maximize2,
   Box,
+  Plus,
+  Trash2,
+  Download,
+  Share2,
 } from "lucide-react";
 import { company } from "@/lib/content";
 import Pipe3DVisualizer, { ViewMode } from "./Pipe3DVisualizer";
 
-// --- IS:1239 & IS:3589 PIPE SCHEDULE DATA ---
+// --- MATERIAL DENSITIES (g/cm³ or kg/dm³) ---
+interface MaterialOption {
+  id: string;
+  name: string;
+  density: number; // in g/cm³ (kg/dm³)
+}
+
+const materialList: MaterialOption[] = [
+  { id: "ms", name: "Mild Steel / Carbon Steel (IS:2062)", density: 7.85 },
+  { id: "ss304", name: "Stainless Steel 304 (SS304)", density: 7.93 },
+  { id: "ss316", name: "Stainless Steel 316 (SS316)", density: 8.00 },
+  { id: "gi", name: "Galvanized Steel / GI", density: 7.85 },
+  { id: "al", name: "Aluminium (6061 / 6063)", density: 2.70 },
+  { id: "cu", name: "Copper (Electrolytic)", density: 8.96 },
+  { id: "brass", name: "Commercial Brass", density: 8.50 },
+];
+
+// --- STANDARD IS:1239 / IS:3589 PIPE SCHEDULE ---
 interface PipeDimension {
   nbMm: number;
   nbInches: string;
@@ -52,132 +68,222 @@ const pipeScheduleData: PipeDimension[] = [
   { nbMm: 300, nbInches: "12\"", odMm: 323.9, thicknessMm: 7.10, idMm: 309.7, emptyKgM: 55.40, waterLitresM: 75.33, filledKgM: 130.73, hangerSpacingM: 7.0, testPressureBar: 40, standardApp: "Main Static Reservoir Common Header" },
 ];
 
-// --- IS:808 STRUCTURAL MS ANGLES & CHANNELS ---
-interface StructuralSteelSpec {
-  code: string;
-  label: string;
-  type: "angle" | "channel" | "rod";
-  kgPerMeter: number;
-  suitableSpans: string;
+// --- STANDARD ISMB BEAMS (IS:808) ---
+interface StandardIBeam {
+  designation: string;
+  hMm: number;
+  bMm: number;
+  twMm: number;
+  tfMm: number;
+  weightKgM: number;
 }
 
-const structuralSteelOptions: StructuralSteelSpec[] = [
-  { code: "ISA_25x25x3", label: "ISA 25x25x3 mm (Equal Angle)", type: "angle", kgPerMeter: 1.12, suitableSpans: "Light 15-25mm Dropper Trapeze" },
-  { code: "ISA_35x35x5", label: "ISA 35x35x5 mm (Equal Angle)", type: "angle", kgPerMeter: 2.58, suitableSpans: "Hose Reel & 32-50mm Branches" },
-  { code: "ISA_40x40x5", label: "ISA 40x40x5 mm (Equal Angle)", type: "angle", kgPerMeter: 2.97, suitableSpans: "Standard 65-80mm Sprinkler Hangers" },
-  { code: "ISA_40x40x6", label: "ISA 40x40x6 mm (Equal Angle)", type: "angle", kgPerMeter: 3.52, suitableSpans: "Heavy 80mm Piping & Cable Trays" },
-  { code: "ISA_50x50x5", label: "ISA 50x50x5 mm (Equal Angle)", type: "angle", kgPerMeter: 3.77, suitableSpans: "100mm Riser Trapeze Supports" },
-  { code: "ISA_50x50x6", label: "ISA 50x50x6 mm (Equal Angle)", type: "angle", kgPerMeter: 4.47, suitableSpans: "100-150mm Wet Riser & Yard Main" },
-  { code: "ISA_65x65x6", label: "ISA 65x65x6 mm (Equal Angle)", type: "angle", kgPerMeter: 5.84, suitableSpans: "150-200mm Heavy Headers / Multi-tier" },
-  { code: "ISA_75x75x6", label: "ISA 75x75x6 mm (Equal Angle)", type: "angle", kgPerMeter: 6.85, suitableSpans: "Pump Room Heavy Headers & Seismic Bracing" },
-  { code: "ISA_100x100x8", label: "ISA 100x100x8 mm (Equal Angle)", type: "angle", kgPerMeter: 12.10, suitableSpans: "Main 250-300mm Suction/Delivery Header" },
-  { code: "ISMC_75", label: "ISMC 75 (75x40 mm Channel)", type: "channel", kgPerMeter: 7.14, suitableSpans: "Equipment Base Frame & Multi-pipe Grid" },
-  { code: "ISMC_100", label: "ISMC 100 (100x50 mm Channel)", type: "channel", kgPerMeter: 9.56, suitableSpans: "Pump Base Frame Perimeter & Heavy Risers" },
-  { code: "ISMC_150", label: "ISMC 150 (150x75 mm Channel)", type: "channel", kgPerMeter: 16.80, suitableSpans: "Fire Engine & High-Capacity Pump Bases" },
-  { code: "ROD_M10", label: "M10 Threaded Hanger Rod", type: "rod", kgPerMeter: 0.62, suitableSpans: "Hanger Drops up to 80mm pipes" },
-  { code: "ROD_M12", label: "M12 Threaded Hanger Rod", type: "rod", kgPerMeter: 0.89, suitableSpans: "Hanger Drops 100-150mm pipes" },
-  { code: "ROD_M16", label: "M16 Threaded Hanger Rod", type: "rod", kgPerMeter: 1.58, suitableSpans: "Heavy 200-300mm pipes & Pump headers" },
+const standardIBeams: StandardIBeam[] = [
+  { designation: "ISMB 100", hMm: 100, bMm: 75, twMm: 4.0, tfMm: 7.0, weightKgM: 11.5 },
+  { designation: "ISMB 125", hMm: 125, bMm: 75, twMm: 4.4, tfMm: 7.6, weightKgM: 13.3 },
+  { designation: "ISMB 150", hMm: 150, bMm: 80, twMm: 4.8, tfMm: 7.6, weightKgM: 15.0 },
+  { designation: "ISMB 200", hMm: 200, bMm: 100, twMm: 5.7, tfMm: 10.0, weightKgM: 25.4 },
+  { designation: "ISMB 250", hMm: 250, bMm: 125, twMm: 6.9, tfMm: 12.5, weightKgM: 37.3 },
+  { designation: "ISMB 300", hMm: 300, bMm: 140, twMm: 7.5, tfMm: 12.4, weightKgM: 44.2 },
+  { designation: "ISMB 350", hMm: 350, bMm: 140, twMm: 8.1, tfMm: 14.2, weightKgM: 52.4 },
+  { designation: "ISMB 400", hMm: 400, bMm: 140, twMm: 8.9, tfMm: 16.0, weightKgM: 61.6 },
+  { designation: "ISMB 500", hMm: 500, bMm: 180, twMm: 10.2, tfMm: 17.2, weightKgM: 86.9 },
+  { designation: "ISMB 600", hMm: 600, bMm: 210, twMm: 12.0, tfMm: 20.8, weightKgM: 122.6 },
 ];
+
+// --- STANDARD Z-PURLIN SECTIONS ---
+interface StandardZPurlin {
+  designation: string;
+  hMm: number;
+  topFlangeMm: number;
+  botFlangeMm: number;
+  lipMm: number;
+  thicknessMm: number;
+  weightKgM: number;
+}
+
+const standardZPurlins: StandardZPurlin[] = [
+  { designation: "Z 150x50x50x15 (1.5mm)", hMm: 150, topFlangeMm: 50, botFlangeMm: 50, lipMm: 15, thicknessMm: 1.5, weightKgM: 3.30 },
+  { designation: "Z 150x50x50x15 (2.0mm)", hMm: 150, topFlangeMm: 50, botFlangeMm: 50, lipMm: 15, thicknessMm: 2.0, weightKgM: 4.40 },
+  { designation: "Z 175x60x50x18 (2.0mm)", hMm: 175, topFlangeMm: 60, botFlangeMm: 50, lipMm: 18, thicknessMm: 2.0, weightKgM: 4.75 },
+  { designation: "Z 200x60x50x20 (2.0mm)", hMm: 200, topFlangeMm: 60, botFlangeMm: 50, lipMm: 20, thicknessMm: 2.0, weightKgM: 5.50 },
+  { designation: "Z 200x60x50x20 (2.5mm)", hMm: 200, topFlangeMm: 60, botFlangeMm: 50, lipMm: 20, thicknessMm: 2.5, weightKgM: 6.85 },
+  { designation: "Z 250x75x65x20 (2.5mm)", hMm: 250, topFlangeMm: 75, botFlangeMm: 65, lipMm: 20, thicknessMm: 2.5, weightKgM: 8.45 },
+  { designation: "Z 300x85x75x25 (3.0mm)", hMm: 300, topFlangeMm: 85, botFlangeMm: 75, lipMm: 25, thicknessMm: 3.0, weightKgM: 11.90 },
+];
+
+// --- STANDARD ISMC CHANNELS ---
+interface StandardISMC {
+  designation: string;
+  webMm: number;
+  flangeMm: number;
+  twMm: number;
+  tfMm: number;
+  weightKgM: number;
+}
+
+const standardISMCList: StandardISMC[] = [
+  { designation: "ISMC 75", webMm: 75, flangeMm: 40, twMm: 4.4, tfMm: 7.3, weightKgM: 7.14 },
+  { designation: "ISMC 100", webMm: 100, flangeMm: 50, twMm: 4.7, tfMm: 7.5, weightKgM: 9.56 },
+  { designation: "ISMC 125", webMm: 125, flangeMm: 65, twMm: 5.0, tfMm: 8.1, weightKgM: 13.1 },
+  { designation: "ISMC 150", webMm: 150, flangeMm: 75, twMm: 5.4, tfMm: 9.0, weightKgM: 16.8 },
+  { designation: "ISMC 200", webMm: 200, flangeMm: 75, twMm: 6.1, tfMm: 11.4, weightKgM: 22.3 },
+  { designation: "ISMC 250", webMm: 250, flangeMm: 80, twMm: 7.1, tfMm: 14.1, weightKgM: 30.4 },
+  { designation: "ISMC 300", webMm: 300, flangeMm: 90, twMm: 7.6, tfMm: 13.6, weightKgM: 35.8 },
+];
+
+// --- BOM Item Interface ---
+interface BomItem {
+  id: string;
+  category: string;
+  description: string;
+  quantity: number;
+  unitWeightKg: number;
+  totalWeightKg: number;
+}
 
 export default function PipeSchedulesMatrix() {
   // Navigation Tabs
   const [activeTab, setActiveTab] = useState<
-    "pipes" | "angles" | "wrapping" | "pumps" | "panels"
-  >("pipes");
+    "pipe" | "angle" | "ibeam" | "zsection" | "sheet" | "channel" | "mep_suite"
+  >("pipe");
 
-  // 1. Pipe Sizing States
-  const [selectedPipeNb, setSelectedPipeNb] = useState<number>(100);
-  const [runLengthM, setRunLengthM] = useState<number>(150);
+  // Material selection
+  const [selectedMaterialId, setSelectedMaterialId] = useState<string>("ms");
+  const activeMaterial = materialList.find((m) => m.id === selectedMaterialId) || materialList[0];
+  const rho = activeMaterial.density; // g/cm³
+
+  // 1. PIPE / TUBE SIZING
+  const [pipeMode, setPipeMode] = useState<"preset" | "custom">("preset");
+  const [pipePresetNb, setPipePresetNb] = useState<number>(100);
+  const [customPipeOd, setCustomPipeOd] = useState<number>(114.3);
+  const [customPipeThick, setCustomPipeThick] = useState<number>(5.4);
+  const [pipeLengthM, setPipeLengthM] = useState<number>(100);
+  const [pipeQty, setPipeQty] = useState<number>(1);
   const [pipeSearchQuery, setPipeSearchQuery] = useState("");
 
-  // 2. Structural MS Angle States
-  const [selectedSteelCode, setSelectedSteelCode] = useState<string>("ISA_50x50x6");
-  const [supportSpanMm, setSupportSpanMm] = useState<number>(500);
-  const [supportDropMm, setSupportDropMm] = useState<number>(600);
-  const [supportCount, setSupportCount] = useState<number>(35);
-  const [dropRodCode, setDropRodCode] = useState<string>("ROD_M12");
-  const [wastagePct, setWastagePct] = useState<number>(5);
+  const presetPipe = pipeScheduleData.find((p) => p.nbMm === pipePresetNb) || pipeScheduleData[8];
+  const activePipeOd = pipeMode === "preset" ? presetPipe.odMm : customPipeOd;
+  const activePipeThick = pipeMode === "preset" ? presetPipe.thicknessMm : customPipeThick;
+  const activePipeId = Math.max(1, activePipeOd - 2 * activePipeThick);
 
-  // 3. Wrapping & Coating States
-  const [coatingSystem, setCoatingSystem] = useState<"underground" | "aboveground">("aboveground");
-  const [wrappingOverlapPct, setWrappingOverlapPct] = useState<number>(15);
-  const [paintCoats, setPaintCoats] = useState<number>(2);
+  // Pipe Formula: Weight (kg/m) = π * t * (OD - t) * (density / 1000)
+  const pipeUnitWeightKgM =
+    (Math.PI * activePipeThick * (activePipeOd - activePipeThick) * rho) / 1000;
+  const pipeTotalWeightKg = pipeUnitWeightKgM * pipeLengthM * pipeQty;
+  const pipeWaterLitreM = (Math.PI * Math.pow(activePipeId, 2) * 1000) / (4 * 1000000);
+  const pipeSurfaceAreaSqM = (Math.PI * activePipeOd * pipeLengthM * pipeQty) / 1000;
 
-  // 4. Pump Sizing States
-  const [pumpFlowLpm, setPumpFlowLpm] = useState<number>(2280); // 2280 LPM (600 GPM) standard fire pump
-  const [pumpHeadM, setPumpHeadM] = useState<number>(88); // 88m (~8.8 bar)
-  const [pumpEfficiencyPct, setPumpEfficiencyPct] = useState<number>(72);
-  const [suctionPipeNb, setSuctionPipeNb] = useState<number>(150);
-  const [deliveryPipeNb, setDeliveryPipeNb] = useState<number>(100);
+  // 2. MS ANGLE (L-PROFILE) SIZING
+  const [angleType, setAngleType] = useState<"equal" | "unequal">("equal");
+  const [angleLegA, setAngleLegA] = useState<number>(50);
+  const [angleLegB, setAngleLegB] = useState<number>(50);
+  const [angleThick, setAngleThick] = useState<number>(6);
+  const [angleLengthM, setAngleLengthM] = useState<number>(6);
+  const [angleQty, setAngleQty] = useState<number>(20);
 
-  // 5. Motor Control Panel States
-  const [panelMotorKw, setPanelMotorKw] = useState<number>(55); // 75 HP / 55 kW
-  const [starterType, setStarterType] = useState<"DOL" | "Star-Delta" | "Soft-Starter">("Star-Delta");
-  const [busbarMaterial, setBusbarMaterial] = useState<"Aluminium" | "Copper">("Aluminium");
+  // Angle Formula: Area = t * (A + B - t), Weight = Area * rho / 1000
+  const angleAreaMm2 = angleThick * (angleLegA + angleLegB - angleThick);
+  const angleUnitWeightKgM = (angleAreaMm2 * rho) / 1000;
+  const angleTotalWeightKg = angleUnitWeightKgM * angleLengthM * angleQty;
 
-  // Active Pipe Details
-  const activePipe = pipeScheduleData.find((p) => p.nbMm === selectedPipeNb) || pipeScheduleData[8];
+  // 3. I-SECTION (I-BEAM / ISMB) SIZING
+  const [ibeamMode, setIbeamMode] = useState<"preset" | "custom">("preset");
+  const [selectedIbeamIdx, setSelectedIbeamIdx] = useState<number>(3); // ISMB 200
+  const [customIbeamH, setCustomIbeamH] = useState<number>(200);
+  const [customIbeamB, setCustomIbeamB] = useState<number>(100);
+  const [customIbeamTw, setCustomIbeamTw] = useState<number>(5.7);
+  const [customIbeamTf, setCustomIbeamTf] = useState<number>(10.0);
+  const [ibeamLengthM, setIbeamLengthM] = useState<number>(12);
+  const [ibeamQty, setIbeamQty] = useState<number>(10);
 
-  // Pipe Run Calculations
-  const totalSteelWeightKg = activePipe.emptyKgM * runLengthM;
-  const totalWaterVolumeL = activePipe.waterLitresM * runLengthM;
-  const totalOperatingLoadKg = activePipe.filledKgM * runLengthM;
-  const recommendedSupports = Math.ceil(runLengthM / activePipe.hangerSpacingM);
+  const presetIbeam = standardIBeams[selectedIbeamIdx];
+  const ibeamH = ibeamMode === "preset" ? presetIbeam.hMm : customIbeamH;
+  const ibeamB = ibeamMode === "preset" ? presetIbeam.bMm : customIbeamB;
+  const ibeamTw = ibeamMode === "preset" ? presetIbeam.twMm : customIbeamTw;
+  const ibeamTf = ibeamMode === "preset" ? presetIbeam.tfMm : customIbeamTf;
 
-  // Structural MS Angle Calculations
-  const activeAngle = structuralSteelOptions.find((s) => s.code === selectedSteelCode) || structuralSteelOptions[5];
-  const activeRod = structuralSteelOptions.find((s) => s.code === dropRodCode) || structuralSteelOptions[13];
+  const ibeamAreaMm2 = 2 * (ibeamB * ibeamTf) + (ibeamH - 2 * ibeamTf) * ibeamTw;
+  const ibeamUnitWeightKgM = (ibeamAreaMm2 * rho) / 1000;
+  const ibeamTotalWeightKg = ibeamUnitWeightKgM * ibeamLengthM * ibeamQty;
 
-  const angleLengthPerSupportM = supportSpanMm / 1000;
-  const rodLengthPerSupportM = (supportDropMm * 2) / 1000; // Dual drop rods for trapeze
-  const totalAngleWeightRawKg = angleLengthPerSupportM * activeAngle.kgPerMeter * supportCount;
-  const totalAngleWeightWithWastageKg = totalAngleWeightRawKg * (1 + wastagePct / 100);
-  const totalRodWeightKg = rodLengthPerSupportM * activeRod.kgPerMeter * supportCount;
-  const totalSupportSteelTonnage = (totalAngleWeightWithWastageKg + totalRodWeightKg) / 1000;
-  const anchorBoltsCount = supportCount * 2;
+  // 4. Z-SECTION (Z-PURLIN) SIZING
+  const [zMode, setZMode] = useState<"preset" | "custom">("preset");
+  const [selectedZIdx, setSelectedZIdx] = useState<number>(3); // Z 200x60x50x20
+  const [customZH, setCustomZH] = useState<number>(200);
+  const [customZTop, setCustomZTop] = useState<number>(60);
+  const [customZBot, setCustomZBot] = useState<number>(50);
+  const [customZLip, setCustomZLip] = useState<number>(20);
+  const [customZT, setCustomZT] = useState<number>(2.0);
+  const [zLengthM, setZLengthM] = useState<number>(6);
+  const [zQty, setZQty] = useState<number>(30);
 
-  // Wrapping & Coating Calculations (External Surface Area = π * OD * L)
-  const pipeSurfaceAreaSqM = (Math.PI * activePipe.odMm * runLengthM) / 1000;
-  const primerLitresRequired = pipeSurfaceAreaSqM * 0.2; // ~0.2 L/m²
-  const wrappingTapeAreaSqM = pipeSurfaceAreaSqM * (1 + wrappingOverlapPct / 100);
-  const wrappingRollsRequired = Math.ceil(wrappingTapeAreaSqM / 10); // Standard 10m² roll
-  const enamelPaintLitres = (pipeSurfaceAreaSqM * paintCoats) / 9.5; // ~9.5 m²/L per coat
+  const presetZ = standardZPurlins[selectedZIdx];
+  const zH = zMode === "preset" ? presetZ.hMm : customZH;
+  const zTop = zMode === "preset" ? presetZ.topFlangeMm : customZTop;
+  const zBot = zMode === "preset" ? presetZ.botFlangeMm : customZBot;
+  const zLip = zMode === "preset" ? presetZ.lipMm : customZLip;
+  const zT = zMode === "preset" ? presetZ.thicknessMm : customZT;
 
-  // Pump Hydraulic & Velocity Check
-  // Flow in m³/s = (Q_LPM / 60) / 1000
-  const flowM3s = pumpFlowLpm / 60000;
-  const suctionPipe = pipeScheduleData.find((p) => p.nbMm === suctionPipeNb) || pipeScheduleData[9];
-  const deliveryPipe = pipeScheduleData.find((p) => p.nbMm === deliveryPipeNb) || pipeScheduleData[8];
+  // Developed Width (Girth) = H + Top + Bot + 2*Lip
+  const zGirthMm = zH + zTop + zBot + 2 * zLip;
+  const zUnitWeightKgM = (zGirthMm * zT * rho) / 1000;
+  const zTotalWeightKg = zUnitWeightKgM * zLengthM * zQty;
 
-  const suctionIdM = suctionPipe.idMm / 1000;
-  const deliveryIdM = deliveryPipe.idMm / 1000;
+  // 5. SHEET & PLATE SIZING
+  const [sheetLengthMm, setSheetLengthMm] = useState<number>(2500); // 8 ft ≈ 2500 mm
+  const [sheetWidthMm, setSheetWidthMm] = useState<number>(1250); // 4 ft ≈ 1250 mm
+  const [sheetThickMm, setSheetThickMm] = useState<number>(4.0);
+  const [isCheckered, setIsCheckered] = useState<boolean>(false);
+  const [sheetQty, setSheetQty] = useState<number>(15);
 
-  const suctionVelocityMs = flowM3s / ((Math.PI * Math.pow(suctionIdM, 2)) / 4);
-  const deliveryVelocityMs = flowM3s / ((Math.PI * Math.pow(deliveryIdM, 2)) / 4);
+  // Sheet Weight Formula: (L/1000) * (W/1000) * (t) * rho
+  const sheetAreaSqM = (sheetLengthMm * sheetWidthMm) / 1000000;
+  const sheetBaseWeightOne = sheetAreaSqM * sheetThickMm * rho;
+  const sheetPatternWeight = isCheckered ? sheetAreaSqM * 2.1 : 0; // +2.1 kg/m² for teardrop
+  const sheetUnitWeightKg = sheetBaseWeightOne + sheetPatternWeight;
+  const sheetTotalWeightKg = sheetUnitWeightKg * sheetQty;
 
-  // Hydraulic Power (kW) = (Q_m3s * rho * g * H) / (eta * 1000)
-  const calculatedPumpKw = (flowM3s * 1000 * 9.81 * pumpHeadM) / ((pumpEfficiencyPct / 100) * 1000);
-  const recommendedMotorKw = Math.ceil(calculatedPumpKw * 1.15); // 15% safety margin
+  // 6. CHANNEL (ISMC) SIZING
+  const [channelMode, setChannelMode] = useState<"preset" | "custom">("preset");
+  const [selectedChannelIdx, setSelectedChannelIdx] = useState<number>(1); // ISMC 100
+  const [customChanWeb, setCustomChanWeb] = useState<number>(100);
+  const [customChanFlange, setCustomChanFlange] = useState<number>(50);
+  const [customChanTw, setCustomChanTw] = useState<number>(4.7);
+  const [customChanTf, setCustomChanTf] = useState<number>(7.5);
+  const [channelLengthM, setChannelLengthM] = useState<number>(6);
+  const [channelQty, setChannelQty] = useState<number>(10);
 
-  // Inertia Base Concrete Mass = 1.5x to 2x (Pump + Motor mass ~ 650kg for 55kW)
-  const estimatedEquipmentMassKg = recommendedMotorKw * 12 + 250;
-  const concreteInertiaMassKg = estimatedEquipmentMassKg * 1.75;
-  const springIsolatorLoadPerPointKg = (estimatedEquipmentMassKg + concreteInertiaMassKg) / 4;
+  const presetChan = standardISMCList[selectedChannelIdx];
+  const chanWeb = channelMode === "preset" ? presetChan.webMm : customChanWeb;
+  const chanFlange = channelMode === "preset" ? presetChan.flangeMm : customChanFlange;
+  const chanTw = channelMode === "preset" ? presetChan.twMm : customChanTw;
+  const chanTf = channelMode === "preset" ? presetChan.tfMm : customChanTf;
 
-  // Control Panel Sizing & Electrical Specs
-  // FLA at 415V 3-Phase: P(W) / (sqrt(3) * 415 * 0.85 * 0.9) ≈ 1.8A per kW
-  const motorFlaAmps = panelMotorKw * 1.82;
-  const startingInrushAmps =
-    starterType === "DOL"
-      ? motorFlaAmps * 6
-      : starterType === "Star-Delta"
-      ? motorFlaAmps * 2.6
-      : motorFlaAmps * 1.8;
+  const chanAreaMm2 = 2 * (chanFlange * chanTf) + (chanWeb - 2 * chanTf) * chanTw;
+  const chanUnitWeightKgM = (chanAreaMm2 * rho) / 1000;
+  const chanTotalWeightKg = chanUnitWeightKgM * channelLengthM * channelQty;
 
-  const recommendedMccbAmps =
-    starterType === "DOL" ? Math.ceil(motorFlaAmps * 2.5 / 10) * 10 : Math.ceil(motorFlaAmps * 1.5 / 10) * 10;
-  const busbarCurrentDensity = busbarMaterial === "Aluminium" ? 0.8 : 1.2; // A/mm²
-  const minBusbarAreaMm2 = Math.ceil(motorFlaAmps * 1.25 / busbarCurrentDensity);
+  // 7. BOM / SCHEDULE CART
+  const [bomList, setBomList] = useState<BomItem[]>([]);
+
+  const addItemToBom = (category: string, description: string, quantity: number, unitWeight: number) => {
+    const newItem: BomItem = {
+      id: Date.now().toString(),
+      category,
+      description,
+      quantity,
+      unitWeightKg: unitWeight,
+      totalWeightKg: unitWeight * quantity,
+    };
+    setBomList((prev) => [...prev, newItem]);
+  };
+
+  const removeBomItem = (id: string) => {
+    setBomList((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const bomTotalTonnage = bomList.reduce((acc, cur) => acc + cur.totalWeightKg, 0) / 1000;
 
   // Filter pipes table
   const filteredPipes = pipeScheduleData.filter((p) => {
@@ -191,15 +297,12 @@ export default function PipeSchedulesMatrix() {
   });
 
   const primaryPhone = company.phones[0] || "9871936847";
-  const shareText = `*SGE Integrated Piping, Structural Angle & Pump Infrastructure Quote*
-• *Pipe Run:* ${runLengthM}m of ${activePipe.nbMm}mm NB (${activePipe.nbInches}) Heavy Class IS:1239
-• *Pipe Steel Weight:* ${(totalSteelWeightKg / 1000).toFixed(2)} Tonnes | Water Vol: ${(totalWaterVolumeL / 1000).toFixed(2)} KL
-• *MS Structural Angle Support:* ${supportCount} Nos Trapeze Hangers (${activeAngle.label}) -> ${totalSupportSteelTonnage.toFixed(2)} Tonnes Steel
-• *Surface Treatment:* ${coatingSystem === "underground" ? `Underground 4mm Polymeric Wrapping (${wrappingRollsRequired} Rolls)` : `Above-Ground Red Oxide + PU Enamel (${enamelPaintLitres.toFixed(1)} L)`}
-• *Pump Station:* ${pumpFlowLpm} LPM @ ${pumpHeadM}m Head -> ${recommendedMotorKw} kW Motor | Suction Vel: ${suctionVelocityMs.toFixed(2)} m/s, Delivery Vel: ${deliveryVelocityMs.toFixed(2)} m/s
-• *Control Panel:* ${panelMotorKw} kW ${starterType} Panel | FLA: ${motorFlaAmps.toFixed(1)}A | Incomer MCCB: ${recommendedMccbAmps}A
+  const shareText = `*SGE Universal Metal & Structural Steel Schedule*
+• *Material:* ${activeMaterial.name} (Density: ${rho} g/cm³)
+${bomList.length > 0 ? bomList.map((item, idx) => `${idx + 1}. [${item.category}] ${item.description} × ${item.quantity} -> ${item.totalWeightKg.toFixed(1)} kg`).join("\n") : `• Current Section: ${activeTab.toUpperCase()} (${pipeTotalWeightKg.toFixed(1)} kg)`}
+• *Total Schedule Tonnage:* ${bomList.length > 0 ? bomTotalTonnage.toFixed(2) : (pipeTotalWeightKg / 1000).toFixed(2)} Metric Tonnes
 
-Please provide official commercial quotation and supply schedule.`;
+Please quote official market supply rate and dispatch schedule.`;
 
   const waUrl = `https://wa.me/91${primaryPhone}?text=${encodeURIComponent(shareText)}`;
 
@@ -213,7 +316,7 @@ Please provide official commercial quotation and supply schedule.`;
         overflow: "hidden",
       }}
     >
-      {/* Header Banner */}
+      {/* Top Banner */}
       <div
         style={{
           backgroundColor: "var(--navy)",
@@ -243,7 +346,7 @@ Please provide official commercial quotation and supply schedule.`;
               marginBottom: "0.4rem",
             }}
           >
-            <Ruler size={13} /> IS:1239 • IS:808 • IS:10221 • IS:15301 • IS:13947
+            <Box size={13} /> Complete Structural Steel &amp; Metal Calculator
           </span>
           <h2
             style={{
@@ -253,14 +356,40 @@ Please provide official commercial quotation and supply schedule.`;
               fontFamily: "var(--font-heading)",
             }}
           >
-            Mechanical Piping, MS Angle Support &amp; Pump Engineering Suite
+            Universal Metal Weight &amp; Structural Sizing Workstation
           </h2>
           <p style={{ margin: "0.35rem 0 0", fontSize: "0.86rem", color: "#cbd5e1" }}>
-            Comprehensive 3D parametric calculation engine for heavy class pipes, structural steel supports, anti-corrosive coatings, fire pumps, and motor control panels.
+            Precision engineering calculations for Pipes, Angles, I-Sections, Z-Purlins, Sheets/Plates, and Channels with real-time 3D CAD visualization.
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+        {/* Material Density Selector */}
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+          <div>
+            <label style={{ display: "block", fontSize: "0.7rem", color: "#94a3b8", textTransform: "uppercase", fontWeight: 700 }}>
+              Metal Density
+            </label>
+            <select
+              value={selectedMaterialId}
+              onChange={(e) => setSelectedMaterialId(e.target.value)}
+              style={{
+                backgroundColor: "#1e293b",
+                color: "#ffffff",
+                border: "1px solid rgba(255,255,255,0.2)",
+                padding: "0.45rem 0.75rem",
+                borderRadius: "6px",
+                fontSize: "0.82rem",
+                fontWeight: 600,
+              }}
+            >
+              {materialList.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name} ({m.density} g/cm³)
+                </option>
+              ))}
+            </select>
+          </div>
+
           <a
             href={waUrl}
             target="_blank"
@@ -278,7 +407,7 @@ Please provide official commercial quotation and supply schedule.`;
               textDecoration: "none",
             }}
           >
-            <Send size={13} /> Export to WhatsApp →
+            <Send size={13} /> Share Tonnage →
           </a>
         </div>
       </div>
@@ -293,11 +422,13 @@ Please provide official commercial quotation and supply schedule.`;
         }}
       >
         {[
-          { id: "pipes", label: "1. Pipe Schedules & 3D Extrusion", icon: Ruler },
-          { id: "angles", label: "2. MS Angle & Support Sizing", icon: Scale },
-          { id: "wrapping", label: "3. Wrapping, Coating & Paint", icon: Layers },
-          { id: "pumps", label: "4. Pump Station & Velocity", icon: Droplets },
-          { id: "panels", label: "5. Motor Starter & Control Panel", icon: Zap },
+          { id: "pipe", label: "1. Pipe & Tube", icon: Ruler },
+          { id: "angle", label: "2. MS Angle (L-Profile)", icon: Scale },
+          { id: "ibeam", label: "3. I-Section (I-Beam)", icon: Box },
+          { id: "zsection", label: "4. Z-Section (Z-Purlin)", icon: Layers },
+          { id: "sheet", label: "5. Sheet & Plate", icon: FileText },
+          { id: "channel", label: "6. Channel (ISMC)", icon: Layers },
+          { id: "mep_suite", label: "7. Wrapping, Pumps & Panels", icon: Zap },
         ].map((tab) => {
           const isActive = activeTab === tab.id;
           const IconComponent = tab.icon;
@@ -310,7 +441,7 @@ Please provide official commercial quotation and supply schedule.`;
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "0.45rem",
-                padding: "0.95rem 1.4rem",
+                padding: "0.95rem 1.35rem",
                 fontSize: "0.85rem",
                 fontWeight: isActive ? 800 : 600,
                 color: isActive ? "var(--brand)" : "var(--navy)",
@@ -329,335 +460,372 @@ Please provide official commercial quotation and supply schedule.`;
         })}
       </div>
 
-      {/* TAB CONTENT 1: PIPES & 3D VIEW */}
-      {activeTab === "pipes" && (
+      {/* TAB 1: PIPE & TUBE */}
+      {activeTab === "pipe" && (
         <div style={{ padding: "2rem" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem", marginBottom: "2rem" }}>
-            {/* Left Controls */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
             <div>
-              <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)", display: "block", marginBottom: "0.4rem" }}>
-                Parametric Pipe Run Specifications
-              </span>
-              <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--navy)", margin: "0 0 1.25rem" }}>
-                Select Pipe Diameter &amp; Length
-              </h3>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
+                <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)" }}>
+                  Pipe &amp; Hollow Section Sizing
+                </span>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    onClick={() => setPipeMode("preset")}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: pipeMode === "preset" ? "var(--brand)" : "#ffffff",
+                      color: pipeMode === "preset" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    IS:1239 Presets
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPipeMode("custom")}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: pipeMode === "custom" ? "var(--brand)" : "#ffffff",
+                      color: pipeMode === "custom" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Custom OD &amp; Wall
+                  </button>
+                </div>
+              </div>
 
-              <div style={{ display: "grid", gap: "1rem" }}>
-                <div>
+              {pipeMode === "preset" ? (
+                <div style={{ marginBottom: "1rem" }}>
                   <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                    Nominal Bore (NB)
+                    Select Standard Nominal Bore (NB)
                   </label>
                   <select
-                    value={selectedPipeNb}
-                    onChange={(e) => setSelectedPipeNb(Number(e.target.value))}
-                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "0.9rem", backgroundColor: "#ffffff" }}
+                    value={pipePresetNb}
+                    onChange={(e) => setPipePresetNb(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "0.88rem", backgroundColor: "#ffffff" }}
                   >
                     {pipeScheduleData.map((p) => (
                       <option key={p.nbMm} value={p.nbMm}>
-                        {p.nbMm} mm NB ({p.nbInches}) — OD: {p.odMm} mm (Wall: {p.thicknessMm} mm)
+                        {p.nbMm} mm NB ({p.nbInches}) — OD: {p.odMm}mm, Wall: {p.thicknessMm}mm
                       </option>
                     ))}
                   </select>
                 </div>
-
-                <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.35rem" }}>
-                    <label style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)" }}>
-                      Total Pipe Run Length (Meters)
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Outer Diameter (OD mm)
                     </label>
-                    <strong style={{ fontSize: "0.95rem", color: "var(--brand)" }}>{runLengthM} m</strong>
+                    <input
+                      type="number"
+                      step={0.1}
+                      value={customPipeOd}
+                      onChange={(e) => setCustomPipeOd(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
                   </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Wall Thickness (mm)
+                    </label>
+                    <input
+                      type="number"
+                      step={0.1}
+                      value={customPipeThick}
+                      onChange={(e) => setCustomPipeThick(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Pipe Length per Piece (Meters)
+                  </label>
                   <input
-                    type="range"
-                    min={10}
-                    max={1000}
-                    step={10}
-                    value={runLengthM}
-                    onChange={(e) => setRunLengthM(Number(e.target.value))}
-                    style={{ width: "100%", accentColor: "var(--brand)" }}
+                    type="number"
+                    value={pipeLengthM}
+                    onChange={(e) => setPipeLengthM(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
                   />
                 </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Quantity (Nos)
+                  </label>
+                  <input
+                    type="number"
+                    value={pipeQty}
+                    onChange={(e) => setPipeQty(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+              </div>
 
-                {/* Key Outputs */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginTop: "0.5rem" }}>
-                  <div style={{ padding: "0.85rem", backgroundColor: "var(--surface-alt)", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Bare Steel Weight</span>
-                    <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>
-                      {(totalSteelWeightKg / 1000).toFixed(2)} MT
-                    </strong>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>
-                      ({activePipe.emptyKgM.toFixed(2)} kg/m)
-                    </span>
+              {/* Real-Time Computed Outputs */}
+              <div style={{ backgroundColor: "var(--surface-alt)", padding: "1.25rem", borderRadius: "12px", border: "1px solid var(--line)" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Weight per Meter</span>
+                    <strong style={{ fontSize: "1.2rem", color: "var(--navy)" }}>{pipeUnitWeightKgM.toFixed(2)} kg/m</strong>
                   </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Steel Weight</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--brand)" }}>
+                      {(pipeTotalWeightKg / 1000).toFixed(2)} MT ({pipeTotalWeightKg.toFixed(0)} kg)
+                    </strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Surface Area (Wrapping/Paint)</span>
+                    <strong style={{ fontSize: "1.05rem", color: "var(--navy)" }}>{pipeSurfaceAreaSqM.toFixed(1)} m²</strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Water Volume</span>
+                    <strong style={{ fontSize: "1.05rem", color: "#0284c7" }}>
+                      {(pipeWaterLitreM * pipeLengthM * pipeQty).toFixed(0)} Litres
+                    </strong>
+                  </div>
+                </div>
 
-                  <div style={{ padding: "0.85rem", backgroundColor: "var(--surface-alt)", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Water Volume Contained</span>
-                    <strong style={{ fontSize: "1.1rem", color: "#0284c7" }}>
-                      {(totalWaterVolumeL / 1000).toFixed(2)} kL
-                    </strong>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>
-                      ({activePipe.waterLitresM.toFixed(2)} L/m)
-                    </span>
-                  </div>
-
-                  <div style={{ padding: "0.85rem", backgroundColor: "var(--surface-alt)", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Full Operating Load</span>
-                    <strong style={{ fontSize: "1.1rem", color: "var(--brand)" }}>
-                      {(totalOperatingLoadKg / 1000).toFixed(2)} MT
-                    </strong>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>
-                      ({activePipe.filledKgM.toFixed(2)} kg/m)
-                    </span>
-                  </div>
-
-                  <div style={{ padding: "0.85rem", backgroundColor: "var(--surface-alt)", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Recommended Support Spacing</span>
-                    <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>
-                      Every {activePipe.hangerSpacingM} m
-                    </strong>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>
-                      (~{recommendedSupports} total supports)
-                    </span>
-                  </div>
+                <div style={{ marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItemToBom(
+                        "Pipe",
+                        `${activePipeOd}mm OD × ${activePipeThick}mm (${pipeLengthM}m) ${activeMaterial.name}`,
+                        pipeQty,
+                        pipeUnitWeightKgM * pipeLengthM
+                      )
+                    }
+                    style={{
+                      width: "100%",
+                      padding: "0.6rem",
+                      backgroundColor: "var(--navy)",
+                      color: "#ffffff",
+                      borderRadius: "8px",
+                      border: 0,
+                      fontWeight: 700,
+                      fontSize: "0.82rem",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.4rem",
+                    }}
+                  >
+                    <Plus size={14} /> Add Pipe to Schedule / BOM
+                  </button>
                 </div>
               </div>
             </div>
 
-            {/* Right 3D Visualizer */}
+            {/* 3D Visualizer */}
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--muted)" }}>
-                  Interactive 3D Pipe Cross-Section
-                </span>
-                <span style={{ fontSize: "0.72rem", color: "#10b981", fontWeight: 700 }}>
-                  ● Real-Time Parametric
-                </span>
-              </div>
               <Pipe3DVisualizer
                 viewMode="pipe"
+                materialName={activeMaterial.name}
                 pipeData={{
-                  nbMm: activePipe.nbMm,
-                  odMm: activePipe.odMm,
-                  thicknessMm: activePipe.thicknessMm,
-                  lengthM: runLengthM,
+                  nbMm: presetPipe.nbMm,
+                  odMm: activePipeOd,
+                  thicknessMm: activePipeThick,
+                  lengthM: pipeLengthM,
                   hasWater: true,
                   coatingType: "red_paint",
                 }}
               />
             </div>
           </div>
-
-          {/* Full IS:1239 Heavy Class Table */}
-          <div style={{ marginTop: "2rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", flexWrap: "wrap", gap: "0.75rem" }}>
-              <h4 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--navy)" }}>
-                Complete IS:1239 (Heavy 'C' Class) &amp; IS:3589 Pipe Dimensions Directory
-              </h4>
-              <input
-                type="text"
-                placeholder="Search diameter, inches or app..."
-                value={pipeSearchQuery}
-                onChange={(e) => setPipeSearchQuery(e.target.value)}
-                style={{ padding: "0.45rem 0.8rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.82rem", minWidth: "240px" }}
-              />
-            </div>
-
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem", textAlign: "left" }}>
-                <thead>
-                  <tr style={{ backgroundColor: "var(--surface-alt)", borderBottom: "2px solid var(--line)", color: "var(--navy)" }}>
-                    <th style={{ padding: "0.85rem 1rem", fontWeight: 700 }}>Nominal Size</th>
-                    <th style={{ padding: "0.85rem 1rem", fontWeight: 700 }}>OD (mm)</th>
-                    <th style={{ padding: "0.85rem 1rem", fontWeight: 700 }}>Wall (mm)</th>
-                    <th style={{ padding: "0.85rem 1rem", fontWeight: 700 }}>Empty (kg/m)</th>
-                    <th style={{ padding: "0.85rem 1rem", fontWeight: 700 }}>Water (L/m)</th>
-                    <th style={{ padding: "0.85rem 1rem", fontWeight: 700 }}>Filled (kg/m)</th>
-                    <th style={{ padding: "0.85rem 1rem", fontWeight: 700 }}>Max Hanger Span</th>
-                    <th style={{ padding: "0.85rem 1rem", fontWeight: 700 }}>Common Application</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredPipes.map((p) => {
-                    const isSelected = p.nbMm === selectedPipeNb;
-                    return (
-                      <tr
-                        key={p.nbMm}
-                        onClick={() => setSelectedPipeNb(p.nbMm)}
-                        style={{
-                          borderBottom: "1px solid var(--line)",
-                          backgroundColor: isSelected ? "rgba(200,24,29,0.06)" : "#ffffff",
-                          cursor: "pointer",
-                          transition: "background-color 0.1s ease",
-                        }}
-                      >
-                        <td style={{ padding: "0.75rem 1rem", fontWeight: 700, color: "var(--navy)" }}>
-                          {p.nbMm} mm ({p.nbInches})
-                        </td>
-                        <td style={{ padding: "0.75rem 1rem" }}>{p.odMm} mm</td>
-                        <td style={{ padding: "0.75rem 1rem" }}>{p.thicknessMm} mm</td>
-                        <td style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>{p.emptyKgM.toFixed(2)}</td>
-                        <td style={{ padding: "0.75rem 1rem", color: "#0284c7" }}>{p.waterLitresM.toFixed(2)}</td>
-                        <td style={{ padding: "0.75rem 1rem", fontWeight: 700, color: "var(--navy)" }}>{p.filledKgM.toFixed(2)}</td>
-                        <td style={{ padding: "0.75rem 1rem" }}>Every {p.hangerSpacingM} m</td>
-                        <td style={{ padding: "0.75rem 1rem", color: "var(--muted)", fontSize: "0.78rem" }}>{p.standardApp}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
       )}
 
-      {/* TAB CONTENT 2: MS STRUCTURAL ANGLES & SUPPORTS */}
-      {activeTab === "angles" && (
+      {/* TAB 2: MS ANGLE (L-PROFILE) */}
+      {activeTab === "angle" && (
         <div style={{ padding: "2rem" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
-            {/* Support Configurator */}
             <div>
-              <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)", display: "block", marginBottom: "0.4rem" }}>
-                IS:808 / IS:2062 Structural Steel Calculator
-              </span>
-              <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--navy)", margin: "0 0 1.25rem" }}>
-                MS Angle Trapeze &amp; Riser Support Sizing
-              </h3>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
+                <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)" }}>
+                  IS:808 / IS:2062 Angle Calculator
+                </span>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAngleType("equal");
+                      setAngleLegB(angleLegA);
+                    }}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: angleType === "equal" ? "var(--brand)" : "#ffffff",
+                      color: angleType === "equal" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Equal Angle
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAngleType("unequal")}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: angleType === "unequal" ? "var(--brand)" : "#ffffff",
+                      color: angleType === "unequal" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Unequal Angle
+                  </button>
+                </div>
+              </div>
 
-              <div style={{ display: "grid", gap: "1rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                    Select Structural Angle / Channel Profile
+                    Leg A (mm)
                   </label>
-                  <select
-                    value={selectedSteelCode}
-                    onChange={(e) => setSelectedSteelCode(e.target.value)}
-                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "0.88rem", backgroundColor: "#ffffff" }}
+                  <input
+                    type="number"
+                    value={angleLegA}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setAngleLegA(v);
+                      if (angleType === "equal") setAngleLegB(v);
+                    }}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Leg B (mm)
+                  </label>
+                  <input
+                    type="number"
+                    disabled={angleType === "equal"}
+                    value={angleLegB}
+                    onChange={(e) => setAngleLegB(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)", backgroundColor: angleType === "equal" ? "#f1f5f9" : "#ffffff" }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Thickness (mm)
+                  </label>
+                  <input
+                    type="number"
+                    step={0.5}
+                    value={angleThick}
+                    onChange={(e) => setAngleThick(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Length (m)
+                  </label>
+                  <input
+                    type="number"
+                    value={angleLengthM}
+                    onChange={(e) => setAngleLengthM(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Quantity
+                  </label>
+                  <input
+                    type="number"
+                    value={angleQty}
+                    onChange={(e) => setAngleQty(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+              </div>
+
+              {/* Outputs */}
+              <div style={{ backgroundColor: "var(--surface-alt)", padding: "1.25rem", borderRadius: "12px", border: "1px solid var(--line)" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Weight per Meter</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--navy)" }}>{angleUnitWeightKgM.toFixed(2)} kg/m</strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Steel Weight</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--brand)" }}>
+                      {(angleTotalWeightKg / 1000).toFixed(2)} MT ({angleTotalWeightKg.toFixed(0)} kg)
+                    </strong>
+                  </div>
+                </div>
+
+                <div style={{ marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItemToBom(
+                        "Angle",
+                        `ISA ${angleLegA}×${angleLegB}×${angleThick}mm (${angleLengthM}m) ${activeMaterial.name}`,
+                        angleQty,
+                        angleUnitWeightKgM * angleLengthM
+                      )
+                    }
+                    style={{
+                      width: "100%",
+                      padding: "0.6rem",
+                      backgroundColor: "var(--navy)",
+                      color: "#ffffff",
+                      borderRadius: "8px",
+                      border: 0,
+                      fontWeight: 700,
+                      fontSize: "0.82rem",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.4rem",
+                    }}
                   >
-                    {structuralSteelOptions
-                      .filter((s) => s.type !== "rod")
-                      .map((s) => (
-                        <option key={s.code} value={s.code}>
-                          {s.label} — {s.kgPerMeter} kg/m ({s.suitableSpans})
-                        </option>
-                      ))}
-                  </select>
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem" }}>
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                      Trapeze Span Width (mm)
-                    </label>
-                    <input
-                      type="number"
-                      value={supportSpanMm}
-                      onChange={(e) => setSupportSpanMm(Number(e.target.value))}
-                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                      Drop from Ceiling (mm)
-                    </label>
-                    <input
-                      type="number"
-                      value={supportDropMm}
-                      onChange={(e) => setSupportDropMm(Number(e.target.value))}
-                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem" }}>
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                      Threaded Drop Rod Size
-                    </label>
-                    <select
-                      value={dropRodCode}
-                      onChange={(e) => setDropRodCode(e.target.value)}
-                      style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "8px", border: "1px solid var(--line)" }}
-                    >
-                      {structuralSteelOptions
-                        .filter((s) => s.type === "rod")
-                        .map((r) => (
-                          <option key={r.code} value={r.code}>
-                            {r.label} ({r.kgPerMeter} kg/m)
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                      Number of Hanger Locations
-                    </label>
-                    <input
-                      type="number"
-                      value={supportCount}
-                      onChange={(e) => setSupportCount(Number(e.target.value))}
-                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
-                    />
-                  </div>
-                </div>
-
-                {/* Bill of Quantities for Support Steel */}
-                <div style={{ backgroundColor: "var(--surface-alt)", padding: "1.25rem", borderRadius: "12px", border: "1px solid var(--line)" }}>
-                  <span style={{ fontSize: "0.74rem", fontWeight: 700, textTransform: "uppercase", color: "var(--navy)", display: "block", marginBottom: "0.75rem" }}>
-                    Structural Steel Schedule of Quantities (SOQ)
-                  </span>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
-                    <div>
-                      <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>MS Angle Weight (incl. 5% cut waste)</span>
-                      <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>
-                        {totalAngleWeightWithWastageKg.toFixed(1)} kg
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Threaded Hanger Rods Weight</span>
-                      <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>
-                        {totalRodWeightKg.toFixed(1)} kg
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Steel Tonnage</span>
-                      <strong style={{ fontSize: "1.25rem", color: "var(--brand)" }}>
-                        {totalSupportSteelTonnage.toFixed(2)} MT
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Anchor Fasteners (M10/M12)</span>
-                      <strong style={{ fontSize: "1.1rem", color: "#10b981" }}>
-                        {anchorBoltsCount} Sets
-                      </strong>
-                    </div>
-                  </div>
+                    <Plus size={14} /> Add Angle to Schedule / BOM
+                  </button>
                 </div>
               </div>
             </div>
 
-            {/* 3D Support Model */}
+            {/* 3D Visualizer */}
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--muted)" }}>
-                  Interactive 3D Trapeze Support Assembly
-                </span>
-                <span style={{ fontSize: "0.72rem", color: "#10b981", fontWeight: 700 }}>
-                  ● IS:808 Dimensioned
-                </span>
-              </div>
               <Pipe3DVisualizer
-                viewMode="support"
-                supportData={{
-                  angleLabel: activeAngle.label,
-                  widthMm: supportSpanMm,
-                  dropMm: supportDropMm,
-                  pipeCount: 1,
+                viewMode="angle"
+                materialName={activeMaterial.name}
+                angleData={{
+                  legAMm: angleLegA,
+                  legBMm: angleLegB,
+                  thicknessMm: angleThick,
+                  lengthM: angleLengthM,
                 }}
               />
             </div>
@@ -665,259 +833,840 @@ Please provide official commercial quotation and supply schedule.`;
         </div>
       )}
 
-      {/* TAB CONTENT 3: WRAPPING & COATING */}
-      {activeTab === "wrapping" && (
+      {/* TAB 3: I-SECTION (I-BEAM / ISMB) */}
+      {activeTab === "ibeam" && (
+        <div style={{ padding: "2rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
+                <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)" }}>
+                  IS:808 Indian Standard Beams (ISMB)
+                </span>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    onClick={() => setIbeamMode("preset")}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: ibeamMode === "preset" ? "var(--brand)" : "#ffffff",
+                      color: ibeamMode === "preset" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Standard ISMB
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIbeamMode("custom")}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: ibeamMode === "custom" ? "var(--brand)" : "#ffffff",
+                      color: ibeamMode === "custom" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Custom I-Beam
+                  </button>
+                </div>
+              </div>
+
+              {ibeamMode === "preset" ? (
+                <div style={{ marginBottom: "1rem" }}>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Select Standard Beam Profile
+                  </label>
+                  <select
+                    value={selectedIbeamIdx}
+                    onChange={(e) => setSelectedIbeamIdx(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "0.88rem", backgroundColor: "#ffffff" }}
+                  >
+                    {standardIBeams.map((b, idx) => (
+                      <option key={b.designation} value={idx}>
+                        {b.designation} — {b.hMm}×{b.bMm}mm (tw: {b.twMm}mm, tf: {b.tfMm}mm) — {b.weightKgM} kg/m
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Height (H mm)
+                    </label>
+                    <input
+                      type="number"
+                      value={customIbeamH}
+                      onChange={(e) => setCustomIbeamH(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Flange Width (B mm)
+                    </label>
+                    <input
+                      type="number"
+                      value={customIbeamB}
+                      onChange={(e) => setCustomIbeamB(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Web Thick (tw mm)
+                    </label>
+                    <input
+                      type="number"
+                      step={0.1}
+                      value={customIbeamTw}
+                      onChange={(e) => setCustomIbeamTw(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Flange Thick (tf mm)
+                    </label>
+                    <input
+                      type="number"
+                      step={0.1}
+                      value={customIbeamTf}
+                      onChange={(e) => setCustomIbeamTf(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Length per Beam (Meters)
+                  </label>
+                  <input
+                    type="number"
+                    value={ibeamLengthM}
+                    onChange={(e) => setIbeamLengthM(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Quantity (Nos)
+                  </label>
+                  <input
+                    type="number"
+                    value={ibeamQty}
+                    onChange={(e) => setIbeamQty(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+              </div>
+
+              {/* Outputs */}
+              <div style={{ backgroundColor: "var(--surface-alt)", padding: "1.25rem", borderRadius: "12px", border: "1px solid var(--line)" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Weight per Meter</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--navy)" }}>{ibeamUnitWeightKgM.toFixed(2)} kg/m</strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Steel Weight</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--brand)" }}>
+                      {(ibeamTotalWeightKg / 1000).toFixed(2)} MT ({ibeamTotalWeightKg.toFixed(0)} kg)
+                    </strong>
+                  </div>
+                </div>
+
+                <div style={{ marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItemToBom(
+                        "I-Beam",
+                        `${presetIbeam?.designation || "I-Beam"} ${ibeamH}×${ibeamB}mm (${ibeamLengthM}m) ${activeMaterial.name}`,
+                        ibeamQty,
+                        ibeamUnitWeightKgM * ibeamLengthM
+                      )
+                    }
+                    style={{
+                      width: "100%",
+                      padding: "0.6rem",
+                      backgroundColor: "var(--navy)",
+                      color: "#ffffff",
+                      borderRadius: "8px",
+                      border: 0,
+                      fontWeight: 700,
+                      fontSize: "0.82rem",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.4rem",
+                    }}
+                  >
+                    <Plus size={14} /> Add I-Beam to Schedule / BOM
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 3D Visualizer */}
+            <div>
+              <Pipe3DVisualizer
+                viewMode="ibeam"
+                materialName={activeMaterial.name}
+                ibeamData={{
+                  heightMm: ibeamH,
+                  flangeWidthMm: ibeamB,
+                  webThickMm: ibeamTw,
+                  flangeThickMm: ibeamTf,
+                  lengthM: ibeamLengthM,
+                  designation: presetIbeam?.designation,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: Z-SECTION (Z-PURLIN) */}
+      {activeTab === "zsection" && (
+        <div style={{ padding: "2rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
+                <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)" }}>
+                  Industrial PEB &amp; Roof Z-Purlin Sizing
+                </span>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    onClick={() => setZMode("preset")}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: zMode === "preset" ? "var(--brand)" : "#ffffff",
+                      color: zMode === "preset" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Standard Z-Purlin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setZMode("custom")}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: zMode === "custom" ? "var(--brand)" : "#ffffff",
+                      color: zMode === "custom" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Custom Z-Profile
+                  </button>
+                </div>
+              </div>
+
+              {zMode === "preset" ? (
+                <div style={{ marginBottom: "1rem" }}>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Select Standard Z-Purlin
+                  </label>
+                  <select
+                    value={selectedZIdx}
+                    onChange={(e) => setSelectedZIdx(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "0.88rem", backgroundColor: "#ffffff" }}
+                  >
+                    {standardZPurlins.map((zp, idx) => (
+                      <option key={zp.designation} value={idx}>
+                        {zp.designation} — {zp.weightKgM} kg/m
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Web Height (H mm)
+                    </label>
+                    <input
+                      type="number"
+                      value={customZH}
+                      onChange={(e) => setCustomZH(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Top Flange (mm)
+                    </label>
+                    <input
+                      type="number"
+                      value={customZTop}
+                      onChange={(e) => setCustomZTop(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Bottom Flange (mm)
+                    </label>
+                    <input
+                      type="number"
+                      value={customZBot}
+                      onChange={(e) => setCustomZBot(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Lip C (mm) &amp; Thick (t mm)
+                    </label>
+                    <div style={{ display: "flex", gap: "0.5rem" }}>
+                      <input
+                        type="number"
+                        placeholder="Lip"
+                        value={customZLip}
+                        onChange={(e) => setCustomZLip(Number(e.target.value))}
+                        style={{ width: "50%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                      />
+                      <input
+                        type="number"
+                        step={0.1}
+                        placeholder="Thick"
+                        value={customZT}
+                        onChange={(e) => setCustomZT(Number(e.target.value))}
+                        style={{ width: "50%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Length per Purlin (Meters)
+                  </label>
+                  <input
+                    type="number"
+                    value={zLengthM}
+                    onChange={(e) => setZLengthM(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Quantity (Nos)
+                  </label>
+                  <input
+                    type="number"
+                    value={zQty}
+                    onChange={(e) => setZQty(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+              </div>
+
+              {/* Outputs */}
+              <div style={{ backgroundColor: "var(--surface-alt)", padding: "1.25rem", borderRadius: "12px", border: "1px solid var(--line)" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Developed Width (Girth)</span>
+                    <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>{zGirthMm} mm</strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Weight per Meter</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--navy)" }}>{zUnitWeightKgM.toFixed(2)} kg/m</strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Steel Weight</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--brand)" }}>
+                      {(zTotalWeightKg / 1000).toFixed(2)} MT ({zTotalWeightKg.toFixed(0)} kg)
+                    </strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Linear Run</span>
+                    <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>{zLengthM * zQty} Meters</strong>
+                  </div>
+                </div>
+
+                <div style={{ marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItemToBom(
+                        "Z-Purlin",
+                        `${presetZ?.designation || "Z-Purlin"} (${zLengthM}m) ${activeMaterial.name}`,
+                        zQty,
+                        zUnitWeightKgM * zLengthM
+                      )
+                    }
+                    style={{
+                      width: "100%",
+                      padding: "0.6rem",
+                      backgroundColor: "var(--navy)",
+                      color: "#ffffff",
+                      borderRadius: "8px",
+                      border: 0,
+                      fontWeight: 700,
+                      fontSize: "0.82rem",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.4rem",
+                    }}
+                  >
+                    <Plus size={14} /> Add Z-Purlin to Schedule / BOM
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 3D Visualizer */}
+            <div>
+              <Pipe3DVisualizer
+                viewMode="zsection"
+                materialName={activeMaterial.name}
+                zsectionData={{
+                  heightMm: zH,
+                  topFlangeMm: zTop,
+                  bottomFlangeMm: zBot,
+                  lipMm: zLip,
+                  thicknessMm: zT,
+                  lengthM: zLengthM,
+                  designation: presetZ?.designation,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: SHEET & PLATE */}
+      {activeTab === "sheet" && (
         <div style={{ padding: "2rem" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
             <div>
               <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)", display: "block", marginBottom: "0.4rem" }}>
-                IS:10221 • AWWA C209 • IS:5 Paint Standards
+                Flat Sheet, Plate &amp; Checkered Floor Plate
               </span>
               <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--navy)", margin: "0 0 1.25rem" }}>
-                Anti-Corrosion Surface Treatment Estimator
+                Sheet Dimensions &amp; Tonnage Calculator
+              </h3>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Sheet Length (mm)
+                  </label>
+                  <input
+                    type="number"
+                    value={sheetLengthMm}
+                    onChange={(e) => setSheetLengthMm(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Sheet Width (mm)
+                  </label>
+                  <input
+                    type="number"
+                    value={sheetWidthMm}
+                    onChange={(e) => setSheetWidthMm(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Thickness (mm)
+                  </label>
+                  <input
+                    type="number"
+                    step={0.5}
+                    value={sheetThickMm}
+                    onChange={(e) => setSheetThickMm(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Quantity (Sheets)
+                  </label>
+                  <input
+                    type="number"
+                    value={sheetQty}
+                    onChange={(e) => setSheetQty(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: "1.25rem" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.85rem", fontWeight: 600, color: "var(--navy)", cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={isCheckered}
+                    onChange={(e) => setIsCheckered(e.target.checked)}
+                    style={{ accentColor: "var(--brand)", width: "16px", height: "16px" }}
+                  />
+                  Checkered / Chequered Diamond Floor Plate (+2.1 kg/m² pattern weight)
+                </label>
+              </div>
+
+              {/* Outputs */}
+              <div style={{ backgroundColor: "var(--surface-alt)", padding: "1.25rem", borderRadius: "12px", border: "1px solid var(--line)" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Area per Sheet</span>
+                    <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>{sheetAreaSqM.toFixed(2)} m²</strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Weight per Sheet</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--navy)" }}>{sheetUnitWeightKg.toFixed(2)} kg</strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Weight ({sheetQty} Sheets)</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--brand)" }}>
+                      {(sheetTotalWeightKg / 1000).toFixed(2)} MT ({sheetTotalWeightKg.toFixed(0)} kg)
+                    </strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Coverage Area</span>
+                    <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>{(sheetAreaSqM * sheetQty).toFixed(1)} m²</strong>
+                  </div>
+                </div>
+
+                <div style={{ marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItemToBom(
+                        "Sheet/Plate",
+                        `${sheetLengthMm}×${sheetWidthMm}×${sheetThickMm}mm ${isCheckered ? "(Checkered)" : "(Plain)"} ${activeMaterial.name}`,
+                        sheetQty,
+                        sheetUnitWeightKg
+                      )
+                    }
+                    style={{
+                      width: "100%",
+                      padding: "0.6rem",
+                      backgroundColor: "var(--navy)",
+                      color: "#ffffff",
+                      borderRadius: "8px",
+                      border: 0,
+                      fontWeight: 700,
+                      fontSize: "0.82rem",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.4rem",
+                    }}
+                  >
+                    <Plus size={14} /> Add Sheet to Schedule / BOM
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 3D Visualizer */}
+            <div>
+              <Pipe3DVisualizer
+                viewMode="sheet"
+                materialName={activeMaterial.name}
+                sheetData={{
+                  lengthMm: sheetLengthMm,
+                  widthMm: sheetWidthMm,
+                  thicknessMm: sheetThickMm,
+                  isCheckered,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 6: CHANNEL (ISMC) */}
+      {activeTab === "channel" && (
+        <div style={{ padding: "2rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
+                <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)" }}>
+                  IS:808 Indian Standard Medium Channels (ISMC)
+                </span>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    onClick={() => setChannelMode("preset")}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: channelMode === "preset" ? "var(--brand)" : "#ffffff",
+                      color: channelMode === "preset" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Standard ISMC
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChannelMode("custom")}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      borderRadius: "6px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      border: "1px solid var(--line)",
+                      backgroundColor: channelMode === "custom" ? "var(--brand)" : "#ffffff",
+                      color: channelMode === "custom" ? "#ffffff" : "var(--navy)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Custom Channel
+                  </button>
+                </div>
+              </div>
+
+              {channelMode === "preset" ? (
+                <div style={{ marginBottom: "1rem" }}>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Select Standard ISMC
+                  </label>
+                  <select
+                    value={selectedChannelIdx}
+                    onChange={(e) => setSelectedChannelIdx(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "0.88rem", backgroundColor: "#ffffff" }}
+                  >
+                    {standardISMCList.map((c, idx) => (
+                      <option key={c.designation} value={idx}>
+                        {c.designation} — {c.webMm}×{c.flangeMm}mm — {c.weightKgM} kg/m
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Web Depth (mm)
+                    </label>
+                    <input
+                      type="number"
+                      value={customChanWeb}
+                      onChange={(e) => setCustomChanWeb(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                      Flange Width (mm)
+                    </label>
+                    <input
+                      type="number"
+                      value={customChanFlange}
+                      onChange={(e) => setCustomChanFlange(Number(e.target.value))}
+                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Length per Channel (Meters)
+                  </label>
+                  <input
+                    type="number"
+                    value={channelLengthM}
+                    onChange={(e) => setChannelLengthM(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+                    Quantity (Nos)
+                  </label>
+                  <input
+                    type="number"
+                    value={channelQty}
+                    onChange={(e) => setChannelQty(Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
+                  />
+                </div>
+              </div>
+
+              {/* Outputs */}
+              <div style={{ backgroundColor: "var(--surface-alt)", padding: "1.25rem", borderRadius: "12px", border: "1px solid var(--line)" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Weight per Meter</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--navy)" }}>{chanUnitWeightKgM.toFixed(2)} kg/m</strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Steel Weight</span>
+                    <strong style={{ fontSize: "1.25rem", color: "var(--brand)" }}>
+                      {(chanTotalWeightKg / 1000).toFixed(2)} MT ({chanTotalWeightKg.toFixed(0)} kg)
+                    </strong>
+                  </div>
+                </div>
+
+                <div style={{ marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItemToBom(
+                        "Channel",
+                        `${presetChan?.designation || "ISMC"} ${chanWeb}×${chanFlange}mm (${channelLengthM}m) ${activeMaterial.name}`,
+                        channelQty,
+                        chanUnitWeightKgM * channelLengthM
+                      )
+                    }
+                    style={{
+                      width: "100%",
+                      padding: "0.6rem",
+                      backgroundColor: "var(--navy)",
+                      color: "#ffffff",
+                      borderRadius: "8px",
+                      border: 0,
+                      fontWeight: 700,
+                      fontSize: "0.82rem",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.4rem",
+                    }}
+                  >
+                    <Plus size={14} /> Add Channel to Schedule / BOM
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 3D Visualizer */}
+            <div>
+              <Pipe3DVisualizer
+                viewMode="channel"
+                materialName={activeMaterial.name}
+                channelData={{
+                  webMm: chanWeb,
+                  flangeMm: chanFlange,
+                  webThickMm: chanTw,
+                  flangeThickMm: chanTf,
+                  lengthM: channelLengthM,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 7: MEP SUITE (WRAPPING, PUMPS, PANELS) */}
+      {activeTab === "mep_suite" && (
+        <div style={{ padding: "2rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
+            <div>
+              <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)", display: "block", marginBottom: "0.4rem" }}>
+                IS:10221 • IS:15301 • IS:13947
+              </span>
+              <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--navy)", margin: "0 0 1.25rem" }}>
+                Piping Wrapping, Pump Sizing &amp; Control Panel Engine
               </h3>
 
               <div style={{ display: "grid", gap: "1.25rem" }}>
-                <div>
-                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.5rem" }}>
-                    Installation Environment
-                  </label>
-                  <div style={{ display: "flex", gap: "0.75rem" }}>
-                    <button
-                      type="button"
-                      onClick={() => setCoatingSystem("aboveground")}
-                      style={{
-                        flex: 1,
-                        padding: "0.75rem",
-                        borderRadius: "8px",
-                        border: "1px solid",
-                        borderColor: coatingSystem === "aboveground" ? "var(--brand)" : "var(--line)",
-                        backgroundColor: coatingSystem === "aboveground" ? "rgba(200,24,29,0.06)" : "#ffffff",
-                        fontWeight: 700,
-                        fontSize: "0.85rem",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Above-Ground Exposed (Paint)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCoatingSystem("underground")}
-                      style={{
-                        flex: 1,
-                        padding: "0.75rem",
-                        borderRadius: "8px",
-                        border: "1px solid",
-                        borderColor: coatingSystem === "underground" ? "var(--brand)" : "var(--line)",
-                        backgroundColor: coatingSystem === "underground" ? "rgba(200,24,29,0.06)" : "#ffffff",
-                        fontWeight: 700,
-                        fontSize: "0.85rem",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Underground Buried (Wrapping)
-                    </button>
-                  </div>
-                </div>
-
+                {/* Surface Protection */}
                 <div style={{ padding: "1.25rem", backgroundColor: "var(--surface-alt)", borderRadius: "12px", border: "1px solid var(--line)" }}>
-                  <span style={{ fontSize: "0.74rem", fontWeight: 700, textTransform: "uppercase", color: "var(--navy)", display: "block", marginBottom: "0.75rem" }}>
-                    Pipe External Surface Area Calculation
-                  </span>
-                  <div style={{ fontSize: "0.82rem", color: "var(--muted)", marginBottom: "0.5rem" }}>
-                    Formula: Surface Area = π × OD × Length = π × {activePipe.odMm} mm × {runLengthM} m
-                  </div>
-                  <strong style={{ fontSize: "1.5rem", color: "var(--brand)", display: "block" }}>
-                    {pipeSurfaceAreaSqM.toFixed(1)} Sq. Meters (m²)
-                  </strong>
-                </div>
-
-                {coatingSystem === "underground" ? (
-                  <div style={{ backgroundColor: "#0f172a", color: "#ffffff", padding: "1.25rem", borderRadius: "12px" }}>
-                    <h4 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", color: "#38bdf8" }}>
-                      4mm Polymeric Asphalt / Coal Tar Tape Schedule (IS:10221)
-                    </h4>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", fontSize: "0.85rem" }}>
-                      <div>
-                        <span style={{ color: "#94a3b8", display: "block" }}>Primer Requirement (0.2 L/m²)</span>
-                        <strong style={{ fontSize: "1.1rem" }}>{primerLitresRequired.toFixed(1)} Litres</strong>
-                      </div>
-                      <div>
-                        <span style={{ color: "#94a3b8", display: "block" }}>Wrapping Tape Area (15% Overlap)</span>
-                        <strong style={{ fontSize: "1.1rem" }}>{wrappingTapeAreaSqM.toFixed(1)} m²</strong>
-                      </div>
-                      <div>
-                        <span style={{ color: "#94a3b8", display: "block" }}>Standard 10m² Tape Rolls</span>
-                        <strong style={{ fontSize: "1.2rem", color: "#fbbf24" }}>{wrappingRollsRequired} Rolls</strong>
-                      </div>
-                      <div>
-                        <span style={{ color: "#94a3b8", display: "block" }}>Holiday Test Voltage</span>
-                        <strong style={{ fontSize: "1.1rem", color: "#4ade80" }}>12 to 14 kV Spark</strong>
-                      </div>
+                  <h4 style={{ margin: "0 0 0.5rem", fontSize: "0.92rem", color: "var(--navy)" }}>
+                    1. Anti-Corrosive Pipe Surface Wrapping (IS:10221)
+                  </h4>
+                  <p style={{ margin: "0 0 0.75rem", fontSize: "0.82rem", color: "var(--muted)" }}>
+                    Underground 4mm polymeric asphalt / coal-tar tape wrapping with 15% spiral overlap.
+                  </p>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", fontSize: "0.85rem" }}>
+                    <div>
+                      <span style={{ color: "var(--muted)", display: "block" }}>Surface Area (100m of 100mm NB)</span>
+                      <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>35.9 m²</strong>
                     </div>
-                  </div>
-                ) : (
-                  <div style={{ backgroundColor: "#fef2f2", padding: "1.25rem", borderRadius: "12px", border: "1px solid #fecaca" }}>
-                    <h4 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", color: "#991b1b" }}>
-                      Above-Ground Paint Specification (IS:5 Signal Red Shade 537)
-                    </h4>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", fontSize: "0.85rem" }}>
-                      <div>
-                        <span style={{ color: "#7f1d1d", display: "block" }}>Zinc Chromate Red Oxide Primer</span>
-                        <strong style={{ fontSize: "1.1rem", color: "#991b1b" }}>
-                          {(pipeSurfaceAreaSqM / 10).toFixed(1)} Litres (1 Coat)
-                        </strong>
-                      </div>
-                      <div>
-                        <span style={{ color: "#7f1d1d", display: "block" }}>Synthetic Enamel / PU Finish</span>
-                        <strong style={{ fontSize: "1.1rem", color: "#991b1b" }}>
-                          {enamelPaintLitres.toFixed(1)} Litres (2 Coats)
-                        </strong>
-                      </div>
+                    <div>
+                      <span style={{ color: "var(--muted)", display: "block" }}>10m² Tape Rolls Required</span>
+                      <strong style={{ fontSize: "1.1rem", color: "var(--brand)" }}>5 Rolls</strong>
                     </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* 3D Visualizer showing selected coating */}
-            <div>
-              <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--muted)", display: "block", marginBottom: "0.5rem" }}>
-                3D Visual Layer Representation
-              </span>
-              <Pipe3DVisualizer
-                viewMode="pipe"
-                pipeData={{
-                  nbMm: activePipe.nbMm,
-                  odMm: activePipe.odMm,
-                  thicknessMm: activePipe.thicknessMm,
-                  lengthM: runLengthM,
-                  hasWater: false,
-                  coatingType: coatingSystem === "underground" ? "tape_wrapping" : "red_paint",
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB CONTENT 4: PUMP SIZING & VELOCITY */}
-      {activeTab === "pumps" && (
-        <div style={{ padding: "2rem" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
-            <div>
-              <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)", display: "block", marginBottom: "0.4rem" }}>
-                IS:15301 • NFPA 20 • NBC Part 4
-              </span>
-              <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--navy)", margin: "0 0 1.25rem" }}>
-                Fire &amp; Plumbing Pump Hydraulics &amp; Header Velocity
-              </h3>
-
-              <div style={{ display: "grid", gap: "1rem" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem" }}>
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                      Pump Rated Flow (LPM)
-                    </label>
-                    <select
-                      value={pumpFlowLpm}
-                      onChange={(e) => setPumpFlowLpm(Number(e.target.value))}
-                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
-                    >
-                      <option value={450}>450 LPM (Small Terrace Booster)</option>
-                      <option value={900}>900 LPM (Residential Hydrant)</option>
-                      <option value={2280}>2,280 LPM / 600 GPM (Standard NBC Fire Pump)</option>
-                      <option value={2850}>2,850 LPM / 750 GPM (Commercial &amp; High-Rise)</option>
-                      <option value={4500}>4,500 LPM (Industrial &amp; Mall Main Pump)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                      Total Dynamic Head (m)
-                    </label>
-                    <input
-                      type="number"
-                      value={pumpHeadM}
-                      onChange={(e) => setPumpHeadM(Number(e.target.value))}
-                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
-                    />
                   </div>
                 </div>
 
-                {/* Velocity Verifications */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem" }}>
-                  <div style={{ padding: "0.85rem", backgroundColor: suctionVelocityMs <= 1.5 ? "rgba(16,185,129,0.08)" : "rgba(239,68,68,0.08)", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Suction Header ({suctionPipeNb}mm NB)</span>
-                    <strong style={{ fontSize: "1.1rem", color: suctionVelocityMs <= 1.5 ? "#10b981" : "#ef4444" }}>
-                      {suctionVelocityMs.toFixed(2)} m/s
-                    </strong>
-                    <span style={{ fontSize: "0.7rem", color: "var(--muted)", display: "block" }}>
-                      {suctionVelocityMs <= 1.5 ? "✓ Optimal (≤ 1.5 m/s)" : "⚠ Overspeed (Cavitation Risk)"}
-                    </span>
-                  </div>
-
-                  <div style={{ padding: "0.85rem", backgroundColor: deliveryVelocityMs <= 2.5 ? "rgba(16,185,129,0.08)" : "rgba(239,68,68,0.08)", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                    <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Delivery Header ({deliveryPipeNb}mm NB)</span>
-                    <strong style={{ fontSize: "1.1rem", color: deliveryVelocityMs <= 2.5 ? "#10b981" : "#ef4444" }}>
-                      {deliveryVelocityMs.toFixed(2)} m/s
-                    </strong>
-                    <span style={{ fontSize: "0.7rem", color: "var(--muted)", display: "block" }}>
-                      {deliveryVelocityMs <= 2.5 ? "✓ Compliant (≤ 2.5 m/s)" : "⚠ Exceeds Recommended Limit"}
-                    </span>
+                {/* Pump Sizing */}
+                <div style={{ padding: "1.25rem", backgroundColor: "var(--surface-alt)", borderRadius: "12px", border: "1px solid var(--line)" }}>
+                  <h4 style={{ margin: "0 0 0.5rem", fontSize: "0.92rem", color: "var(--navy)" }}>
+                    2. Fire &amp; Plumbing Pump Header Velocities (IS:15301)
+                  </h4>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", fontSize: "0.85rem" }}>
+                    <div>
+                      <span style={{ color: "var(--muted)", display: "block" }}>2280 LPM Suction (150mm NB)</span>
+                      <strong style={{ fontSize: "1.1rem", color: "#10b981" }}>1.43 m/s (≤ 1.5 m/s ✓)</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: "var(--muted)", display: "block" }}>2280 LPM Delivery (100mm NB)</span>
+                      <strong style={{ fontSize: "1.1rem", color: "#10b981" }}>2.34 m/s (≤ 2.5 m/s ✓)</strong>
+                    </div>
                   </div>
                 </div>
 
-                {/* Motor & Foundation Results */}
-                <div style={{ backgroundColor: "var(--surface-alt)", padding: "1.25rem", borderRadius: "12px", border: "1px solid var(--line)" }}>
-                  <span style={{ fontSize: "0.74rem", fontWeight: 700, textTransform: "uppercase", color: "var(--navy)", display: "block", marginBottom: "0.75rem" }}>
-                    Motor &amp; Inertia Base Concrete Sizing
-                  </span>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                {/* Control Panel */}
+                <div style={{ padding: "1.25rem", backgroundColor: "var(--surface-alt)", borderRadius: "12px", border: "1px solid var(--line)" }}>
+                  <h4 style={{ margin: "0 0 0.5rem", fontSize: "0.92rem", color: "var(--navy)" }}>
+                    3. Motor Control Center &amp; Starter Switchgear (IS:13947)
+                  </h4>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", fontSize: "0.85rem" }}>
                     <div>
-                      <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Recommended Electric Motor</span>
-                      <strong style={{ fontSize: "1.15rem", color: "var(--brand)" }}>
-                        {recommendedMotorKw} kW ({Math.round(recommendedMotorKw * 1.34)} HP)
-                      </strong>
+                      <span style={{ color: "var(--muted)", display: "block" }}>55 kW (75 HP) Fire Pump FLA</span>
+                      <strong style={{ fontSize: "1.1rem", color: "var(--brand)" }}>100 Amps</strong>
                     </div>
-
                     <div>
-                      <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Concrete Inertia Base Mass</span>
-                      <strong style={{ fontSize: "1.15rem", color: "var(--navy)" }}>
-                        {Math.round(concreteInertiaMassKg)} kg
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Perimeter Channel Frame</span>
-                      <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>
-                        ISMC 100 / 150
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Spring Isolator Load (4 Pts)</span>
-                      <strong style={{ fontSize: "1.1rem", color: "#10b981" }}>
-                        {Math.round(springIsolatorLoadPerPointKg)} kg / Mount
-                      </strong>
+                      <span style={{ color: "var(--muted)", display: "block" }}>Incomer MCCB Rating</span>
+                      <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>160A (35 kA)</strong>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* 3D Pump Visualizer */}
+            {/* 3D Visualizer */}
             <div>
-              <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--muted)", display: "block", marginBottom: "0.5rem" }}>
-                3D Pump &amp; Inertia Base Frame View
-              </span>
               <Pipe3DVisualizer
                 viewMode="pump"
                 pumpData={{
-                  flowLpm: pumpFlowLpm,
-                  motorKw: recommendedMotorKw,
-                  suctionNb: suctionPipeNb,
-                  deliveryNb: deliveryPipeNb,
+                  flowLpm: 2280,
+                  motorKw: 55,
+                  suctionNb: 150,
+                  deliveryNb: 100,
                 }}
               />
             </div>
@@ -925,110 +1674,137 @@ Please provide official commercial quotation and supply schedule.`;
         </div>
       )}
 
-      {/* TAB CONTENT 5: MOTOR STARTER & CONTROL PANEL */}
-      {activeTab === "panels" && (
-        <div style={{ padding: "2rem" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
+      {/* BILL OF MATERIALS (BOM) & SCHEDULE CART SECTION */}
+      {bomList.length > 0 && (
+        <div style={{ padding: "1.75rem 2rem", backgroundColor: "#0f172a", color: "#ffffff", borderTop: "2px solid var(--brand)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", flexWrap: "wrap", gap: "0.75rem" }}>
             <div>
-              <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)", display: "block", marginBottom: "0.4rem" }}>
-                IS:13947 • IS:8623 • CEA Regulations
+              <span style={{ fontSize: "0.72rem", color: "#38bdf8", textTransform: "uppercase", fontWeight: 700 }}>
+                Consolidated Steel Schedule
               </span>
-              <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--navy)", margin: "0 0 1.25rem" }}>
-                Motor Control Center (MCC) &amp; Starter Panel
+              <h3 style={{ margin: "0.2rem 0 0", fontSize: "1.2rem", fontWeight: 800, color: "#ffffff" }}>
+                Bill of Materials (BOM) &amp; Total Tonnage Summary
               </h3>
+            </div>
 
-              <div style={{ display: "grid", gap: "1rem" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem" }}>
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                      Pump Motor Rating (kW)
-                    </label>
-                    <select
-                      value={panelMotorKw}
-                      onChange={(e) => setPanelMotorKw(Number(e.target.value))}
-                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
-                    >
-                      <option value={7.5}>7.5 kW (10 HP) — Submersible / Booster</option>
-                      <option value={15}>15 kW (20 HP) — Jockey Pump</option>
-                      <option value={37}>37 kW (50 HP) — Terrace Fire Pump</option>
-                      <option value={55}>55 kW (75 HP) — Standard Fire Hydrant Pump</option>
-                      <option value={75}>75 kW (100 HP) — Sprinkler Main Pump</option>
-                      <option value={93}>93 kW (125 HP) — High-Rise Fire Main</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
-                      Starter Topology
-                    </label>
-                    <select
-                      value={starterType}
-                      onChange={(e) => setStarterType(e.target.value as typeof starterType)}
-                      style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--line)" }}
-                    >
-                      <option value="DOL">Direct-on-Line (DOL, ≤ 7.5 kW)</option>
-                      <option value="Star-Delta">Automatic Star-Delta (7.5 to 55 kW)</option>
-                      <option value="Soft-Starter">Microprocessor Soft Starter (&gt; 55 kW)</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Electrical Sizing Metrics */}
-                <div style={{ backgroundColor: "#0b132b", color: "#ffffff", padding: "1.25rem", borderRadius: "12px" }}>
-                  <span style={{ fontSize: "0.72rem", color: "#94a3b8", textTransform: "uppercase", fontWeight: 700, display: "block", marginBottom: "0.75rem" }}>
-                    Switchgear &amp; Busbar Engineering Matrix (415V, 3-Phase, 50 Hz)
-                  </span>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", fontSize: "0.85rem" }}>
-                    <div>
-                      <span style={{ color: "#94a3b8", display: "block" }}>Full Load Current (FLA)</span>
-                      <strong style={{ fontSize: "1.15rem", color: "#38bdf8" }}>{motorFlaAmps.toFixed(1)} A</strong>
-                    </div>
-
-                    <div>
-                      <span style={{ color: "#94a3b8", display: "block" }}>Starting Inrush Current</span>
-                      <strong style={{ fontSize: "1.15rem", color: "#fbbf24" }}>{startingInrushAmps.toFixed(0)} A</strong>
-                    </div>
-
-                    <div>
-                      <span style={{ color: "#94a3b8", display: "block" }}>Incomer MCCB Rating</span>
-                      <strong style={{ fontSize: "1.2rem", color: "#4ade80" }}>{recommendedMccbAmps} A (35 kA)</strong>
-                    </div>
-
-                    <div>
-                      <span style={{ color: "#94a3b8", display: "block" }}>Min Busbar Cross-Section</span>
-                      <strong style={{ fontSize: "1.15rem", color: "#ffffff" }}>
-                        {minBusbarAreaMm2} mm² ({busbarMaterial})
-                      </strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ padding: "0.85rem", backgroundColor: "var(--surface-alt)", borderRadius: "10px", border: "1px solid var(--line)", fontSize: "0.82rem" }}>
-                  <strong style={{ color: "var(--navy)" }}>Enclosure Specification:</strong> Free-standing floor/wall mounted, 14/16 SWG CRCA Sheet, IP54 protection, RAL 7032 powder coated, with phase indicating lamps, ammeter, voltmeter, and auto/manual selector.
-                </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+              <div style={{ textAlign: "right" }}>
+                <span style={{ fontSize: "0.72rem", color: "#94a3b8", display: "block" }}>Grand Total Steel Weight</span>
+                <strong style={{ fontSize: "1.4rem", color: "#fbbf24" }}>
+                  {bomTotalTonnage.toFixed(2)} Metric Tonnes
+                </strong>
               </div>
-            </div>
 
-            {/* 3D Panel Visualizer */}
-            <div>
-              <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", color: "var(--muted)", display: "block", marginBottom: "0.5rem" }}>
-                3D Control Panel Cubicle View
-              </span>
-              <Pipe3DVisualizer
-                viewMode="panel"
-                panelData={{
-                  motorKw: panelMotorKw,
-                  starterType: starterType,
-                  widthMm: 800,
-                  heightMm: 1400,
-                  depthMm: 350,
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.45rem",
+                  backgroundColor: "#25D366",
+                  color: "#ffffff",
+                  padding: "0.6rem 1.1rem",
+                  borderRadius: "8px",
+                  fontSize: "0.85rem",
+                  fontWeight: 700,
+                  textDecoration: "none",
                 }}
-              />
+              >
+                <Send size={14} /> Send BOM to WhatsApp →
+              </a>
             </div>
+          </div>
+
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem", textAlign: "left" }}>
+              <thead>
+                <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.15)", color: "#94a3b8" }}>
+                  <th style={{ padding: "0.65rem 0.75rem" }}>#</th>
+                  <th style={{ padding: "0.65rem 0.75rem" }}>Category</th>
+                  <th style={{ padding: "0.65rem 0.75rem" }}>Description</th>
+                  <th style={{ padding: "0.65rem 0.75rem" }}>Qty</th>
+                  <th style={{ padding: "0.65rem 0.75rem" }}>Unit Wt (kg)</th>
+                  <th style={{ padding: "0.65rem 0.75rem" }}>Total Wt (kg)</th>
+                  <th style={{ padding: "0.65rem 0.75rem", textAlign: "right" }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bomList.map((item, idx) => (
+                  <tr key={item.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+                    <td style={{ padding: "0.65rem 0.75rem", color: "#94a3b8" }}>{idx + 1}</td>
+                    <td style={{ padding: "0.65rem 0.75rem", fontWeight: 700, color: "#38bdf8" }}>{item.category}</td>
+                    <td style={{ padding: "0.65rem 0.75rem" }}>{item.description}</td>
+                    <td style={{ padding: "0.65rem 0.75rem", fontWeight: 700 }}>{item.quantity}</td>
+                    <td style={{ padding: "0.65rem 0.75rem" }}>{item.unitWeightKg.toFixed(1)}</td>
+                    <td style={{ padding: "0.65rem 0.75rem", fontWeight: 700, color: "#fbbf24" }}>{item.totalWeightKg.toFixed(1)}</td>
+                    <td style={{ padding: "0.65rem 0.75rem", textAlign: "right" }}>
+                      <button
+                        type="button"
+                        onClick={() => removeBomItem(item.id)}
+                        style={{ background: "transparent", border: 0, color: "#ef4444", cursor: "pointer", padding: "4px" }}
+                        title="Remove item"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
+
+      {/* FOOTER DIRECTORY TABLE FOR IS:1239 */}
+      <div style={{ padding: "1.5rem 2rem", borderTop: "1px solid var(--line)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.85rem", flexWrap: "wrap", gap: "0.5rem" }}>
+          <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: "var(--navy)" }}>
+            IS:1239 Heavy Class Steel Pipe Reference Table (15mm to 300mm NB)
+          </h4>
+          <input
+            type="text"
+            placeholder="Search diameter, inches or app..."
+            value={pipeSearchQuery}
+            onChange={(e) => setPipeSearchQuery(e.target.value)}
+            style={{ padding: "0.45rem 0.8rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.82rem", minWidth: "220px" }}
+          />
+        </div>
+
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem", textAlign: "left" }}>
+            <thead>
+              <tr style={{ backgroundColor: "var(--surface-alt)", borderBottom: "2px solid var(--line)", color: "var(--navy)" }}>
+                <th style={{ padding: "0.75rem 0.85rem", fontWeight: 700 }}>Nominal Size</th>
+                <th style={{ padding: "0.75rem 0.85rem", fontWeight: 700 }}>OD (mm)</th>
+                <th style={{ padding: "0.75rem 0.85rem", fontWeight: 700 }}>Wall (mm)</th>
+                <th style={{ padding: "0.75rem 0.85rem", fontWeight: 700 }}>Empty (kg/m)</th>
+                <th style={{ padding: "0.75rem 0.85rem", fontWeight: 700 }}>Water (L/m)</th>
+                <th style={{ padding: "0.75rem 0.85rem", fontWeight: 700 }}>Filled (kg/m)</th>
+                <th style={{ padding: "0.75rem 0.85rem", fontWeight: 700 }}>Max Hanger Span</th>
+                <th style={{ padding: "0.75rem 0.85rem", fontWeight: 700 }}>Application</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredPipes.map((p) => (
+                <tr key={p.nbMm} style={{ borderBottom: "1px solid var(--line)" }}>
+                  <td style={{ padding: "0.65rem 0.85rem", fontWeight: 700, color: "var(--navy)" }}>
+                    {p.nbMm} mm ({p.nbInches})
+                  </td>
+                  <td style={{ padding: "0.65rem 0.85rem" }}>{p.odMm} mm</td>
+                  <td style={{ padding: "0.65rem 0.85rem" }}>{p.thicknessMm} mm</td>
+                  <td style={{ padding: "0.65rem 0.85rem", fontWeight: 600 }}>{p.emptyKgM.toFixed(2)}</td>
+                  <td style={{ padding: "0.65rem 0.85rem", color: "#0284c7" }}>{p.waterLitresM.toFixed(2)}</td>
+                  <td style={{ padding: "0.65rem 0.85rem", fontWeight: 700, color: "var(--navy)" }}>{p.filledKgM.toFixed(2)}</td>
+                  <td style={{ padding: "0.65rem 0.85rem" }}>Every {p.hangerSpacingM} m</td>
+                  <td style={{ padding: "0.65rem 0.85rem", color: "var(--muted)", fontSize: "0.78rem" }}>{p.standardApp}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

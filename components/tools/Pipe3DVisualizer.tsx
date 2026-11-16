@@ -1,32 +1,88 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RotateCw, ZoomIn, ZoomOut, Layers, Eye } from "lucide-react";
+import { RotateCw, ZoomIn, ZoomOut, Box } from "lucide-react";
 
-export type ViewMode = "pipe" | "support" | "pump" | "panel";
+export type ViewMode =
+  | "pipe"
+  | "angle"
+  | "ibeam"
+  | "zsection"
+  | "sheet"
+  | "channel"
+  | "support"
+  | "pump"
+  | "panel";
 
 interface Pipe3DVisualizerProps {
   viewMode: ViewMode;
+  materialName?: string;
+  // Pipe data
   pipeData?: {
+    shape?: "round" | "square";
     nbMm: number;
     odMm: number;
     thicknessMm: number;
     lengthM: number;
-    hasWater: boolean;
-    coatingType: "none" | "red_paint" | "tape_wrapping";
+    hasWater?: boolean;
+    coatingType?: "none" | "red_paint" | "tape_wrapping";
   };
+  // Angle data
+  angleData?: {
+    legAMm: number;
+    legBMm: number;
+    thicknessMm: number;
+    lengthM: number;
+  };
+  // I-Beam data
+  ibeamData?: {
+    heightMm: number;
+    flangeWidthMm: number;
+    webThickMm: number;
+    flangeThickMm: number;
+    lengthM: number;
+    designation?: string;
+  };
+  // Z-Section data
+  zsectionData?: {
+    heightMm: number;
+    topFlangeMm: number;
+    bottomFlangeMm: number;
+    lipMm: number;
+    thicknessMm: number;
+    lengthM: number;
+    designation?: string;
+  };
+  // Sheet data
+  sheetData?: {
+    lengthMm: number;
+    widthMm: number;
+    thicknessMm: number;
+    isCheckered?: boolean;
+  };
+  // Channel data
+  channelData?: {
+    webMm: number;
+    flangeMm: number;
+    webThickMm: number;
+    flangeThickMm: number;
+    lengthM: number;
+  };
+  // Trapeze support
   supportData?: {
     angleLabel: string;
     widthMm: number;
     dropMm: number;
     pipeCount: number;
   };
+  // Pump
   pumpData?: {
     flowLpm: number;
     motorKw: number;
     suctionNb: number;
     deliveryNb: number;
   };
+  // Panel
   panelData?: {
     motorKw: number;
     starterType: string;
@@ -38,13 +94,51 @@ interface Pipe3DVisualizerProps {
 
 export default function Pipe3DVisualizer({
   viewMode,
+  materialName = "Mild Steel",
   pipeData = {
+    shape: "round",
     nbMm: 100,
     odMm: 114.3,
     thicknessMm: 5.4,
     lengthM: 6,
     hasWater: true,
     coatingType: "red_paint",
+  },
+  angleData = {
+    legAMm: 50,
+    legBMm: 50,
+    thicknessMm: 6,
+    lengthM: 6,
+  },
+  ibeamData = {
+    heightMm: 200,
+    flangeWidthMm: 100,
+    webThickMm: 5.7,
+    flangeThickMm: 10.0,
+    lengthM: 6,
+    designation: "ISMB 200",
+  },
+  zsectionData = {
+    heightMm: 200,
+    topFlangeMm: 60,
+    bottomFlangeMm: 50,
+    lipMm: 20,
+    thicknessMm: 2.5,
+    lengthM: 6,
+    designation: "Z 200x60x50x20",
+  },
+  sheetData = {
+    lengthMm: 2500,
+    widthMm: 1250,
+    thicknessMm: 5.0,
+    isCheckered: false,
+  },
+  channelData = {
+    webMm: 100,
+    flangeMm: 50,
+    webThickMm: 5.0,
+    flangeThickMm: 7.5,
+    lengthM: 6,
   },
   supportData = {
     angleLabel: "ISA 50x50x6",
@@ -143,7 +237,7 @@ export default function Pipe3DVisualizer({
       const y2 = y1 * Math.cos(radX) - z1 * Math.sin(radX);
       const z2 = y1 * Math.sin(radX) + z1 * Math.cos(radX);
 
-      // Isometric / Orthographic projection with perspective scale
+      // Perspective scale
       const scale = (zoom * 1.0) / (1 + z2 * 0.0006);
       return [cx + x2 * scale, cy + y2 * scale, z2];
     };
@@ -158,7 +252,7 @@ export default function Pipe3DVisualizer({
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // CAD Grid Floor
+    // CAD Floor Grid
     ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
     ctx.lineWidth = 1;
     const gridSize = 240;
@@ -181,61 +275,87 @@ export default function Pipe3DVisualizer({
       ctx.stroke();
     }
 
-    // DRAW SCENES BASED ON VIEWMODE
+    // DRAW SELECTED 3D GEOMETRY
     if (viewMode === "pipe") {
       drawPipeModel(ctx, project, pipeData);
+    } else if (viewMode === "angle") {
+      drawAngleModel(ctx, project, angleData);
+    } else if (viewMode === "ibeam") {
+      drawIBeamModel(ctx, project, ibeamData);
+    } else if (viewMode === "zsection") {
+      drawZSectionModel(ctx, project, zsectionData);
+    } else if (viewMode === "sheet") {
+      drawSheetModel(ctx, project, sheetData);
+    } else if (viewMode === "channel") {
+      drawChannelModel(ctx, project, channelData);
     } else if (viewMode === "support") {
-      drawSupportModel(ctx, project, supportData, pipeData);
+      drawSupportModel(ctx, project, supportData);
     } else if (viewMode === "pump") {
       drawPumpModel(ctx, project, pumpData);
     } else if (viewMode === "panel") {
       drawPanelModel(ctx, project, panelData);
     }
 
-    // Overlay Brand / CAD watermark
+    // CAD Watermark & Real-Time Specifications Badge
     ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
     ctx.font = "10px Arial";
-    ctx.fillText("SGE 3D CAD ENGINE • REAL-TIME PARAMETRIC ISOMETRIC", 14, height - 14);
+    ctx.fillText("SGE 3D METAL CAD ENGINE • PARAMETRIC ISOMETRIC VIEW", 14, height - 14);
     ctx.fillStyle = "#c8181d";
     ctx.fillRect(14, height - 28, 4, 10);
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 11px Arial";
-    ctx.fillText(
-      viewMode === "pipe"
-        ? `IS:1239 / IS:3589 HEAVY PIPE: ${pipeData.nbMm} mm NB`
-        : viewMode === "support"
-        ? `TRAPEZE SUPPORT: ${supportData.angleLabel}`
-        : viewMode === "pump"
-        ? `PUMP INERTIA BASE: ${pumpData.flowLpm} LPM (${pumpData.motorKw} kW)`
-        : `CONTROL PANEL: ${panelData.starterType} (${panelData.motorKw} kW)`,
-      24,
-      height - 20
-    );
-  }, [rotX, rotY, zoom, viewMode, pipeData, supportData, pumpData, panelData]);
 
-  // DRAW PIPE MODEL WITH 3D CUTAWAY
+    let titleText = "";
+    if (viewMode === "pipe") titleText = `PIPE: ${pipeData.odMm}mm OD × ${pipeData.thicknessMm}mm (${materialName})`;
+    else if (viewMode === "angle") titleText = `ANGLE: ISA ${angleData.legAMm}×${angleData.legBMm}×${angleData.thicknessMm}mm (${materialName})`;
+    else if (viewMode === "ibeam") titleText = `I-SECTION: ${ibeamData.designation || "I-Beam"} (${ibeamData.heightMm}×${ibeamData.flangeWidthMm}mm)`;
+    else if (viewMode === "zsection") titleText = `Z-PURLIN: ${zsectionData.designation || "Z-Section"} (${zsectionData.heightMm}mm Web)`;
+    else if (viewMode === "sheet") titleText = `SHEET/PLATE: ${sheetData.lengthMm}×${sheetData.widthMm}×${sheetData.thicknessMm}mm (${materialName})`;
+    else if (viewMode === "channel") titleText = `CHANNEL: ISMC ${channelData.webMm}×${channelData.flangeMm}mm`;
+    else if (viewMode === "support") titleText = `TRAPEZE SUPPORT: ${supportData.angleLabel}`;
+    else if (viewMode === "pump") titleText = `PUMP BASE: ${pumpData.flowLpm} LPM (${pumpData.motorKw} kW)`;
+    else if (viewMode === "panel") titleText = `CONTROL PANEL: ${panelData.starterType} (${panelData.motorKw} kW)`;
+
+    ctx.fillText(titleText, 24, height - 20);
+  }, [
+    rotX,
+    rotY,
+    zoom,
+    viewMode,
+    materialName,
+    pipeData,
+    angleData,
+    ibeamData,
+    zsectionData,
+    sheetData,
+    channelData,
+    supportData,
+    pumpData,
+    panelData,
+  ]);
+
+  // 1. DRAW 3D PIPE
   function drawPipeModel(
     ctx: CanvasRenderingContext2D,
     project: (x: number, y: number, z: number) => [number, number, number],
     p: {
+      shape?: "round" | "square";
       nbMm: number;
       odMm: number;
       thicknessMm: number;
       lengthM: number;
-      hasWater: boolean;
-      coatingType: "none" | "red_paint" | "tape_wrapping";
+      hasWater?: boolean;
+      coatingType?: "none" | "red_paint" | "tape_wrapping";
     }
   ) {
-    const rOuter = Math.min(65, Math.max(22, p.odMm * 0.45));
-    const rInner = Math.max(12, rOuter * (1 - (p.thicknessMm * 2) / p.odMm));
+    const rOuter = Math.min(65, Math.max(24, p.odMm * 0.45));
+    const rInner = Math.max(12, rOuter * (1 - (p.thicknessMm * 2) / Math.max(p.odMm, 1)));
     const pipeLen = 220;
     const segments = 24;
-
-    // Generate rings along length
     const zStart = -pipeLen / 2;
     const zEnd = pipeLen / 2;
 
-    // 1. Draw outer cylinder body
+    // Outer Cylinder
     for (let i = 0; i < segments; i++) {
       const a1 = (i / segments) * Math.PI * 2;
       const a2 = ((i + 1) / segments) * Math.PI * 2;
@@ -248,7 +368,6 @@ export default function Pipe3DVisualizer({
       const [p3x, p3y] = project(cos2 * rOuter, sin2 * rOuter, zEnd);
       const [p4x, p4y] = project(cos1 * rOuter, sin1 * rOuter, zEnd);
 
-      // Shading based on normal
       const normalY = (sin1 + sin2) / 2;
       const normalX = (cos1 + cos2) / 2;
       const shade = Math.max(0.2, 0.5 + normalY * 0.35 + normalX * 0.25);
@@ -258,7 +377,7 @@ export default function Pipe3DVisualizer({
       } else if (p.coatingType === "tape_wrapping") {
         ctx.fillStyle = `rgb(${Math.floor(30 * shade)}, ${Math.floor(35 * shade)}, ${Math.floor(40 * shade)})`;
       } else {
-        ctx.fillStyle = `rgb(${Math.floor(120 * shade)}, ${Math.floor(130 * shade)}, ${Math.floor(140 * shade)})`;
+        ctx.fillStyle = `rgb(${Math.floor(130 * shade)}, ${Math.floor(140 * shade)}, ${Math.floor(150 * shade)})`;
       }
 
       ctx.beginPath();
@@ -268,22 +387,9 @@ export default function Pipe3DVisualizer({
       ctx.lineTo(p4x, p4y);
       ctx.closePath();
       ctx.fill();
-
-      // Spiral wrapping line if tape wrapping selected
-      if (p.coatingType === "tape_wrapping" && i % 4 === 0) {
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(p1x, p1y);
-        ctx.lineTo(p3x, p3y);
-        ctx.stroke();
-      }
     }
 
-    // 2. Draw front face cutaway showing steel thickness & water core
-    const [fcx, fcy] = project(0, 0, zEnd);
-
-    // Front Outer Rim (Steel Cross-Section)
+    // Front Face (Cutaway Ring)
     ctx.beginPath();
     for (let i = 0; i <= segments; i++) {
       const a = (i / segments) * Math.PI * 2;
@@ -291,20 +397,19 @@ export default function Pipe3DVisualizer({
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
-    // Cut inner hole
     for (let i = segments; i >= 0; i--) {
       const a = (i / segments) * Math.PI * 2;
       const [px, py] = project(Math.cos(a) * rInner, Math.sin(a) * rInner, zEnd);
       ctx.lineTo(px, py);
     }
     ctx.closePath();
-    ctx.fillStyle = "#94a3b8"; // Machined steel face
+    ctx.fillStyle = "#94a3b8"; // Machined steel
     ctx.fill();
     ctx.strokeStyle = "#475569";
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // 3. Water Core in front face
+    // Water Core if enabled
     if (p.hasWater) {
       ctx.beginPath();
       for (let i = 0; i <= segments; i++) {
@@ -314,18 +419,12 @@ export default function Pipe3DVisualizer({
         else ctx.lineTo(px, py);
       }
       ctx.closePath();
-      ctx.fillStyle = "rgba(2, 132, 199, 0.85)"; // Blue water
+      ctx.fillStyle = "rgba(2, 132, 199, 0.85)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
-      ctx.stroke();
     }
 
-    // 4. Dimension Annotations
+    // Dimension Leaders
     const [topX, topY] = project(0, -rOuter, zEnd);
-    const [botX, botY] = project(0, rOuter, zEnd);
-    const [inTopX, inTopY] = project(0, -rInner, zEnd);
-
-    // OD Leader line
     ctx.strokeStyle = "#fbbf24";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -333,36 +432,421 @@ export default function Pipe3DVisualizer({
     ctx.lineTo(topX - 35, topY - 15);
     ctx.lineTo(topX - 85, topY - 15);
     ctx.stroke();
-
     ctx.fillStyle = "#fbbf24";
     ctx.font = "bold 11px Arial";
     ctx.fillText(`OD: ${p.odMm} mm`, topX - 85, topY - 20);
-
-    // Wall Thickness Leader
-    ctx.strokeStyle = "#38bdf8";
-    ctx.beginPath();
-    ctx.moveTo((topX + inTopX) / 2, (topY + inTopY) / 2);
-    ctx.lineTo(topX + 35, topY - 20);
-    ctx.lineTo(topX + 90, topY - 20);
-    ctx.stroke();
-
-    ctx.fillStyle = "#38bdf8";
-    ctx.fillText(`Wall: ${p.thicknessMm} mm`, topX + 40, topY - 25);
   }
 
-  // DRAW TRAPEZE SUPPORT & MS ANGLE MODEL
+  // 2. DRAW 3D MS ANGLE (L-PROFILE)
+  function drawAngleModel(
+    ctx: CanvasRenderingContext2D,
+    project: (x: number, y: number, z: number) => [number, number, number],
+    a: { legAMm: number; legBMm: number; thicknessMm: number; lengthM: number }
+  ) {
+    const scale = Math.min(1.4, Math.max(0.6, 60 / Math.max(a.legAMm, a.legBMm)));
+    const w = a.legBMm * scale;
+    const h = a.legAMm * scale;
+    const t = Math.max(6, a.thicknessMm * scale);
+    const len = 220;
+    const zStart = -len / 2;
+    const zEnd = len / 2;
+
+    // L-Cross Section 6 vertices in front face (zEnd)
+    const pts = [
+      [-w / 2, -h / 2],
+      [-w / 2 + t, -h / 2],
+      [-w / 2 + t, h / 2 - t],
+      [w / 2, h / 2 - t],
+      [w / 2, h / 2],
+      [-w / 2, h / 2],
+    ];
+
+    // Longitudinal Faces
+    for (let i = 0; i < pts.length; i++) {
+      const next = (i + 1) % pts.length;
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[next];
+
+      const [p1x, p1y] = project(x1, y1, zStart);
+      const [p2x, p2y] = project(x2, y2, zStart);
+      const [p3x, p3y] = project(x2, y2, zEnd);
+      const [p4x, p4y] = project(x1, y1, zEnd);
+
+      const shade = 0.5 + (i % 2 === 0 ? 0.3 : 0.1);
+      ctx.fillStyle = `rgb(${Math.floor(200 * shade)}, ${Math.floor(24 * shade)}, ${Math.floor(29 * shade)})`;
+
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.lineTo(p3x, p3y);
+      ctx.lineTo(p4x, p4y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.25)";
+      ctx.stroke();
+    }
+
+    // Front Face (L-shape)
+    ctx.beginPath();
+    pts.forEach(([x, y], idx) => {
+      const [px, py] = project(x, y, zEnd);
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fillStyle = "#94a3b8";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Dimension Callouts
+    const [dimAx, dimAy] = project(-w / 2 - 15, 0, zEnd);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 11px Arial";
+    ctx.fillText(`Leg A: ${a.legAMm} mm`, dimAx - 45, dimAy);
+
+    const [dimBx, dimBy] = project(0, h / 2 + 18, zEnd);
+    ctx.fillText(`Leg B: ${a.legBMm} mm (t: ${a.thicknessMm}mm)`, dimBx - 35, dimBy);
+  }
+
+  // 3. DRAW 3D I-BEAM (I-SECTION)
+  function drawIBeamModel(
+    ctx: CanvasRenderingContext2D,
+    project: (x: number, y: number, z: number) => [number, number, number],
+    b: {
+      heightMm: number;
+      flangeWidthMm: number;
+      webThickMm: number;
+      flangeThickMm: number;
+      lengthM: number;
+      designation?: string;
+    }
+  ) {
+    const scale = Math.min(1.0, 110 / Math.max(b.heightMm, b.flangeWidthMm));
+    const h = b.heightMm * scale;
+    const bf = b.flangeWidthMm * scale;
+    const tf = Math.max(6, b.flangeThickMm * scale);
+    const tw = Math.max(5, b.webThickMm * scale);
+    const len = 220;
+    const zStart = -len / 2;
+    const zEnd = len / 2;
+
+    // 12 vertices of I-Section cross section
+    const pts = [
+      [-bf / 2, -h / 2],
+      [bf / 2, -h / 2],
+      [bf / 2, -h / 2 + tf],
+      [tw / 2, -h / 2 + tf],
+      [tw / 2, h / 2 - tf],
+      [bf / 2, h / 2 - tf],
+      [bf / 2, h / 2],
+      [-bf / 2, h / 2],
+      [-bf / 2, h / 2 - tf],
+      [-tw / 2, h / 2 - tf],
+      [-tw / 2, -h / 2 + tf],
+      [-bf / 2, -h / 2 + tf],
+    ];
+
+    // Longitudinal Faces
+    for (let i = 0; i < pts.length; i++) {
+      const next = (i + 1) % pts.length;
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[next];
+
+      const [p1x, p1y] = project(x1, y1, zStart);
+      const [p2x, p2y] = project(x2, y2, zStart);
+      const [p3x, p3y] = project(x2, y2, zEnd);
+      const [p4x, p4y] = project(x1, y1, zEnd);
+
+      const shade = 0.45 + (i % 3 === 0 ? 0.35 : i % 2 === 0 ? 0.2 : 0.05);
+      ctx.fillStyle = `rgb(${Math.floor(59 * shade)}, ${Math.floor(130 * shade)}, ${Math.floor(246 * shade)})`;
+
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.lineTo(p3x, p3y);
+      ctx.lineTo(p4x, p4y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+      ctx.stroke();
+    }
+
+    // Front Face (I-profile)
+    ctx.beginPath();
+    pts.forEach(([x, y], idx) => {
+      const [px, py] = project(x, y, zEnd);
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fillStyle = "#94a3b8";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Callout
+    const [c1x, c1y] = project(bf / 2 + 15, 0, zEnd);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 11px Arial";
+    ctx.fillText(`Height: ${b.heightMm} mm`, c1x, c1y - 8);
+    ctx.fillText(`Flange: ${b.flangeWidthMm} mm`, c1x, c1y + 8);
+  }
+
+  // 4. DRAW 3D Z-SECTION (Z-PURLIN)
+  function drawZSectionModel(
+    ctx: CanvasRenderingContext2D,
+    project: (x: number, y: number, z: number) => [number, number, number],
+    z: {
+      heightMm: number;
+      topFlangeMm: number;
+      bottomFlangeMm: number;
+      lipMm: number;
+      thicknessMm: number;
+      lengthM: number;
+      designation?: string;
+    }
+  ) {
+    const scale = Math.min(1.0, 110 / Math.max(z.heightMm, z.topFlangeMm + z.bottomFlangeMm));
+    const h = z.heightMm * scale;
+    const b1 = z.topFlangeMm * scale;
+    const b2 = z.bottomFlangeMm * scale;
+    const c = z.lipMm * scale;
+    const t = Math.max(4, z.thicknessMm * scale * 2);
+    const len = 220;
+    const zStart = -len / 2;
+    const zEnd = len / 2;
+
+    // Centerline Z points: Top lip -> Top Flange -> Web -> Bottom Flange -> Bottom lip
+    const pts = [
+      // Top lip
+      [-b1, -h / 2 + c],
+      [-b1 + t, -h / 2 + c],
+      [-b1 + t, -h / 2 + t],
+      [0, -h / 2 + t],
+      // Web
+      [0, h / 2 - t],
+      // Bottom flange
+      [b2 - t, h / 2 - t],
+      [b2 - t, h / 2 - c],
+      [b2, h / 2 - c],
+      [b2, h / 2],
+      [-t, h / 2],
+      [-t, -h / 2],
+      [-b1, -h / 2],
+    ];
+
+    // Longitudinal Faces
+    for (let i = 0; i < pts.length; i++) {
+      const next = (i + 1) % pts.length;
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[next];
+
+      const [p1x, p1y] = project(x1, y1, zStart);
+      const [p2x, p2y] = project(x2, y2, zStart);
+      const [p3x, p3y] = project(x2, y2, zEnd);
+      const [p4x, p4y] = project(x1, y1, zEnd);
+
+      const shade = 0.45 + (i % 2 === 0 ? 0.35 : 0.15);
+      ctx.fillStyle = `rgb(${Math.floor(234 * shade)}, ${Math.floor(179 * shade)}, ${Math.floor(8 * shade)})`;
+
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.lineTo(p3x, p3y);
+      ctx.lineTo(p4x, p4y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.25)";
+      ctx.stroke();
+    }
+
+    // Front Face (Z-profile)
+    ctx.beginPath();
+    pts.forEach(([x, y], idx) => {
+      const [px, py] = project(x, y, zEnd);
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Callout
+    const [zx, zy] = project(0, 0, zEnd);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 11px Arial";
+    ctx.fillText(`Z-Purlin Web: ${z.heightMm} mm`, zx + 15, zy);
+    ctx.font = "10px Arial";
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(`Flanges: ${z.topFlangeMm}/${z.bottomFlangeMm}mm • Lip: ${z.lipMm}mm`, zx + 15, zy + 15);
+  }
+
+  // 5. DRAW 3D SHEET / PLATE
+  function drawSheetModel(
+    ctx: CanvasRenderingContext2D,
+    project: (x: number, y: number, z: number) => [number, number, number],
+    s: { lengthMm: number; widthMm: number; thicknessMm: number; isCheckered?: boolean }
+  ) {
+    const w = 150;
+    const l = 210;
+    const t = Math.max(6, s.thicknessMm * 2.5);
+
+    const corners = [
+      [-w / 2, -t / 2, -l / 2],
+      [w / 2, -t / 2, -l / 2],
+      [w / 2, -t / 2, l / 2],
+      [-w / 2, -t / 2, l / 2],
+    ];
+
+    // Top Sheet Face
+    const [c1x, c1y] = project(corners[0][0], corners[0][1], corners[0][2]);
+    const [c2x, c2y] = project(corners[1][0], corners[1][1], corners[1][2]);
+    const [c3x, c3y] = project(corners[2][0], corners[2][1], corners[2][2]);
+    const [c4x, c4y] = project(corners[3][0], corners[3][1], corners[3][2]);
+
+    ctx.fillStyle = s.isCheckered ? "#64748b" : "#475569";
+    ctx.beginPath();
+    ctx.moveTo(c1x, c1y);
+    ctx.lineTo(c2x, c2y);
+    ctx.lineTo(c3x, c3y);
+    ctx.lineTo(c4x, c4y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Checkered teardrop pattern if selected
+    if (s.isCheckered) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 1.5;
+      for (let i = -w / 2 + 20; i < w / 2; i += 30) {
+        for (let j = -l / 2 + 25; j < l / 2; j += 40) {
+          const [px, py] = project(i, -t / 2 - 1, j);
+          ctx.beginPath();
+          ctx.moveTo(px - 5, py - 3);
+          ctx.lineTo(px + 5, py + 3);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Front Thickness Edge
+    const [b3x, b3y] = project(corners[2][0], corners[2][1] + t, corners[2][2]);
+    const [b4x, b4y] = project(corners[3][0], corners[3][1] + t, corners[3][2]);
+
+    ctx.fillStyle = "#334155";
+    ctx.beginPath();
+    ctx.moveTo(c4x, c4y);
+    ctx.lineTo(c3x, c3y);
+    ctx.lineTo(b3x, b3y);
+    ctx.lineTo(b4x, b4y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#64748b";
+    ctx.stroke();
+
+    // Side Thickness Edge
+    const [b2x, b2y] = project(corners[1][0], corners[1][1] + t, corners[1][2]);
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.moveTo(c2x, c2y);
+    ctx.lineTo(c3x, c3y);
+    ctx.lineTo(b3x, b3y);
+    ctx.lineTo(b2x, b2y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Callout
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 11px Arial";
+    ctx.fillText(`Sheet: ${s.lengthMm} mm × ${s.widthMm} mm × ${s.thicknessMm} mm`, c4x - 20, c4y + 30);
+  }
+
+  // 6. DRAW 3D CHANNEL (ISMC)
+  function drawChannelModel(
+    ctx: CanvasRenderingContext2D,
+    project: (x: number, y: number, z: number) => [number, number, number],
+    c: { webMm: number; flangeMm: number; webThickMm: number; flangeThickMm: number; lengthM: number }
+  ) {
+    const scale = Math.min(1.1, 100 / Math.max(c.webMm, c.flangeMm * 2));
+    const h = c.webMm * scale;
+    const b = c.flangeMm * scale;
+    const tf = Math.max(6, c.flangeThickMm * scale);
+    const tw = Math.max(5, c.webThickMm * scale);
+    const len = 220;
+    const zStart = -len / 2;
+    const zEnd = len / 2;
+
+    // C-Section vertices
+    const pts = [
+      [-b / 2, -h / 2],
+      [b / 2, -h / 2],
+      [b / 2, -h / 2 + tf],
+      [-b / 2 + tw, -h / 2 + tf],
+      [-b / 2 + tw, h / 2 - tf],
+      [b / 2, h / 2 - tf],
+      [b / 2, h / 2],
+      [-b / 2, h / 2],
+    ];
+
+    // Longitudinal Faces
+    for (let i = 0; i < pts.length; i++) {
+      const next = (i + 1) % pts.length;
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[next];
+
+      const [p1x, p1y] = project(x1, y1, zStart);
+      const [p2x, p2y] = project(x2, y2, zStart);
+      const [p3x, p3y] = project(x2, y2, zEnd);
+      const [p4x, p4y] = project(x1, y1, zEnd);
+
+      const shade = 0.45 + (i % 2 === 0 ? 0.35 : 0.15);
+      ctx.fillStyle = `rgb(${Math.floor(16 * shade)}, ${Math.floor(185 * shade)}, ${Math.floor(129 * shade)})`;
+
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.lineTo(p3x, p3y);
+      ctx.lineTo(p4x, p4y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.25)";
+      ctx.stroke();
+    }
+
+    // Front Face (C-profile)
+    ctx.beginPath();
+    pts.forEach(([x, y], idx) => {
+      const [px, py] = project(x, y, zEnd);
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fillStyle = "#94a3b8";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // 7. DRAW TRAPEZE SUPPORT
   function drawSupportModel(
     ctx: CanvasRenderingContext2D,
     project: (x: number, y: number, z: number) => [number, number, number],
-    s: { angleLabel: string; widthMm: number; dropMm: number; pipeCount: number },
-    pipe: { odMm: number }
+    s: { angleLabel: string; widthMm: number; dropMm: number; pipeCount: number }
   ) {
     const halfW = 100;
     const dropH = 110;
-    const angleThick = 7;
     const angleLeg = 14;
 
-    // 1. Ceiling Slab
+    // Ceiling Slab
     const [s1x, s1y] = project(-halfW - 30, -dropH - 20, -50);
     const [s2x, s2y] = project(halfW + 30, -dropH - 20, -50);
     const [s3x, s3y] = project(halfW + 30, -dropH - 20, 50);
@@ -377,14 +861,12 @@ export default function Pipe3DVisualizer({
     ctx.closePath();
     ctx.fill();
 
-    // 2. Drop Threaded Rods (M10/M12)
+    // Drop Threaded Rods (M10/M12)
     const rodX1 = -halfW + 15;
     const rodX2 = halfW - 15;
-
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = 3;
 
-    // Left Rod
     const [lr1x, lr1y] = project(rodX1, -dropH - 20, 0);
     const [lr2x, lr2y] = project(rodX1, 0, 0);
     ctx.beginPath();
@@ -392,7 +874,6 @@ export default function Pipe3DVisualizer({
     ctx.lineTo(lr2x, lr2y);
     ctx.stroke();
 
-    // Right Rod
     const [rr1x, rr1y] = project(rodX2, -dropH - 20, 0);
     const [rr2x, rr2y] = project(rodX2, 0, 0);
     ctx.beginPath();
@@ -400,13 +881,13 @@ export default function Pipe3DVisualizer({
     ctx.lineTo(rr2x, rr2y);
     ctx.stroke();
 
-    // 3. Horizontal MS Angle Beam (L-Shape Profile)
+    // Horizontal MS Angle Beam (L-Shape)
     const [a1x, a1y] = project(-halfW, 0, -10);
     const [a2x, a2y] = project(halfW, 0, -10);
     const [a3x, a3y] = project(halfW, angleLeg, -10);
     const [a4x, a4y] = project(-halfW, angleLeg, -10);
 
-    ctx.fillStyle = "#c8181d"; // Engineering Crimson coated angle
+    ctx.fillStyle = "#c8181d";
     ctx.beginPath();
     ctx.moveTo(a1x, a1y);
     ctx.lineTo(a2x, a2y);
@@ -414,29 +895,10 @@ export default function Pipe3DVisualizer({
     ctx.lineTo(a4x, a4y);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "#991b1b";
-    ctx.stroke();
 
-    // Top flange of angle
-    const [tf1x, tf1y] = project(-halfW, 0, -10);
-    const [tf2x, tf2y] = project(halfW, 0, -10);
-    const [tf3x, tf3y] = project(halfW, 0, 10);
-    const [tf4x, tf4y] = project(-halfW, 0, 10);
-
-    ctx.fillStyle = "#dc2626";
-    ctx.beginPath();
-    ctx.moveTo(tf1x, tf1y);
-    ctx.lineTo(tf2x, tf2y);
-    ctx.lineTo(tf3x, tf3y);
-    ctx.lineTo(tf4x, tf4y);
-    ctx.closePath();
-    ctx.fill();
-
-    // 4. Pipe sitting on the Angle Trapeze
+    // Pipe on Support
     const pipeR = 26;
-    const pipeZ = 0;
-    const [pcx, pcy] = project(0, -pipeR, pipeZ);
-
+    const [pcx, pcy] = project(0, -pipeR, 0);
     ctx.fillStyle = "#b91c1c";
     ctx.beginPath();
     ctx.arc(pcx, pcy, pipeR, 0, Math.PI * 2);
@@ -445,14 +907,13 @@ export default function Pipe3DVisualizer({
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // U-Bolt Clamp around pipe
-    ctx.strokeStyle = "#fbbf24"; // Zinc plated U-bolt
+    // U-Bolt Clamp
+    ctx.strokeStyle = "#fbbf24";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(pcx, pcy, pipeR + 3, Math.PI, 0);
     ctx.stroke();
 
-    // 5. Annotations
     const [lblX, lblY] = project(0, angleLeg + 15, 0);
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 11px Arial";
@@ -460,11 +921,11 @@ export default function Pipe3DVisualizer({
     ctx.fillText(`Structural Member: ${s.angleLabel}`, lblX, lblY);
     ctx.font = "10px Arial";
     ctx.fillStyle = "#cbd5e1";
-    ctx.fillText(`Span Width: ${s.widthMm} mm • Drop: ${s.dropMm} mm`, lblX, lblY + 15);
+    ctx.fillText(`Span: ${s.widthMm} mm • Drop: ${s.dropMm} mm`, lblX, lblY + 15);
     ctx.textAlign = "left";
   }
 
-  // DRAW PUMP STATION & INERTIA BASE MODEL
+  // 8. DRAW PUMP & INERTIA BASE
   function drawPumpModel(
     ctx: CanvasRenderingContext2D,
     project: (x: number, y: number, z: number) => [number, number, number],
@@ -472,15 +933,14 @@ export default function Pipe3DVisualizer({
   ) {
     const bW = 85;
     const bL = 140;
-    const bH = 20;
 
-    // 1. Concrete Inertia Base Block
+    // Concrete Base
     const [b1x, b1y] = project(-bW, 50, -bL);
     const [b2x, b2y] = project(bW, 50, -bL);
     const [b3x, b3y] = project(bW, 50, bL);
     const [b4x, b4y] = project(-bW, 50, bL);
 
-    ctx.fillStyle = "#475569"; // Concrete grey
+    ctx.fillStyle = "#475569";
     ctx.beginPath();
     ctx.moveTo(b1x, b1y);
     ctx.lineTo(b2x, b2y);
@@ -488,43 +948,22 @@ export default function Pipe3DVisualizer({
     ctx.lineTo(b4x, b4y);
     ctx.closePath();
     ctx.fill();
-
-    // Perimeter ISMC Steel Channel Frame
     ctx.strokeStyle = "#c8181d";
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // 2. Spring Vibration Isolators at 4 Corners
-    const corners = [
-      [-bW + 10, 50, -bL + 15],
-      [bW - 10, 50, -bL + 15],
-      [bW - 10, 50, bL - 15],
-      [-bW + 10, 50, bL - 15],
-    ];
-
-    corners.forEach(([cx, cy, cz]) => {
-      const [sx, sy] = project(cx, cy + 12, cz);
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.arc(sx, sy, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#d97706";
-      ctx.stroke();
-    });
-
-    // 3. Electric Motor (Cylinder)
-    const mR = 28;
+    // Electric Motor
     const [mc1x, mc1y] = project(0, 15, -60);
-    ctx.fillStyle = "#0284c7"; // Electric Motor Blue
+    ctx.fillStyle = "#0284c7";
     ctx.beginPath();
-    ctx.arc(mc1x, mc1y, mR, 0, Math.PI * 2);
+    ctx.arc(mc1x, mc1y, 28, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#38bdf8";
     ctx.stroke();
 
-    // 4. Fire Pump Volute Casing
+    // Pump Volute
     const [pcx, pcy] = project(0, 20, 45);
-    ctx.fillStyle = "#c8181d"; // Fire Red
+    ctx.fillStyle = "#c8181d";
     ctx.beginPath();
     ctx.arc(pcx, pcy, 36, 0, Math.PI * 2);
     ctx.fill();
@@ -532,8 +971,7 @@ export default function Pipe3DVisualizer({
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // 5. Suction & Delivery Headers
-    // Delivery Vertical Flange
+    // Headers
     const [dfx, dfy] = project(0, -35, 45);
     ctx.strokeStyle = "#c8181d";
     ctx.lineWidth = 8;
@@ -541,22 +979,9 @@ export default function Pipe3DVisualizer({
     ctx.moveTo(pcx, pcy);
     ctx.lineTo(dfx, dfy);
     ctx.stroke();
-
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 10px Arial";
-    ctx.fillText(`Delivery: ${p.deliveryNb} mm NB`, dfx + 10, dfy);
-
-    // Suction Horizontal Flange
-    const [sfx, sfy] = project(-65, 20, 45);
-    ctx.lineWidth = 11;
-    ctx.beginPath();
-    ctx.moveTo(pcx, pcy);
-    ctx.lineTo(sfx, sfy);
-    ctx.stroke();
-    ctx.fillText(`Suction: ${p.suctionNb} mm NB`, sfx - 85, sfy + 15);
   }
 
-  // DRAW MOTOR CONTROL PANEL MODEL
+  // 9. DRAW CONTROL PANEL
   function drawPanelModel(
     ctx: CanvasRenderingContext2D,
     project: (x: number, y: number, z: number) => [number, number, number],
@@ -566,38 +991,11 @@ export default function Pipe3DVisualizer({
     const ph = 130;
     const pd = 35;
 
-    // 1. Main Cubicle Body (3D Box)
-    const [p1x, p1y] = project(-pw, -ph, -pd);
-    const [p2x, p2y] = project(pw, -ph, -pd);
-    const [p3x, p3y] = project(pw, ph, -pd);
-    const [p4x, p4y] = project(-pw, ph, -pd);
-
     const [f1x, f1y] = project(-pw, -ph, pd);
     const [f2x, f2y] = project(pw, -ph, pd);
     const [f3x, f3y] = project(pw, ph, pd);
     const [f4x, f4y] = project(-pw, ph, pd);
 
-    // Top Face
-    ctx.fillStyle = "#334155";
-    ctx.beginPath();
-    ctx.moveTo(p1x, p1y);
-    ctx.lineTo(p2x, p2y);
-    ctx.lineTo(f2x, f2y);
-    ctx.lineTo(f1x, f1y);
-    ctx.closePath();
-    ctx.fill();
-
-    // Side Face
-    ctx.fillStyle = "#1e293b";
-    ctx.beginPath();
-    ctx.moveTo(p2x, p2y);
-    ctx.lineTo(f2x, f2y);
-    ctx.lineTo(f3x, f3y);
-    ctx.lineTo(p3x, p3y);
-    ctx.closePath();
-    ctx.fill();
-
-    // Front Door Face (Powder Coated RAL 7032 / 7035 Grey or Fire Crimson)
     ctx.fillStyle = "#f1f5f9";
     ctx.beginPath();
     ctx.moveTo(f1x, f1y);
@@ -610,8 +1008,7 @@ export default function Pipe3DVisualizer({
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // 2. Front Door Components
-    // Analog/Digital Meters
+    // Analog Meters
     const [m1x, m1y] = project(-35, -ph + 30, pd);
     const [m2x, m2y] = project(0, -ph + 30, pd);
     const [m3x, m3y] = project(35, -ph + 30, pd);
@@ -624,27 +1021,7 @@ export default function Pipe3DVisualizer({
       ctx.fillText(idx === 0 ? "V" : idx === 1 ? "A" : "Hz", mx - 5, m1y + 4);
     });
 
-    // Indicating Lamps (R-Y-B, Run, Trip, Auto)
-    const lamps = [
-      { x: -40, color: "#ef4444" }, // Red
-      { x: -20, color: "#eab308" }, // Yellow
-      { x: 0, color: "#3b82f6" },   // Blue
-      { x: 20, color: "#22c55e" },  // Run (Green)
-      { x: 40, color: "#ef4444" },  // Trip (Amber/Red)
-    ];
-
-    lamps.forEach((l) => {
-      const [lx, ly] = project(l.x, -ph + 65, pd);
-      ctx.fillStyle = l.color;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    });
-
-    // Rotary Isolator Handle
+    // Rotary Isolator
     const [hx, hy] = project(0, 5, pd);
     ctx.fillStyle = "#c8181d";
     ctx.beginPath();
@@ -652,37 +1029,6 @@ export default function Pipe3DVisualizer({
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(hx - 3, hy - 10, 6, 20);
-
-    // Start / Stop Push Buttons
-    const [sbx, sby] = project(-25, 45, pd);
-    const [pbx, pby] = project(25, 45, pd);
-
-    // Green Start
-    ctx.fillStyle = "#22c55e";
-    ctx.beginPath();
-    ctx.arc(sbx, sby, 7, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Red Emergency Stop
-    ctx.fillStyle = "#ef4444";
-    ctx.beginPath();
-    ctx.arc(pbx, pby, 9, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Cable Gland Entry Pedestal
-    const [ped1x, ped1y] = project(-pw, ph, pd);
-    const [ped2x, ped2y] = project(pw, ph, pd);
-    const [ped3x, ped3y] = project(pw, ph + 25, pd);
-    const [ped4x, ped4y] = project(-pw, ph + 25, pd);
-
-    ctx.fillStyle = "#0f172a";
-    ctx.beginPath();
-    ctx.moveTo(ped1x, ped1y);
-    ctx.lineTo(ped2x, ped2y);
-    ctx.lineTo(ped3x, ped3y);
-    ctx.lineTo(ped4x, ped4y);
-    ctx.closePath();
-    ctx.fill();
   }
 
   return (
@@ -798,7 +1144,7 @@ export default function Pipe3DVisualizer({
           gap: "5px",
         }}
       >
-        <RotateCw size={11} /> Drag to orbit 3D model
+        <RotateCw size={11} /> 360° Drag to Orbit
       </div>
     </div>
   );
