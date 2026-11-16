@@ -117,7 +117,7 @@ export default function EbooksPage() {
               <strong style={{ color: "#ffffff" }}>NBC 2016 / IS / NFPA</strong> Referenced
             </span>
             <span>
-              <strong style={{ color: "#ffffff" }}>30+ Indian &amp; World</strong> Languages (Live Translator)
+              <strong style={{ color: "#ffffff" }}>100+ Indian &amp; World</strong> Languages (Live Translator)
             </span>
           </div>
         </div>

@@ -353,7 +353,7 @@ export default async function EbookDetailPage({
                     textDecoration: "none",
                   }}
                 >
-                  <Globe size={15} /> Translate (30+ Languages)
+                  <Globe size={15} /> Translate (100+ Languages)
                 </a>
 
                 <a
