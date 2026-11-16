@@ -10,10 +10,11 @@ import {
   FileText,
   Globe,
   Loader2,
-  Printer,
 } from "lucide-react";
 import { EBOOK_LANGUAGES } from "@/lib/ebook-languages";
 import {
+  downloadTranslatedPdf,
+  translateFullBook,
   translateHtmlDom,
   translateSegments,
   type BookHtmlPayload,
@@ -147,146 +148,41 @@ export default function EbookReaderClient({ slug, title, docCode, pdf, sample, p
     };
   }, [mode, activeCh, chapterIdx, lang]);
 
-  const translateEntireBook = async (): Promise<{
-    bookTitle: string;
-    bookSubtitle: string;
-    chapters: { title: string; html: string }[];
-  } | null> => {
-    const data = await ensureBookLoaded();
-    if (!data) return null;
-
-    if (lang === "en") {
-      return {
-        bookTitle: data.title,
-        bookSubtitle: data.subtitle,
-        chapters: data.chapters.map((c) => ({ title: c.title, html: c.html })),
-      };
-    }
-
-    setErrorMsg(null);
-    setExportProgress(`Translating title (${selectedLangObj.label})...`);
-    const [tBookTitle, tBookSubtitle] = await translateSegments(lang, [data.title, data.subtitle]);
-
-    const translatedChapters: { title: string; html: string }[] = [];
-    for (let i = 0; i < data.chapters.length; i++) {
-      const ch = data.chapters[i];
-      const cacheKey = `${lang}::${i}`;
-      const hit = chapterCacheRef.current[cacheKey];
-      if (hit) {
-        translatedChapters.push(hit);
-      } else {
-        setExportProgress(`Translating chapter ${i + 1} of ${data.chapters.length} (${selectedLangObj.label})...`);
-        const [[tTitle], tHtml] = await Promise.all([
-          translateSegments(lang, [ch.title]),
-          translateHtmlDom(ch.html, lang),
-        ]);
-        const entry = { title: tTitle || ch.title, html: tHtml };
-        chapterCacheRef.current[cacheKey] = entry;
-        translatedChapters.push(entry);
-      }
-    }
-    setExportProgress(null);
-    return {
-      bookTitle: tBookTitle || data.title,
-      bookSubtitle: tBookSubtitle || data.subtitle,
-      chapters: translatedChapters,
-    };
-  };
-
-  const buildPrintableHtml = (
-    payload: { bookTitle: string; bookSubtitle: string; chapters: { title: string; html: string }[] },
-    autoPrint: boolean
-  ) => {
-    const dir = selectedLangObj.rtl ? "rtl" : "ltr";
-    const chaptersMarkup = payload.chapters
-      .map(
-        (c) =>
-          `<section class="ch"><h2>${c.title}</h2>${c.html}</section>`
-      )
-      .join("");
-
-    return `<!doctype html>
-<html lang="${lang}" dir="${dir}">
-<head>
-<meta charset="utf-8">
-<title>${payload.bookTitle} (${selectedLangObj.label}) - SGE</title>
-<style>
-  @page { size: A4; margin: 18mm 15mm; }
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; line-height: 1.55; font-size: 10pt; margin: 0; padding: 0; }
-  .wrap { max-width: 780px; margin: 0 auto; padding: 20px; }
-  .cover-head { border-left: 6px solid ${accent}; padding: 14px 18px; background: #0B132B; color: #fff; border-radius: 4px; margin-bottom: 22px; }
-  .cover-head .kicker { font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; color: #94a3b8; }
-  .cover-head h1 { margin: 6px 0 4px; font-size: 20pt; line-height: 1.15; }
-  .cover-head p { margin: 0; font-size: 10pt; color: #cbd5e1; }
-  .ch { margin-bottom: 26px; }
-  h2 { font-size: 14pt; color: #0B132B; border-left: 4px solid ${accent}; background: #f8fafc; padding: 6px 10px; border-bottom: 1px solid #cbd5e1; page-break-after: avoid; }
-  h3 { font-size: 11.5pt; color: #0B132B; margin: 14px 0 6px; page-break-after: avoid; }
-  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 8.8pt; page-break-inside: avoid; }
-  th { background: #0B132B; color: #fff; text-align: start; padding: 6px 8px; }
-  td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
-  tr:nth-child(even) td { background: #f8fafc; }
-  pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 4px; font-size: 8.5pt; white-space: pre-wrap; page-break-inside: avoid; }
-  blockquote.callout { margin: 10px 0; padding: 8px 12px; border-left: 4px solid ${accent}; background: #f8fafc; page-break-inside: avoid; }
-  .print-foot { margin-top: 28px; border-top: 1px solid #cbd5e1; padding-top: 10px; font-size: 8pt; color: #64748b; text-align: center; }
-  @media print { .wrap { padding: 0; max-width: none; } .no-print { display: none; } }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="cover-head">
-    <div class="kicker">Shree Ganesh Enterprises (SGE) &middot; ${docCode || "SGE Manual"} &middot; Language: ${selectedLangObj.label} (${selectedLangObj.native})</div>
-    <h1>${payload.bookTitle}</h1>
-    <p>${payload.bookSubtitle}</p>
-  </div>
-  ${chaptersMarkup}
-  <div class="print-foot">Shree Ganesh Enterprises (SGE) &middot; sge.org.in/ebooks/${slug} &middot; Translated Edition (${selectedLangObj.label})</div>
-</div>
-${autoPrint ? "<script>window.onload=function(){setTimeout(function(){window.print();},350);};</script>" : ""}
-</body>
-</html>`;
-  };
-
   const handleDownloadTranslatedPdf = async () => {
-    try {
-      const payload = await translateEntireBook();
-      if (!payload) return;
-      const htmlDoc = buildPrintableHtml(payload, true);
-      const win = window.open("", "_blank");
-      if (win) {
-        win.document.open();
-        win.document.write(htmlDoc);
-        win.document.close();
-      } else {
-        // Popup blocked fallback: download standalone HTML file
-        handleDownloadFile(htmlDoc, `${slug}-${lang}.html`);
-      }
-    } catch (e) {
-      setExportProgress(null);
-      setErrorMsg(e instanceof Error ? e.message : "Could not export translated PDF");
+    if (lang === "en") {
+      const a = document.createElement("a");
+      a.href = pdf;
+      a.download = `${slug}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
     }
-  };
 
-  const handleDownloadFile = (content: string, filename: string) => {
-    const blob = new Blob([content], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleDownloadTranslatedHtml = async () => {
     try {
-      const payload = await translateEntireBook();
-      if (!payload) return;
-      handleDownloadFile(buildPrintableHtml(payload, false), `${slug}-${lang}.html`);
+      const data = await ensureBookLoaded();
+      if (!data) return;
+      const translated = await translateFullBook(
+        data,
+        lang,
+        selectedLangObj,
+        chapterCacheRef.current,
+        setExportProgress
+      );
+      await downloadTranslatedPdf({
+        slug,
+        docCode,
+        accent,
+        langObj: selectedLangObj,
+        bookTitle: translated.bookTitle,
+        bookSubtitle: translated.bookSubtitle,
+        chapters: translated.chapters,
+        onProgress: setExportProgress,
+      });
+      setExportProgress(null);
     } catch (e) {
       setExportProgress(null);
-      setErrorMsg(e instanceof Error ? e.message : "Could not export translated file");
+      setErrorMsg(e instanceof Error ? e.message : "Could not generate translated PDF");
     }
   };
 
@@ -601,7 +497,7 @@ ${autoPrint ? "<script>window.onload=function(){setTimeout(function(){window.pri
               )}
             </div>
 
-            {/* Translated Download Actions */}
+            {/* Translated PDF Download Action */}
             <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
               <button
                 type="button"
@@ -611,7 +507,7 @@ ${autoPrint ? "<script>window.onload=function(){setTimeout(function(){window.pri
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  padding: "0.42rem 0.85rem",
+                  padding: "0.45rem 0.9rem",
                   borderRadius: 6,
                   border: 0,
                   backgroundColor: accent,
@@ -621,29 +517,8 @@ ${autoPrint ? "<script>window.onload=function(){setTimeout(function(){window.pri
                   cursor: exportProgress ? "wait" : "pointer",
                 }}
               >
-                {exportProgress ? <Loader2 size={13} className="animate-spin" /> : <Printer size={13} />}
-                {lang === "en" ? "Print / Save PDF" : `Download ${selectedLangObj.label} PDF`}
-              </button>
-
-              <button
-                type="button"
-                disabled={Boolean(exportProgress)}
-                onClick={handleDownloadTranslatedHtml}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 5,
-                  padding: "0.42rem 0.75rem",
-                  borderRadius: 6,
-                  border: "1px solid rgba(255,255,255,0.25)",
-                  backgroundColor: "transparent",
-                  color: "#e2e8f0",
-                  fontSize: "0.75rem",
-                  fontWeight: 600,
-                  cursor: exportProgress ? "wait" : "pointer",
-                }}
-              >
-                <Download size={13} /> Save Offline HTML
+                {exportProgress ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
+                {lang === "en" ? "Download Original PDF" : `Download ${selectedLangObj.label} PDF`}
               </button>
             </div>
           </div>

@@ -4,8 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { Check, Download, Globe, Loader2, Search, X } from "lucide-react";
 import { EBOOK_LANGUAGES } from "@/lib/ebook-languages";
 import {
-  buildPrintableManualHtml,
-  downloadHtmlBlob,
+  downloadTranslatedPdf,
   fetchBookHtml,
   getLangObj,
   translateFullBook,
@@ -48,9 +47,9 @@ export default function DownloadLanguageModal({ slug, title, docCode, pdfUrl, pa
 
   const chosenObj = getLangObj(selectedLang);
 
-  const handleConfirmDownload = async (format: "pdf" | "html") => {
+  const handleConfirmDownload = async () => {
     setError(null);
-    if (selectedLang === "en" && format === "pdf") {
+    if (selectedLang === "en") {
       const a = document.createElement("a");
       a.href = pdfUrl;
       a.download = `${slug}.pdf`;
@@ -65,7 +64,7 @@ export default function DownloadLanguageModal({ slug, title, docCode, pdfUrl, pa
       setProgress(`Loading ${title}...`);
       const bookData = await fetchBookHtml(slug);
       const translated = await translateFullBook(bookData, selectedLang, chosenObj, cacheRef.current, setProgress);
-      const htmlDoc = buildPrintableManualHtml({
+      await downloadTranslatedPdf({
         slug,
         docCode,
         accent,
@@ -73,29 +72,13 @@ export default function DownloadLanguageModal({ slug, title, docCode, pdfUrl, pa
         bookTitle: translated.bookTitle,
         bookSubtitle: translated.bookSubtitle,
         chapters: translated.chapters,
-        autoPrint: format === "pdf",
+        onProgress: setProgress,
       });
-
       setProgress(null);
-      if (format === "html") {
-        downloadHtmlBlob(htmlDoc, `${slug}-${selectedLang}.html`);
-        setOpen(false);
-        return;
-      }
-
-      const win = window.open("", "_blank");
-      if (win) {
-        win.document.open();
-        win.document.write(htmlDoc);
-        win.document.close();
-        setOpen(false);
-      } else {
-        downloadHtmlBlob(htmlDoc, `${slug}-${selectedLang}.html`);
-        setOpen(false);
-      }
+      setOpen(false);
     } catch (e) {
       setProgress(null);
-      setError(e instanceof Error ? e.message : "Could not prepare translated download.");
+      setError(e instanceof Error ? e.message : "Could not generate translated PDF.");
     }
   };
 
@@ -345,35 +328,15 @@ export default function DownloadLanguageModal({ slug, title, docCode, pdfUrl, pa
               </span>
 
               <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap" }}>
-                {selectedLang !== "en" && (
-                  <button
-                    type="button"
-                    disabled={Boolean(progress)}
-                    onClick={() => handleConfirmDownload("html")}
-                    style={{
-                      padding: "0.58rem 0.95rem",
-                      borderRadius: 6,
-                      border: "1px solid #cbd5e1",
-                      background: "#ffffff",
-                      color: "#0B132B",
-                      fontSize: "0.8rem",
-                      fontWeight: 700,
-                      cursor: progress ? "not-allowed" : "pointer",
-                    }}
-                  >
-                    Save Offline HTML
-                  </button>
-                )}
-
                 <button
                   type="button"
                   disabled={Boolean(progress)}
-                  onClick={() => handleConfirmDownload("pdf")}
+                  onClick={handleConfirmDownload}
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 6,
-                    padding: "0.6rem 1.1rem",
+                    padding: "0.6rem 1.15rem",
                     borderRadius: 6,
                     border: 0,
                     background: accent,
@@ -383,8 +346,8 @@ export default function DownloadLanguageModal({ slug, title, docCode, pdfUrl, pa
                     cursor: progress ? "wait" : "pointer",
                   }}
                 >
-                  <Download size={15} />
-                  {selectedLang === "en" ? "Download Original PDF" : `Confirm & Download (${chosenObj.label}) PDF`}
+                  {progress ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+                  {selectedLang === "en" ? "Download Original PDF" : `Download ${chosenObj.label} PDF`}
                 </button>
               </div>
             </div>
