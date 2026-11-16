@@ -1200,3 +1200,15 @@ export const bucketContent = {
   readyDescription: "Submit your bucket to our engineering team to receive a formal AMC quotation and deployment schedule.",
   requestQuoteButtonText: "Request Official Quote",
 };
+
+export const gstRegistrations = [
+  {
+    state: "Delhi",
+    gstin: "07BKMPS9694F1Z9",
+  },
+  {
+    state: "Haryana",
+    gstin: "06BKMPS9694F1ZB",
+  },
+];
+

@@ -157,6 +157,14 @@ export default function Footer() {
             </li>
             <li>
               <Link
+                href="/tools"
+                style={{ color: "#cbd5e1", textDecoration: "none", fontSize: "0.88rem" }}
+              >
+                MEP Calculators &amp; Sizing Suite
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/pricing"
                 style={{ color: "#cbd5e1", textDecoration: "none", fontSize: "0.88rem" }}
               >

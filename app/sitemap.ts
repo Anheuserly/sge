@@ -10,6 +10,16 @@ interface RouteConfig {
 
 const routes: RouteConfig[] = [
   { path: "", priority: 1.0, changeFrequency: "daily" },
+  { path: "/tools", priority: 0.95, changeFrequency: "daily" },
+  { path: "/tools/fire-hydraulics", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/tools/gas-suppression", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/tools/transformer-sizing", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/tools/cable-voltage-drop", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/tools/electrical-earthing", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/tools/water-sump-pumping", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/tools/basement-ventilation", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/tools/standards-codes", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/tools/pipe-schedules", priority: 0.9, changeFrequency: "weekly" },
   { path: "/about", priority: 0.95, changeFrequency: "weekly" },
   { path: "/services", priority: 0.9, changeFrequency: "weekly" },
   { path: "/pricing", priority: 0.9, changeFrequency: "weekly" },
