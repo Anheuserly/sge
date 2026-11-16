@@ -307,6 +307,32 @@ export default function PipeSchedulesMatrix() {
     setBomList((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const clearBom = () => {
+    setBomList([]);
+  };
+
+  const exportBomToCsv = () => {
+    if (bomList.length === 0) return;
+    const headers = ["Item No", "Category", "Description", "Quantity", "Unit Weight (kg)", "Total Weight (kg)"];
+    const rows = bomList.map((item, idx) => [
+      idx + 1,
+      `"${item.category}"`,
+      `"${item.description.replace(/"/g, '""')}"`,
+      item.quantity,
+      item.unitWeightKg.toFixed(2),
+      item.totalWeightKg.toFixed(2),
+    ]);
+    const csvContent =
+      "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `SGE_Steel_BOM_Schedule_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const bomTotalTonnage = bomList.reduce((acc, cur) => acc + cur.totalWeightKg, 0) / 1000;
 
   // --- CURRENT CALCULATION VALUES BASED ON ACTIVE PROFILE ---
@@ -498,7 +524,7 @@ export default function PipeSchedulesMatrix() {
     current3dDim4 = zBot;
     current3dDim5 = zLip;
   } else if (selectedProfile === "sheet") {
-    currentKgM = sheetUnitKg / (sheetLengthMm / 1000);
+    currentKgM = sheetUnitKg;
     currentTotalKg = sheetTotalKg;
     current3dDim1 = sheetLengthMm;
     current3dDim2 = sheetWidthMm;
@@ -519,7 +545,7 @@ export default function PipeSchedulesMatrix() {
   const primaryPhone = company.phones[0] || "9871936847";
   const shareText = `*SGE Universal Metal & Structural Steel Schedule*
 • *Material:* ${currentMaterialLabel}
-• *Active Shape:* ${selectedProfile.toUpperCase()} (${currentKgM.toFixed(2)} kg/m) -> Total: ${(currentTotalKg / 1000).toFixed(2)} MT
+• *Active Shape:* ${selectedProfile.toUpperCase()} (${(currentKgM || 0).toFixed(2)} ${selectedProfile === "sheet" ? "kg/sheet" : "kg/m"}) -> Total: ${((currentTotalKg || 0) / 1000).toFixed(2)} MT
 ${bomList.length > 0 ? `\n*Consolidated BOM Schedule (${bomList.length} Items):*\n` + bomList.map((item, idx) => `${idx + 1}. [${item.category}] ${item.description} × ${item.quantity} -> ${item.totalWeightKg.toFixed(1)} kg`).join("\n") + `\n\n*Grand Total Schedule Tonnage:* ${bomTotalTonnage.toFixed(2)} Metric Tonnes` : ""}
 
 Please quote official supply rate and dispatch schedule.`;
@@ -2122,14 +2148,14 @@ Please quote official supply rate and dispatch schedule.`;
                     {selectedProfile === "sheet" ? "Weight per Sheet" : "Weight per Meter"}
                   </span>
                   <strong style={{ fontSize: "1.3rem", color: "var(--navy)" }}>
-                    {currentKgM.toFixed(2)} {selectedProfile === "sheet" ? "kg" : "kg/m"}
+                    {(currentKgM || 0).toFixed(2)} {selectedProfile === "sheet" ? "kg" : "kg/m"}
                   </strong>
                 </div>
 
                 <div>
                   <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block" }}>Total Steel Weight</span>
                   <strong style={{ fontSize: "1.35rem", color: "var(--brand)" }}>
-                    {(currentTotalKg / 1000).toFixed(2)} MT ({currentTotalKg.toFixed(0)} kg)
+                    {((currentTotalKg || 0) / 1000).toFixed(2)} MT ({(currentTotalKg || 0).toFixed(0)} kg)
                   </strong>
                 </div>
               </div>
@@ -2197,7 +2223,7 @@ Please quote official supply rate and dispatch schedule.`;
               </h3>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
               <div style={{ textAlign: "right" }}>
                 <span style={{ fontSize: "0.72rem", color: "#94a3b8", display: "block" }}>Grand Total Steel Weight</span>
                 <strong style={{ fontSize: "1.4rem", color: "#fbbf24" }}>
@@ -2205,6 +2231,51 @@ Please quote official supply rate and dispatch schedule.`;
                 </strong>
               </div>
 
+              {/* Download CSV / Excel */}
+              <button
+                type="button"
+                onClick={exportBomToCsv}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                  backgroundColor: "rgba(255,255,255,0.12)",
+                  color: "#ffffff",
+                  padding: "0.6rem 0.9rem",
+                  borderRadius: "8px",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+                title="Download CSV for Excel"
+              >
+                <Download size={14} /> Export CSV
+              </button>
+
+              {/* Clear BOM */}
+              <button
+                type="button"
+                onClick={clearBom}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                  backgroundColor: "rgba(239, 68, 68, 0.15)",
+                  color: "#ef4444",
+                  padding: "0.6rem 0.8rem",
+                  borderRadius: "8px",
+                  border: "1px solid rgba(239, 68, 68, 0.3)",
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+                title="Clear all BOM items"
+              >
+                <Trash2 size={14} /> Clear
+              </button>
+
+              {/* Send to WhatsApp */}
               <a
                 href={waUrl}
                 target="_blank"
