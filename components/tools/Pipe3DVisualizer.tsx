@@ -249,6 +249,20 @@ export default function Pipe3DVisualizer({
     const rInner = Math.max(12, rOuter * (1 - (t * 2) / Math.max(od, 1)));
     const segments = 24;
 
+    // Interior Hollow Bore Depth Shading
+    if (mode !== "wireframe") {
+      ctx.beginPath();
+      for (let i = 0; i <= segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        const [px, py] = project(Math.cos(a) * rInner, Math.sin(a) * rInner, zEnd);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.fillStyle = `rgb(${Math.floor(mat.r * 0.28)}, ${Math.floor(mat.g * 0.28)}, ${Math.floor(mat.b * 0.28)})`;
+      ctx.fill();
+    }
+
+    // Outer Cylindrical Longitudinal Facets
     for (let i = 0; i < segments; i++) {
       const a1 = (i / segments) * Math.PI * 2;
       const a2 = ((i + 1) / segments) * Math.PI * 2;
@@ -261,9 +275,19 @@ export default function Pipe3DVisualizer({
       const [p4x, p4y] = project(cos1 * rOuter, sin1 * rOuter, zEnd);
 
       const shade = Math.max(0.2, 0.5 + sin1 * 0.35 + cos1 * 0.25);
-      if (coating === "red_paint") ctx.fillStyle = `rgb(${Math.floor(200 * shade)}, ${Math.floor(24 * shade)}, ${Math.floor(29 * shade)})`;
-      else if (coating === "tape_wrapping") ctx.fillStyle = `rgb(${Math.floor(30 * shade)}, ${Math.floor(35 * shade)}, ${Math.floor(40 * shade)})`;
-      else ctx.fillStyle = `rgb(${Math.floor(130 * shade)}, ${Math.floor(140 * shade)}, ${Math.floor(150 * shade)})`;
+      if (mode === "wireframe") {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.04)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      } else {
+        if (coating === "red_paint") {
+          ctx.fillStyle = `rgb(${Math.floor(200 * shade)}, ${Math.floor(24 * shade)}, ${Math.floor(29 * shade)})`;
+        } else if (coating === "tape_wrapping") {
+          ctx.fillStyle = `rgb(${Math.floor(35 * shade)}, ${Math.floor(40 * shade)}, ${Math.floor(45 * shade)})`;
+        } else {
+          ctx.fillStyle = `rgb(${Math.floor(mat.r * shade)}, ${Math.floor(mat.g * shade)}, ${Math.floor(mat.b * shade)})`;
+        }
+        ctx.strokeStyle = "rgba(0,0,0,0.12)";
+      }
 
       ctx.beginPath();
       ctx.moveTo(p1x, p1y);
@@ -272,9 +296,10 @@ export default function Pipe3DVisualizer({
       ctx.lineTo(p4x, p4y);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
     }
 
-    // Front Ring
+    // Front Ring (Cross-Section Face)
     ctx.beginPath();
     for (let i = 0; i <= segments; i++) {
       const a = (i / segments) * Math.PI * 2;
@@ -300,11 +325,12 @@ export default function Pipe3DVisualizer({
     ctx.fill();
     ctx.stroke();
 
-    // OD Annotation
+    // Technical Dimension Callouts
+    const idCalc = Math.max(0, od - 2 * t).toFixed(1);
     const [topX, topY] = project(0, -rOuter, zEnd);
     ctx.fillStyle = "#fbbf24";
     ctx.font = "bold 11px Arial";
-    ctx.fillText(`OD: ${od} mm (t: ${t} mm)`, topX - 45, topY - 15);
+    ctx.fillText(`OD: ${od} mm • ID: ${idCalc} mm (t: ${t} mm)`, topX - 58, topY - 14);
   }
 
   function drawRectTube(
@@ -337,7 +363,20 @@ export default function Pipe3DVisualizer({
       [-sw + st, sh - st],
     ];
 
-    // Longitudinal
+    // Interior Hollow Bore Depth Shading
+    if (mode !== "wireframe") {
+      ctx.beginPath();
+      inner.forEach(([x, y], idx) => {
+        const [px, py] = project(x, y, zEnd);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fillStyle = `rgb(${Math.floor(mat.r * 0.25)}, ${Math.floor(mat.g * 0.25)}, ${Math.floor(mat.b * 0.25)})`;
+      ctx.fill();
+    }
+
+    // Longitudinal Walls
     for (let i = 0; i < 4; i++) {
       const next = (i + 1) % 4;
       const [p1x, p1y] = project(outer[i][0], outer[i][1], zStart);
@@ -345,8 +384,14 @@ export default function Pipe3DVisualizer({
       const [p3x, p3y] = project(outer[next][0], outer[next][1], zEnd);
       const [p4x, p4y] = project(outer[i][0], outer[i][1], zEnd);
 
-      const shade = 0.5 + (i % 2 === 0 ? 0.3 : 0.1);
-      ctx.fillStyle = `rgb(${Math.floor(59 * shade)}, ${Math.floor(130 * shade)}, ${Math.floor(246 * shade)})`;
+      const shade = 0.55 + (i % 2 === 0 ? 0.35 : 0.15);
+      if (mode === "wireframe") {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.04)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+      } else {
+        ctx.fillStyle = `rgb(${Math.floor(mat.r * shade)}, ${Math.floor(mat.g * shade)}, ${Math.floor(mat.b * shade)})`;
+        ctx.strokeStyle = "rgba(0,0,0,0.2)";
+      }
       ctx.beginPath();
       ctx.moveTo(p1x, p1y);
       ctx.lineTo(p2x, p2y);
@@ -354,11 +399,10 @@ export default function Pipe3DVisualizer({
       ctx.lineTo(p4x, p4y);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,0.2)";
       ctx.stroke();
     }
 
-    // Front Rim
+    // Front Rim (End Face)
     ctx.beginPath();
     outer.forEach(([x, y], idx) => {
       const [px, py] = project(x, y, zEnd);
@@ -380,6 +424,12 @@ export default function Pipe3DVisualizer({
     }
     ctx.fill();
     ctx.stroke();
+
+    // Technical Dimension Callouts
+    const [topX, topY] = project(0, -sh, zEnd);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 11px Arial";
+    ctx.fillText(`RHS/SHS: ${w}×${h}×${t} mm`, topX - 45, topY - 14);
   }
 
   function drawSolidRound(
