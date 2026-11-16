@@ -9,6 +9,7 @@ import {
   Check,
   Download,
   FileText,
+  Globe,
   MessageCircle,
   ShieldCheck,
   TvMinimalPlay,
@@ -347,6 +348,25 @@ export default async function EbookDetailPage({
                 </a>
 
                 <a
+                  href="#ebook-translate"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 7,
+                    padding: "0.75rem 1.05rem",
+                    borderRadius: 6,
+                    border: `1px solid ${isLight ? "#94a3b8" : "rgba(255,255,255,0.3)"}`,
+                    backgroundColor: isLight ? "#ffffff" : "transparent",
+                    color: heroInk,
+                    fontSize: "0.84rem",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                  }}
+                >
+                  <Globe size={15} /> Translate (30+ Languages)
+                </a>
+
+                <a
                   href={waUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -466,9 +486,12 @@ export default async function EbookDetailPage({
           </div>
         </div>
 
-        {/* 3. Live Interactive PDF Reader (Full / Sample Switcher + Mobile Fallback) */}
+        {/* 3. Live Interactive PDF Reader & Multi-Language Translator */}
         <EbookReaderClient
+          slug={book.slug}
           title={book.title}
+          subtitle={book.subtitle}
+          docCode={book.docCode}
           pdf={book.pdf}
           sample={book.sample}
           pages={book.pages}

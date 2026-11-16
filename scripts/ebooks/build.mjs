@@ -27,7 +27,7 @@ const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Conte
 const catalog = yaml.load(readFileSync(resolve(ROOT, "docs/ebooks/catalog.yaml"), "utf8"));
 const only = process.argv.slice(2);
 
-for (const d of ["docs/ebooks/pdf", "public/ebooks/pdf", "public/ebooks/samples", "public/ebooks/covers"]) {
+for (const d of ["docs/ebooks/pdf", "public/ebooks/pdf", "public/ebooks/samples", "public/ebooks/covers", "public/ebooks/html"]) {
   mkdirSync(resolve(ROOT, d), { recursive: true });
 }
 
@@ -600,6 +600,32 @@ async function buildOne(rawBook) {
     return `<h2 id="${slugify(clean)}">${t}</h2>`;
   });
 
+  // Split bodyHtml into structured chapter blocks for the web/translated reader
+  const parts = bodyHtml.split(/(?=<h2 id=")/);
+  const structuredChapters = parts
+    .filter((p) => p.trim())
+    .map((p, idx) => {
+      const m = p.match(/^<h2 id="([^"]*)">([\s\S]*?)<\/h2>([\s\S]*)$/);
+      return m
+        ? { id: m[1], title: unesc(m[2].replace(/<[^>]+>/g, "")), html: m[3].trim() }
+        : { id: `intro-${idx}`, title: "Overview", html: p.trim() };
+    });
+  writeFileSync(
+    resolve(ROOT, `public/ebooks/html/${book.slug}.json`),
+    JSON.stringify({
+      slug: book.slug,
+      title: book.title,
+      subtitle: book.subtitle,
+      docCode: book.docCode,
+      accent: book.accent,
+      chapters: structuredChapters,
+    })
+  );
+  if (process.env.HTML_ONLY === "1") {
+    console.log(`✓ html ${book.slug}  ${structuredChapters.length} chapters`);
+    return null;
+  }
+
   const tmp = resolve(tmpdir(), `sge-ebook-${book.slug}`);
   rmSync(tmp, { recursive: true, force: true });
   mkdirSync(tmp, { recursive: true });
@@ -671,6 +697,8 @@ for (const book of catalog.ebooks) {
     console.error(`✗ ${book.slug}: ${e.message}`);
   }
 }
-results.sort((a, b) => a.number - b.number);
-writeFileSync(manifestPath, JSON.stringify(results, null, 2) + "\n");
-console.log(`manifest: ${results.length} e-books`);
+if (process.env.HTML_ONLY !== "1") {
+  results.sort((a, b) => a.number - b.number);
+  writeFileSync(manifestPath, JSON.stringify(results, null, 2) + "\n");
+  console.log(`manifest: ${results.length} e-books`);
+}

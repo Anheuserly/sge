@@ -58,6 +58,15 @@ const nextConfig: NextConfig = {
       source: "/:path*",
       headers: securityHeaders,
     },
+    {
+      source: "/ebooks/:path*",
+      headers: [
+        {
+          key: "X-Frame-Options",
+          value: "SAMEORIGIN",
+        },
+      ],
+    },
   ],
   experimental: {
     turbopackFileSystemCacheForDev: false,

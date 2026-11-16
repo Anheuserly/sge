@@ -1,0 +1,162 @@
+import { NextRequest, NextResponse } from "next/server";
+
+const cache = new Map<string, string>();
+const MAX_CACHE = 10000;
+const DELIM = "\n@@@SGE_SEP@@@\n";
+
+function cacheGet(key: string): string | undefined {
+  return cache.get(key);
+}
+
+function cacheSet(key: string, val: string) {
+  if (cache.size >= MAX_CACHE) {
+    const first = cache.keys().next().value;
+    if (first !== undefined) cache.delete(first);
+  }
+  cache.set(key, val);
+}
+
+async function googleTranslateRaw(text: string, targetLang: string): Promise<string> {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(
+    targetLang
+  )}&dt=t&q=${encodeURIComponent(text)}`;
+
+  const res = await fetch(url, {
+    method: "GET",
+    headers: { "User-Agent": "Mozilla/5.0" },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error(`Translation service HTTP ${res.status}`);
+  }
+
+  const data = (await res.json()) as unknown;
+  if (!Array.isArray(data) || !Array.isArray(data[0])) {
+    return text;
+  }
+
+  let out = "";
+  for (const part of data[0]) {
+    if (Array.isArray(part) && typeof part[0] === "string") {
+      out += part[0];
+    }
+  }
+  return out || text;
+}
+
+async function translateBatch(items: { index: number; text: string }[], targetLang: string): Promise<string[]> {
+  if (items.length === 0) return [];
+  if (items.length === 1) {
+    const t = await googleTranslateRaw(items[0].text, targetLang);
+    return [t];
+  }
+
+  const joined = items.map((i) => i.text).join(DELIM);
+  try {
+    const translated = await googleTranslateRaw(joined, targetLang);
+    // Match delimiter even if whitespace around it slightly shifts
+    const parts = translated.split(/\s*@@@SGE_SEP@@@\s*/);
+    if (parts.length === items.length) {
+      return parts.map((p, idx) => (p.trim() ? p : items[idx].text));
+    }
+  } catch {
+    // Fall through to individual translation
+  }
+
+  // Safe fallback: translate individually in small parallel chunks
+  const results: string[] = new Array(items.length);
+  const CONCURRENCY = 6;
+  for (let i = 0; i < items.length; i += CONCURRENCY) {
+    const slice = items.slice(i, i + CONCURRENCY);
+    const settled = await Promise.all(
+      slice.map(async (it) => {
+        try {
+          return await googleTranslateRaw(it.text, targetLang);
+        } catch {
+          return it.text;
+        }
+      })
+    );
+    settled.forEach((val, offset) => {
+      results[i + offset] = val;
+    });
+  }
+  return results;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = (await req.json()) as { targetLang?: unknown; segments?: unknown };
+    const targetLang = typeof body.targetLang === "string" ? body.targetLang.trim() : "";
+    if (!targetLang || !/^[a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?$/.test(targetLang)) {
+      return NextResponse.json({ error: "Invalid targetLang code." }, { status: 400 });
+    }
+
+    if (!Array.isArray(body.segments)) {
+      return NextResponse.json({ error: "segments must be an array of strings." }, { status: 400 });
+    }
+
+    const segments = body.segments.slice(0, 150).map((s) => (typeof s === "string" ? s : ""));
+    if (targetLang.toLowerCase() === "en") {
+      return NextResponse.json({ translations: segments });
+    }
+
+    const translations = [...segments];
+    const uncached: { index: number; text: string }[] = [];
+
+    for (let i = 0; i < segments.length; i++) {
+      const raw = segments[i];
+      const trimmed = raw.trim();
+      if (!trimmed || /^[\d\s.,:%+\-/*=<>()[\]|–—•✓×÷]+$/.test(trimmed)) {
+        continue;
+      }
+      const key = `${targetLang}::${trimmed}`;
+      const hit = cacheGet(key);
+      if (hit !== undefined) {
+        // Preserve leading/trailing whitespace
+        const lead = raw.match(/^\s*/)?.[0] || "";
+        const trail = raw.match(/\s*$/)?.[0] || "";
+        translations[i] = `${lead}${hit}${trail}`;
+      } else {
+        uncached.push({ index: i, text: trimmed });
+      }
+    }
+
+    // Group uncached segments into batches <= 2400 encoded chars
+    let batch: { index: number; text: string }[] = [];
+    let batchLen = 0;
+
+    const flush = async (b: { index: number; text: string }[]) => {
+      if (b.length === 0) return;
+      const out = await translateBatch(b, targetLang);
+      for (let j = 0; j < b.length; j++) {
+        const origRaw = segments[b[j].index];
+        const lead = origRaw.match(/^\s*/)?.[0] || "";
+        const trail = origRaw.match(/\s*$/)?.[0] || "";
+        const val = out[j] || b[j].text;
+        cacheSet(`${targetLang}::${b[j].text}`, val);
+        translations[b[j].index] = `${lead}${val}${trail}`;
+      }
+    };
+
+    for (const item of uncached) {
+      const est = item.text.length + DELIM.length;
+      if (batch.length > 0 && (batchLen + est > 2200 || batch.length >= 25)) {
+        await flush(batch);
+        batch = [];
+        batchLen = 0;
+      }
+      batch.push(item);
+      batchLen += est;
+    }
+    if (batch.length > 0) {
+      await flush(batch);
+    }
+
+    return NextResponse.json({ translations });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Translation failed";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
