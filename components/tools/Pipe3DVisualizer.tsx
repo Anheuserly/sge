@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RotateCw, ZoomIn, ZoomOut } from "lucide-react";
+import { RotateCw, ZoomIn, ZoomOut, Play, Pause, Eye } from "lucide-react";
 
 export type ProfileShapeType =
   | "profile"     // Square / Rectangular Tube
@@ -29,6 +29,32 @@ interface Pipe3DVisualizerProps {
   coatingType?: "none" | "red_paint" | "tape_wrapping";
 }
 
+function getMaterialBaseColor(mat: string) {
+  const lower = mat.toLowerCase();
+  if (lower.includes("copper")) return { r: 195, g: 110, b: 60, faceR: 220, faceG: 135, faceB: 85, stroke: "#ffaa77" };
+  if (lower.includes("brass")) return { r: 212, g: 175, b: 55, faceR: 240, faceG: 200, faceB: 80, stroke: "#ffe066" };
+  if (lower.includes("bronze")) return { r: 165, g: 125, b: 70, faceR: 190, faceG: 150, faceB: 95, stroke: "#d4af7a" };
+  if (lower.includes("gold")) return { r: 245, g: 200, b: 20, faceR: 255, faceG: 225, faceB: 70, stroke: "#ffe680" };
+  if (lower.includes("silver")) return { r: 210, g: 215, b: 225, faceR: 235, faceG: 240, faceB: 250, stroke: "#ffffff" };
+  if (lower.includes("alumin") || lower.includes("6061") || lower.includes("7005") || lower.includes("7020") || lower.includes("7075") || lower.includes("duralumin")) {
+    return { r: 180, g: 195, b: 210, faceR: 220, faceG: 230, faceB: 240, stroke: "#e2e8f0" };
+  }
+  if (lower.includes("stainless") || lower.includes("ss304") || lower.includes("ss316") || lower.includes("chrome") || lower.includes("nickel") || lower.includes("nichrome")) {
+    return { r: 155, g: 170, b: 185, faceR: 200, faceG: 210, faceB: 225, stroke: "#cbd5e1" };
+  }
+  if (lower.includes("zinc") || lower.includes("galvanized") || lower.includes("gi")) {
+    return { r: 145, g: 160, b: 170, faceR: 180, faceG: 190, faceB: 200, stroke: "#cbd5e1" };
+  }
+  if (lower.includes("titanium")) return { r: 135, g: 140, b: 150, faceR: 165, faceG: 170, faceB: 180, stroke: "#94a3b8" };
+  if (lower.includes("cast iron")) return { r: 85, g: 90, b: 100, faceR: 115, faceG: 120, faceB: 130, stroke: "#64748b" };
+  if (lower.includes("carbon") || lower.includes("paronite")) return { r: 40, g: 45, b: 50, faceR: 65, faceG: 70, faceB: 75, stroke: "#475569" };
+  if (lower.includes("teflon") || lower.includes("delrin") || lower.includes("pom") || lower.includes("polyamide") || lower.includes("polietilen") || lower.includes("kestamid") || lower.includes("alpolen") || lower.includes("caprolon")) {
+    return { r: 225, g: 225, b: 220, faceR: 245, faceG: 245, faceB: 240, stroke: "#ffffff" };
+  }
+  // Default Mild Steel / Structural Steel
+  return { r: 100, g: 120, b: 145, faceR: 150, faceG: 170, faceB: 195, stroke: "#94a3b8" };
+}
+
 export default function Pipe3DVisualizer({
   viewMode,
   materialName = "Mild Steel",
@@ -46,7 +72,21 @@ export default function Pipe3DVisualizer({
   const [rotY, setRotY] = useState<number>(-35);
   const [zoom, setZoom] = useState<number>(1.0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [renderMode, setRenderMode] = useState<"solid" | "wireframe">("solid");
+  const [isAutoRotating, setIsAutoRotating] = useState<boolean>(false);
   const lastMousePos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  // Auto-turntable animation loop
+  useEffect(() => {
+    if (!isAutoRotating || isDragging) return;
+    let animId: number;
+    const animate = () => {
+      setRotY((prev) => (prev + 0.35) % 360);
+      animId = requestAnimationFrame(animate);
+    };
+    animId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animId);
+  }, [isAutoRotating, isDragging]);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     setIsDragging(true);
@@ -153,32 +193,33 @@ export default function Pipe3DVisualizer({
     const zStart = -len / 2;
     const zEnd = len / 2;
 
-    // RENDER ACCORDING TO VIEWMODE
+    const matColors = getMaterialBaseColor(materialName);
+
+    // RENDER ACCORDING TO VIEWMODE (With dynamic alloy shading & wireframe support)
     if (viewMode === "pipe") {
-      drawRoundPipe(ctx, project, dim1, dim3, zStart, zEnd, coatingType);
+      drawRoundPipe(ctx, project, dim1, dim3, zStart, zEnd, coatingType, matColors, renderMode);
     } else if (viewMode === "profile") {
-      drawRectTube(ctx, project, dim1, dim2, dim3, zStart, zEnd);
+      drawRectTube(ctx, project, dim1, dim2, dim3, zStart, zEnd, matColors, renderMode);
     } else if (viewMode === "round") {
-      drawSolidRound(ctx, project, dim1, zStart, zEnd);
+      drawSolidRound(ctx, project, dim1, zStart, zEnd, matColors, renderMode);
     } else if (viewMode === "hexagonal") {
-      drawHexBar(ctx, project, dim1, zStart, zEnd);
+      drawHexBar(ctx, project, dim1, zStart, zEnd, matColors, renderMode);
     } else if (viewMode === "square") {
-      drawSquareBar(ctx, project, dim1, zStart, zEnd);
+      drawSquareBar(ctx, project, dim1, zStart, zEnd, matColors, renderMode);
     } else if (viewMode === "angle") {
-      drawAngle(ctx, project, dim1, dim2, dim3, zStart, zEnd);
+      drawAngle(ctx, project, dim1, dim2, dim3, zStart, zEnd, matColors, renderMode);
     } else if (viewMode === "channel") {
-      drawChannel(ctx, project, dim1, dim2, dim3, dim4, zStart, zEnd);
+      drawChannel(ctx, project, dim1, dim2, dim3, dim4, zStart, zEnd, matColors, renderMode);
     } else if (viewMode === "ibeam") {
-      drawIBeam(ctx, project, dim1, dim2, dim3, dim4, zStart, zEnd);
+      drawIBeam(ctx, project, dim1, dim2, dim3, dim4, zStart, zEnd, matColors, renderMode);
     } else if (viewMode === "tprofile") {
-      drawTProfile(ctx, project, dim1, dim2, dim3, dim4, zStart, zEnd);
+      drawTProfile(ctx, project, dim1, dim2, dim3, dim4, zStart, zEnd, matColors, renderMode);
     } else if (viewMode === "zsection") {
-      drawZSection(ctx, project, dim1, dim2, dim4, dim5, dim3, zStart, zEnd);
+      drawZSection(ctx, project, dim1, dim2, dim4, dim5, dim3, zStart, zEnd, matColors, renderMode);
     } else if (viewMode === "sheet") {
-      drawSheet(ctx, project, dim1, dim2, dim3, isCheckered);
+      drawSheet(ctx, project, dim1, dim2, dim3, isCheckered, matColors, renderMode);
     } else {
-      // Default to round pipe
-      drawRoundPipe(ctx, project, dim1, dim3, zStart, zEnd, coatingType);
+      drawRoundPipe(ctx, project, dim1, dim3, zStart, zEnd, coatingType, matColors, renderMode);
     }
 
     // Watermark
@@ -190,7 +231,7 @@ export default function Pipe3DVisualizer({
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 11px Arial";
     ctx.fillText(`${viewMode.toUpperCase()} PROFILE • ${materialName.toUpperCase()}`, 24, height - 20);
-  }, [rotX, rotY, zoom, viewMode, materialName, dim1, dim2, dim3, dim4, dim5, lengthM, isCheckered, coatingType]);
+  }, [rotX, rotY, zoom, viewMode, materialName, dim1, dim2, dim3, dim4, dim5, lengthM, isCheckered, coatingType, renderMode]);
 
   // Helper 3D drawings
   function drawRoundPipe(
@@ -200,7 +241,9 @@ export default function Pipe3DVisualizer({
     t: number,
     zStart: number,
     zEnd: number,
-    coating: string
+    coating: string,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const rOuter = Math.min(65, Math.max(24, od * 0.45));
     const rInner = Math.max(12, rOuter * (1 - (t * 2) / Math.max(od, 1)));
@@ -245,10 +288,16 @@ export default function Pipe3DVisualizer({
       ctx.lineTo(px, py);
     }
     ctx.closePath();
-    ctx.fillStyle = "#94a3b8";
+    if (mode === "wireframe") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+    } else {
+      ctx.fillStyle = `rgb(${mat.faceR}, ${mat.faceG}, ${mat.faceB})`;
+      ctx.strokeStyle = mat.stroke;
+      ctx.lineWidth = 1.5;
+    }
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.5;
     ctx.stroke();
 
     // OD Annotation
@@ -265,7 +314,9 @@ export default function Pipe3DVisualizer({
     h: number,
     t: number,
     zStart: number,
-    zEnd: number
+    zEnd: number,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const scale = Math.min(1.2, 110 / Math.max(w, h));
     const sw = (w * scale) / 2;
@@ -320,9 +371,14 @@ export default function Pipe3DVisualizer({
       ctx.lineTo(px, py);
     }
     ctx.closePath();
-    ctx.fillStyle = "#94a3b8";
+    if (mode === "wireframe") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = "#38bdf8";
+    } else {
+      ctx.fillStyle = `rgb(${mat.faceR}, ${mat.faceG}, ${mat.faceB})`;
+      ctx.strokeStyle = mat.stroke;
+    }
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
     ctx.stroke();
   }
 
@@ -331,7 +387,9 @@ export default function Pipe3DVisualizer({
     project: (x: number, y: number, z: number) => [number, number, number],
     dia: number,
     zStart: number,
-    zEnd: number
+    zEnd: number,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const r = Math.min(55, Math.max(16, dia * 0.7));
     const segments = 24;
@@ -383,7 +441,9 @@ export default function Pipe3DVisualizer({
     project: (x: number, y: number, z: number) => [number, number, number],
     s: number,
     zStart: number,
-    zEnd: number
+    zEnd: number,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const r = Math.min(55, Math.max(18, s * 0.7));
     const pts: [number, number][] = [];
@@ -436,7 +496,9 @@ export default function Pipe3DVisualizer({
     project: (x: number, y: number, z: number) => [number, number, number],
     side: number,
     zStart: number,
-    zEnd: number
+    zEnd: number,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const s = Math.min(50, Math.max(16, side * 0.7));
     const pts = [
@@ -491,7 +553,9 @@ export default function Pipe3DVisualizer({
     b: number,
     t: number,
     zStart: number,
-    zEnd: number
+    zEnd: number,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const scale = Math.min(1.4, 60 / Math.max(a, b));
     const w = b * scale;
@@ -534,9 +598,14 @@ export default function Pipe3DVisualizer({
       else ctx.lineTo(px, py);
     });
     ctx.closePath();
-    ctx.fillStyle = "#94a3b8";
+    if (mode === "wireframe") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = "#38bdf8";
+    } else {
+      ctx.fillStyle = `rgb(${mat.faceR}, ${mat.faceG}, ${mat.faceB})`;
+      ctx.strokeStyle = mat.stroke;
+    }
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
     ctx.stroke();
 
     const [dimAx, dimAy] = project(-w / 2 - 15, 0, zEnd);
@@ -553,7 +622,9 @@ export default function Pipe3DVisualizer({
     tw: number,
     tf: number,
     zStart: number,
-    zEnd: number
+    zEnd: number,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const scale = Math.min(1.1, 100 / Math.max(web, flange * 2));
     const h = web * scale;
@@ -579,8 +650,14 @@ export default function Pipe3DVisualizer({
       const [p3x, p3y] = project(pts[next][0], pts[next][1], zEnd);
       const [p4x, p4y] = project(pts[i][0], pts[i][1], zEnd);
 
-      const shade = 0.45 + (i % 2 === 0 ? 0.35 : 0.15);
-      ctx.fillStyle = `rgb(${Math.floor(16 * shade)}, ${Math.floor(185 * shade)}, ${Math.floor(129 * shade)})`;
+      const shade = 0.55 + (i % 2 === 0 ? 0.35 : 0.15);
+      if (mode === "wireframe") {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.05)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+      } else {
+        ctx.fillStyle = `rgb(${Math.floor(mat.r * shade)}, ${Math.floor(mat.g * shade)}, ${Math.floor(mat.b * shade)})`;
+        ctx.strokeStyle = "rgba(0,0,0,0.2)";
+      }
       ctx.beginPath();
       ctx.moveTo(p1x, p1y);
       ctx.lineTo(p2x, p2y);
@@ -588,7 +665,6 @@ export default function Pipe3DVisualizer({
       ctx.lineTo(p4x, p4y);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,0.2)";
       ctx.stroke();
     }
 
@@ -599,9 +675,14 @@ export default function Pipe3DVisualizer({
       else ctx.lineTo(px, py);
     });
     ctx.closePath();
-    ctx.fillStyle = "#94a3b8";
+    if (mode === "wireframe") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = "#38bdf8";
+    } else {
+      ctx.fillStyle = `rgb(${mat.faceR}, ${mat.faceG}, ${mat.faceB})`;
+      ctx.strokeStyle = mat.stroke;
+    }
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
     ctx.stroke();
 
     const [topX, topY] = project(0, -h / 2, zEnd);
@@ -618,7 +699,9 @@ export default function Pipe3DVisualizer({
     twMm: number,
     tfMm: number,
     zStart: number,
-    zEnd: number
+    zEnd: number,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const scale = Math.min(1.0, 110 / Math.max(hMm, bMm));
     const h = hMm * scale;
@@ -648,8 +731,14 @@ export default function Pipe3DVisualizer({
       const [p3x, p3y] = project(pts[next][0], pts[next][1], zEnd);
       const [p4x, p4y] = project(pts[i][0], pts[i][1], zEnd);
 
-      const shade = 0.45 + (i % 3 === 0 ? 0.35 : i % 2 === 0 ? 0.2 : 0.05);
-      ctx.fillStyle = `rgb(${Math.floor(59 * shade)}, ${Math.floor(130 * shade)}, ${Math.floor(246 * shade)})`;
+      const shade = 0.5 + (i % 3 === 0 ? 0.35 : i % 2 === 0 ? 0.2 : 0.05);
+      if (mode === "wireframe") {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.05)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+      } else {
+        ctx.fillStyle = `rgb(${Math.floor(mat.r * shade)}, ${Math.floor(mat.g * shade)}, ${Math.floor(mat.b * shade)})`;
+        ctx.strokeStyle = "rgba(255,255,255,0.15)";
+      }
       ctx.beginPath();
       ctx.moveTo(p1x, p1y);
       ctx.lineTo(p2x, p2y);
@@ -657,7 +746,6 @@ export default function Pipe3DVisualizer({
       ctx.lineTo(p4x, p4y);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.15)";
       ctx.stroke();
     }
 
@@ -668,9 +756,14 @@ export default function Pipe3DVisualizer({
       else ctx.lineTo(px, py);
     });
     ctx.closePath();
-    ctx.fillStyle = "#94a3b8";
+    if (mode === "wireframe") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = "#38bdf8";
+    } else {
+      ctx.fillStyle = `rgb(${mat.faceR}, ${mat.faceG}, ${mat.faceB})`;
+      ctx.strokeStyle = mat.stroke;
+    }
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
     ctx.stroke();
 
     const [c1x, c1y] = project(bf / 2 + 15, 0, zEnd);
@@ -687,7 +780,9 @@ export default function Pipe3DVisualizer({
     tfMm: number,
     twMm: number,
     zStart: number,
-    zEnd: number
+    zEnd: number,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const scale = Math.min(1.1, 100 / Math.max(bMm, hMm));
     const b = bMm * scale;
@@ -713,8 +808,14 @@ export default function Pipe3DVisualizer({
       const [p3x, p3y] = project(pts[next][0], pts[next][1], zEnd);
       const [p4x, p4y] = project(pts[i][0], pts[i][1], zEnd);
 
-      const shade = 0.45 + (i % 2 === 0 ? 0.35 : 0.15);
-      ctx.fillStyle = `rgb(${Math.floor(168 * shade)}, ${Math.floor(85 * shade)}, ${Math.floor(247 * shade)})`;
+      const shade = 0.5 + (i % 2 === 0 ? 0.35 : 0.15);
+      if (mode === "wireframe") {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.05)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+      } else {
+        ctx.fillStyle = `rgb(${Math.floor(mat.r * shade)}, ${Math.floor(mat.g * shade)}, ${Math.floor(mat.b * shade)})`;
+        ctx.strokeStyle = "rgba(0,0,0,0.2)";
+      }
       ctx.beginPath();
       ctx.moveTo(p1x, p1y);
       ctx.lineTo(p2x, p2y);
@@ -722,7 +823,6 @@ export default function Pipe3DVisualizer({
       ctx.lineTo(p4x, p4y);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,0.2)";
       ctx.stroke();
     }
 
@@ -733,9 +833,14 @@ export default function Pipe3DVisualizer({
       else ctx.lineTo(px, py);
     });
     ctx.closePath();
-    ctx.fillStyle = "#c084fc";
+    if (mode === "wireframe") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = "#38bdf8";
+    } else {
+      ctx.fillStyle = `rgb(${mat.faceR}, ${mat.faceG}, ${mat.faceB})`;
+      ctx.strokeStyle = mat.stroke;
+    }
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
     ctx.stroke();
 
     const [topX, topY] = project(0, -h / 2, zEnd);
@@ -753,7 +858,9 @@ export default function Pipe3DVisualizer({
     lip: number,
     thick: number,
     zStart: number,
-    zEnd: number
+    zEnd: number,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const scale = Math.min(1.0, 110 / Math.max(hMm, topFlange + botFlange));
     const h = hMm * scale;
@@ -784,8 +891,14 @@ export default function Pipe3DVisualizer({
       const [p3x, p3y] = project(pts[next][0], pts[next][1], zEnd);
       const [p4x, p4y] = project(pts[i][0], pts[i][1], zEnd);
 
-      const shade = 0.45 + (i % 2 === 0 ? 0.35 : 0.15);
-      ctx.fillStyle = `rgb(${Math.floor(234 * shade)}, ${Math.floor(179 * shade)}, ${Math.floor(8 * shade)})`;
+      const shade = 0.5 + (i % 2 === 0 ? 0.35 : 0.15);
+      if (mode === "wireframe") {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.05)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+      } else {
+        ctx.fillStyle = `rgb(${Math.floor(mat.r * shade)}, ${Math.floor(mat.g * shade)}, ${Math.floor(mat.b * shade)})`;
+        ctx.strokeStyle = "rgba(0,0,0,0.2)";
+      }
       ctx.beginPath();
       ctx.moveTo(p1x, p1y);
       ctx.lineTo(p2x, p2y);
@@ -793,7 +906,6 @@ export default function Pipe3DVisualizer({
       ctx.lineTo(p4x, p4y);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,0.2)";
       ctx.stroke();
     }
 
@@ -804,9 +916,14 @@ export default function Pipe3DVisualizer({
       else ctx.lineTo(px, py);
     });
     ctx.closePath();
-    ctx.fillStyle = "#cbd5e1";
+    if (mode === "wireframe") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = "#38bdf8";
+    } else {
+      ctx.fillStyle = `rgb(${mat.faceR}, ${mat.faceG}, ${mat.faceB})`;
+      ctx.strokeStyle = mat.stroke;
+    }
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
     ctx.stroke();
 
     const [zx, zy] = project(0, 0, zEnd);
@@ -821,7 +938,9 @@ export default function Pipe3DVisualizer({
     lenMm: number,
     widMm: number,
     thickMm: number,
-    checkered: boolean
+    checkered: boolean,
+    mat: ReturnType<typeof getMaterialBaseColor>,
+    mode: "solid" | "wireframe"
   ) {
     const w = 150;
     const l = 210;
@@ -839,7 +958,11 @@ export default function Pipe3DVisualizer({
     const [c3x, c3y] = project(corners[2][0], corners[2][1], corners[2][2]);
     const [c4x, c4y] = project(corners[3][0], corners[3][1], corners[3][2]);
 
-    ctx.fillStyle = checkered ? "#64748b" : "#475569";
+    if (mode === "wireframe") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+    } else {
+      ctx.fillStyle = `rgb(${mat.r}, ${mat.g}, ${mat.b})`;
+    }
     ctx.beginPath();
     ctx.moveTo(c1x, c1y);
     ctx.lineTo(c2x, c2y);
@@ -911,6 +1034,38 @@ export default function Pipe3DVisualizer({
           backdropFilter: "blur(6px)",
         }}
       >
+        <button
+          type="button"
+          onClick={() => setRenderMode((m) => (m === "solid" ? "wireframe" : "solid"))}
+          title={renderMode === "solid" ? "Switch to Wireframe Blueprint" : "Switch to Solid Metallic 3D"}
+          style={{
+            background: renderMode === "wireframe" ? "rgba(56, 189, 248, 0.25)" : "transparent",
+            border: 0,
+            color: renderMode === "wireframe" ? "#38bdf8" : "#ffffff",
+            padding: "5px",
+            cursor: "pointer",
+            display: "flex",
+            borderRadius: "4px",
+          }}
+        >
+          <Eye size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={() => setIsAutoRotating((r) => !r)}
+          title={isAutoRotating ? "Pause Turntable Orbit" : "Start Auto Turntable Orbit"}
+          style={{
+            background: isAutoRotating ? "rgba(34, 197, 94, 0.25)" : "transparent",
+            border: 0,
+            color: isAutoRotating ? "#4ade80" : "#ffffff",
+            padding: "5px",
+            cursor: "pointer",
+            display: "flex",
+            borderRadius: "4px",
+          }}
+        >
+          {isAutoRotating ? <Pause size={15} /> : <Play size={15} />}
+        </button>
         <button
           type="button"
           onClick={() => setZoom((z) => Math.min(2.0, z + 0.15))}
