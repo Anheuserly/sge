@@ -5,23 +5,85 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
-  CheckCircle2,
+  Calculator,
+  Check,
   Download,
-  ExternalLink,
   FileText,
-  Layers,
-  ListChecks,
   MessageCircle,
   ShieldCheck,
-  Calculator,
   TvMinimalPlay,
 } from "lucide-react";
 import { company } from "@/lib/content";
 import manifest from "@/lib/ebooks-manifest.json";
 import type { EbookEntry } from "../page";
+import EbookReaderClient from "./EbookReaderClient";
 
 const ebooks = manifest as EbookEntry[];
+
+type ToolLink = { href: string; label: string };
+
+const BOOK_TOOLS: Record<string, ToolLink[]> = {
+  "fire-fighting-system-a-to-z": [
+    { href: "/tools/fire-hydraulics", label: "Fire Hydraulics" },
+    { href: "/tools/water-sump-pumping", label: "Water Sump & Pumping" },
+    { href: "/tools/standards-codes", label: "Standards & Codes" },
+  ],
+  "fire-protection-design-handbook-nbc-2016": [
+    { href: "/tools/standards-codes", label: "Standards & Codes" },
+    { href: "/tools/fire-hydraulics", label: "Fire Hydraulics" },
+    { href: "/tools/water-sump-pumping", label: "Water Sump & Pumping" },
+  ],
+  "fire-pump-house-installation-operation": [
+    { href: "/tools/fire-hydraulics", label: "Fire Hydraulics" },
+    { href: "/tools/water-sump-pumping", label: "Water Sump & Pumping" },
+    { href: "/tools/pipe-schedules", label: "3D Steel & Pipe Weights" },
+  ],
+  "pump-controller-pressure-switch-field-manual": [
+    { href: "/tools/fire-hydraulics", label: "Fire Hydraulics" },
+    { href: "/tools/water-sump-pumping", label: "Water Sump & Pumping" },
+    { href: "/tools/cable-voltage-drop", label: "Cable Voltage Drop" },
+  ],
+  "sprinkler-system-design-workbook": [
+    { href: "/tools/fire-hydraulics", label: "Fire Hydraulics" },
+    { href: "/tools/pipe-schedules", label: "3D Steel & Pipe Weights" },
+    { href: "/tools/standards-codes", label: "Standards & Codes" },
+  ],
+  "fire-alarm-design-cable-calculation": [
+    { href: "/tools/cable-voltage-drop", label: "Cable Voltage Drop" },
+    { href: "/tools/standards-codes", label: "Standards & Codes" },
+    { href: "/tools/basement-ventilation", label: "Basement Ventilation" },
+  ],
+  "special-hazard-suppression-guide": [
+    { href: "/tools/gas-suppression", label: "Gas Suppression" },
+    { href: "/tools/standards-codes", label: "Standards & Codes" },
+    { href: "/tools/basement-ventilation", label: "Basement Ventilation" },
+  ],
+  "fire-noc-building-approval-playbook": [
+    { href: "/tools/standards-codes", label: "Standards & Codes" },
+    { href: "/tools/basement-ventilation", label: "Basement Ventilation" },
+    { href: "/tools/fire-hydraulics", label: "Fire Hydraulics" },
+  ],
+  "fire-extinguishers-home-office-safety": [
+    { href: "/tools/standards-codes", label: "Standards & Codes" },
+    { href: "/tools/gas-suppression", label: "Gas Suppression" },
+    { href: "/tools/fire-hydraulics", label: "Fire Hydraulics" },
+  ],
+  "cable-sizing-lt-panel-short-circuit-guide": [
+    { href: "/tools/cable-voltage-drop", label: "Cable Voltage Drop" },
+    { href: "/tools/transformer-sizing", label: "Transformer Sizing" },
+    { href: "/tools/electrical-earthing", label: "Electrical Earthing" },
+  ],
+  "ht-cable-hipot-testing-fault-location": [
+    { href: "/tools/electrical-earthing", label: "Electrical Earthing" },
+    { href: "/tools/transformer-sizing", label: "Transformer Sizing" },
+    { href: "/tools/cable-voltage-drop", label: "Cable Voltage Drop" },
+  ],
+  "site-engineer-calculation-handbook": [
+    { href: "/tools/pipe-schedules", label: "3D Steel & Pipe Weights" },
+    { href: "/tools/fire-hydraulics", label: "Fire Hydraulics" },
+    { href: "/tools/cable-voltage-drop", label: "Cable Voltage Drop" },
+  ],
+};
 
 export function generateStaticParams() {
   return ebooks.map((e) => ({ slug: e.slug }));
@@ -57,31 +119,49 @@ export default async function EbookDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const book = ebooks.find((e) => e.slug === slug);
-  if (!book) notFound();
+  const idx = ebooks.findIndex((e) => e.slug === slug);
+  if (idx === -1) notFound();
+
+  const book = ebooks[idx];
+  const prevBook = idx > 0 ? ebooks[idx - 1] : null;
+  const nextBook = idx < ebooks.length - 1 ? ebooks[idx + 1] : null;
+
+  // Cyclic next 3 manuals so every book links to relevant follow-on volumes
+  const relatedBooks = [1, 2, 3].map((offset) => ebooks[(idx + offset) % ebooks.length]);
 
   const phone = company.phones[0] || "9871936847";
   const waUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(
     `Hello SGE, I am viewing "${book.title}" (${book.docCode || `E-Book ${book.number}`}) on sge.org.in/ebooks/${book.slug}. Please share licensing / hardcopy / team access details.`
   )}`;
 
-  const otherBooks = ebooks.filter((e) => e.slug !== book.slug).slice(0, 3);
   const numStr = String(book.number).padStart(2, "0");
+  const tools = BOOK_TOOLS[book.slug] || BOOK_TOOLS["site-engineer-calculation-handbook"];
 
   return (
     <main>
-      {/* Top Dark Studio Product Showcase */}
+      {/* Editorial Dark Monograph Header */}
       <section
         style={{
-          background: "linear-gradient(135deg, #0B132B 0%, #132040 100%)",
+          backgroundColor: "var(--navy)",
           color: "#ffffff",
-          padding: "2rem 1.5rem 3rem",
+          padding: "1.75rem 1.5rem 2.8rem",
           borderBottom: `4px solid ${book.accent}`,
         }}
       >
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-          {/* Breadcrumb */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "1.75rem" }}>
+          {/* Top Navigation Bar */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "0.75rem",
+              paddingBottom: "1.25rem",
+              marginBottom: "1.75rem",
+              borderBottom: "1px solid rgba(255,255,255,0.1)",
+            }}
+          >
             <Link
               href="/ebooks"
               style={{
@@ -90,51 +170,47 @@ export default async function EbookDetailPage({
                 gap: 6,
                 color: "#cbd5e1",
                 textDecoration: "none",
-                fontSize: "0.84rem",
+                fontSize: "0.82rem",
                 fontWeight: 700,
               }}
             >
-              <ArrowLeft size={15} /> Back to All {ebooks.length} E-Books
+              <ArrowLeft size={15} /> All {ebooks.length} E-Books
             </Link>
-            {book.docCode && (
-              <span
-                style={{
-                  fontSize: "0.74rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.08em",
-                  color: "#e2e8f0",
-                  border: "1px solid rgba(255,255,255,0.25)",
-                  background: "rgba(255,255,255,0.06)",
-                  padding: "0.28rem 0.65rem",
-                  borderRadius: 6,
-                }}
-              >
-                {book.docCode}
-              </span>
-            )}
+
+            <span
+              style={{
+                fontSize: "0.74rem",
+                fontWeight: 700,
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+                color: "#94a3b8",
+              }}
+            >
+              Volume {numStr} &middot; {book.level} &middot; {book.docCode || `SGE-EB-2026-${numStr}`}
+            </span>
           </div>
 
-          {/* 2-Column Hero Grid */}
+          {/* 2-Column Cover + Spec Grid */}
           <div
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
-              gap: "2.25rem",
-              alignItems: "center",
+              gap: "2.5rem",
+              alignItems: "start",
             }}
           >
-            {/* Left Cover Display */}
+            {/* Left: Framed Physical Cover */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <div
                 style={{
-                  background: "rgba(255,255,255,0.04)",
+                  backgroundColor: "#111c38",
                   border: "1px solid rgba(255,255,255,0.12)",
-                  borderRadius: 14,
+                  borderRadius: 8,
                   padding: "1.5rem",
                   display: "flex",
                   justifyContent: "center",
                   width: "100%",
-                  maxWidth: 360,
+                  maxWidth: 340,
                 }}
               >
                 <Image
@@ -145,92 +221,82 @@ export default async function EbookDetailPage({
                   priority
                   style={{
                     width: "100%",
-                    maxWidth: 280,
+                    maxWidth: 265,
                     height: "auto",
-                    borderRadius: 6,
-                    boxShadow: "0 20px 45px rgba(0, 0, 0, 0.65)",
+                    borderRadius: 3,
+                    boxShadow: "5px 0 0 rgba(255,255,255,0.14), 0 18px 40px rgba(0, 0, 0, 0.55)",
                   }}
                 />
               </div>
-              <div style={{ display: "flex", gap: "1rem", marginTop: "0.9rem", fontSize: "0.78rem", color: "#cbd5e1", flexWrap: "wrap", justifyContent: "center" }}>
-                <span>{book.pages} Printable A4 Pages</span>
-                <span>&bull;</span>
-                <span>{book.chapters.length} Chapters</span>
-                <span>&bull;</span>
-                <span>1st Edition 2026</span>
-              </div>
             </div>
 
-            {/* Right Book Specs & Download Actions */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.95rem" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                <span
+            {/* Right: Title, Summary, Specs Table, Actions */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div>
+                <h1
                   style={{
-                    backgroundColor: book.accent,
-                    color: "#ffffff",
-                    fontSize: "0.72rem",
+                    margin: 0,
+                    fontSize: "clamp(1.75rem, 3vw, 2.45rem)",
                     fontWeight: 800,
-                    padding: "0.22rem 0.6rem",
-                    borderRadius: 4,
-                    letterSpacing: "0.06em",
+                    lineHeight: 1.14,
+                    color: "#ffffff",
                   }}
                 >
-                  E-BOOK {numStr}
-                </span>
-                <span
-                  style={{
-                    backgroundColor: "rgba(255,255,255,0.12)",
-                    color: "#e2e8f0",
-                    fontSize: "0.72rem",
-                    fontWeight: 700,
-                    padding: "0.22rem 0.6rem",
-                    borderRadius: 4,
-                    textTransform: "uppercase",
-                  }}
-                >
-                  {book.level} Level
-                </span>
-                <span
-                  style={{
-                    backgroundColor: "rgba(255,255,255,0.08)",
-                    color: "#cbd5e1",
-                    fontSize: "0.72rem",
-                    fontWeight: 600,
-                    padding: "0.22rem 0.6rem",
-                    borderRadius: 4,
-                  }}
-                >
-                  English + Hinglish Glossary
-                </span>
+                  {book.title}
+                </h1>
+                <p style={{ margin: "0.45rem 0 0", fontSize: "1.05rem", color: "#93c5fd", fontWeight: 600, lineHeight: 1.4 }}>
+                  {book.subtitle}
+                </p>
               </div>
 
-              <h1 style={{ margin: 0, fontSize: "clamp(1.7rem, 3vw, 2.45rem)", fontWeight: 800, lineHeight: 1.15 }}>
-                {book.title}
-              </h1>
-              <p style={{ margin: 0, fontSize: "1.05rem", color: "#93c5fd", fontWeight: 600, lineHeight: 1.4 }}>
-                {book.subtitle}
-              </p>
-
-              <p style={{ margin: "0.2rem 0 0", fontSize: "0.94rem", color: "#cbd5e1", lineHeight: 1.65 }}>
+              <p style={{ margin: 0, fontSize: "0.94rem", color: "#cbd5e1", lineHeight: 1.65 }}>
                 {book.summary}
               </p>
 
+              {/* Clean Technical Spec Strip */}
               <div
                 style={{
-                  backgroundColor: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.14)",
-                  borderRadius: 10,
-                  padding: "0.85rem 1rem",
-                  fontSize: "0.84rem",
-                  color: "#e2e8f0",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+                  gap: "0.75rem",
+                  padding: "0.9rem 1rem",
+                  backgroundColor: "rgba(255,255,255,0.04)",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  borderRadius: 6,
                 }}
               >
-                <strong style={{ color: "#ffffff", display: "block", marginBottom: "0.2rem" }}>Who Should Read This Guide</strong>
-                {book.audience}
+                <div>
+                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8" }}>
+                    Extent
+                  </span>
+                  <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>{book.pages} A4 Pages</strong>
+                </div>
+                <div>
+                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8" }}>
+                    Chapters
+                  </span>
+                  <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>{book.chapters.length} Modules</strong>
+                </div>
+                <div>
+                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8" }}>
+                    Glossary
+                  </span>
+                  <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>English + Hinglish</strong>
+                </div>
+                <div>
+                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8" }}>
+                    Format
+                  </span>
+                  <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>Print-Ready PDF</strong>
+                </div>
               </div>
 
-              {/* Action Buttons Row */}
-              <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", marginTop: "0.35rem" }}>
+              <p style={{ margin: 0, fontSize: "0.84rem", color: "#cbd5e1", lineHeight: 1.5 }}>
+                <strong style={{ color: "#ffffff" }}>Intended For:</strong> {book.audience}
+              </p>
+
+              {/* Primary Actions */}
+              <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", marginTop: "0.25rem" }}>
                 <a
                   href={book.pdf}
                   download
@@ -239,16 +305,15 @@ export default async function EbookDetailPage({
                     alignItems: "center",
                     gap: 8,
                     padding: "0.75rem 1.25rem",
-                    borderRadius: 8,
+                    borderRadius: 6,
                     backgroundColor: book.accent,
                     color: "#ffffff",
-                    fontSize: "0.88rem",
+                    fontSize: "0.86rem",
                     fontWeight: 800,
                     textDecoration: "none",
-                    boxShadow: "0 8px 20px rgba(0,0,0,0.28)",
                   }}
                 >
-                  <Download size={16} /> Download Full PDF ({book.pages} Pages)
+                  <Download size={16} /> Download Full PDF ({book.pages}p)
                 </a>
 
                 <a
@@ -258,17 +323,17 @@ export default async function EbookDetailPage({
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 7,
-                    padding: "0.75rem 1.1rem",
-                    borderRadius: 8,
-                    border: "1px solid rgba(255,255,255,0.35)",
-                    backgroundColor: "rgba(255,255,255,0.08)",
+                    padding: "0.75rem 1.05rem",
+                    borderRadius: 6,
+                    border: "1px solid rgba(255,255,255,0.3)",
+                    backgroundColor: "transparent",
                     color: "#ffffff",
-                    fontSize: "0.85rem",
+                    fontSize: "0.84rem",
                     fontWeight: 700,
                     textDecoration: "none",
                   }}
                 >
-                  <FileText size={15} /> Download Free Sample
+                  <FileText size={15} /> Free Sample
                 </a>
 
                 <a
@@ -279,16 +344,16 @@ export default async function EbookDetailPage({
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 7,
-                    padding: "0.75rem 1.1rem",
-                    borderRadius: 8,
+                    padding: "0.75rem 1.05rem",
+                    borderRadius: 6,
                     backgroundColor: "#25D366",
                     color: "#ffffff",
-                    fontSize: "0.85rem",
+                    fontSize: "0.84rem",
                     fontWeight: 700,
                     textDecoration: "none",
                   }}
                 >
-                  <MessageCircle size={15} /> Enquire / Bulk License
+                  <MessageCircle size={15} /> Team / Bulk License
                 </a>
               </div>
             </div>
@@ -296,33 +361,38 @@ export default async function EbookDetailPage({
         </div>
       </section>
 
-      {/* Main Content Sections */}
-      <section style={{ maxWidth: 1180, margin: "0 auto", padding: "2.5rem 1.5rem", display: "grid", gap: "2.5rem" }}>
-        {/* 1. What You Will Learn */}
+      {/* Main Content Body */}
+      <section style={{ maxWidth: 1180, margin: "0 auto", padding: "2.5rem 1.5rem", display: "grid", gap: "2.75rem" }}>
+        {/* 1. Key Skills & Takeaways (Clean Editorial Checklist) */}
         {book.whatYouLearn.length > 0 && (
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "1rem" }}>
-              <ListChecks size={20} color={book.accent} />
-              <h2 style={{ margin: 0, fontSize: "1.4rem", color: "var(--navy)" }}>Key Skills &amp; Takeaways Inside</h2>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "0.85rem" }}>
+            <h2 style={{ margin: "0 0 1rem", fontSize: "1.32rem", color: "var(--navy)" }}>
+              What This Manual Covers
+            </h2>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+                gap: "0.65rem 2rem",
+                borderTop: "1px solid var(--line)",
+                paddingTop: "1rem",
+              }}
+            >
               {book.whatYouLearn.map((item) => (
                 <div
                   key={item}
                   style={{
                     display: "flex",
-                    gap: "0.65rem",
+                    gap: "0.6rem",
                     alignItems: "flex-start",
-                    padding: "0.95rem 1.05rem",
-                    borderRadius: 10,
-                    backgroundColor: "#f8fafc",
-                    border: "1px solid var(--line)",
+                    paddingBottom: "0.65rem",
+                    borderBottom: "1px solid #f1f5f9",
                     fontSize: "0.88rem",
                     color: "#1e293b",
-                    lineHeight: 1.45,
+                    lineHeight: 1.48,
                   }}
                 >
-                  <CheckCircle2 size={18} color={book.accent} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <Check size={16} color={book.accent} style={{ flexShrink: 0, marginTop: 3 }} />
                   <span>{item}</span>
                 </div>
               ))}
@@ -330,146 +400,81 @@ export default async function EbookDetailPage({
           </div>
         )}
 
-        {/* 2. Complete Chapter Syllabus */}
+        {/* 2. Complete Chapter Syllabus (Architectural 2-Column Index) */}
         <div>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1rem" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Layers size={20} color={book.accent} />
-              <h2 style={{ margin: 0, fontSize: "1.4rem", color: "var(--navy)" }}>
-                Complete Syllabus ({book.chapters.length} Chapters)
-              </h2>
-            </div>
-            <span style={{ fontSize: "0.82rem", color: "var(--muted)", fontWeight: 600 }}>
-              Includes Worked SI Examples, Field Checklists, Blank Log Templates, FAQs &amp; Bilingual Glossary
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "0.5rem",
+              marginBottom: "0.9rem",
+            }}
+          >
+            <h2 style={{ margin: 0, fontSize: "1.32rem", color: "var(--navy)" }}>
+              Table of Contents ({book.chapters.length} Chapters)
+            </h2>
+            <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
+              Includes worked SI examples, field checklists, log templates &amp; FAQs
             </span>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: "0.75rem" }}>
-            {book.chapters.map((chapter, idx) => (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+              borderTop: "2px solid var(--navy)",
+            }}
+          >
+            {book.chapters.map((chapter, chIdx) => (
               <div
                 key={chapter}
                 style={{
                   display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                  padding: "0.85rem 1rem",
-                  borderRadius: 10,
-                  backgroundColor: "#ffffff",
-                  border: "1px solid var(--line)",
+                  alignItems: "baseline",
+                  gap: "0.85rem",
+                  padding: "0.75rem 0.6rem",
+                  borderBottom: "1px solid var(--line)",
                 }}
               >
                 <span
                   style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 6,
-                    backgroundColor: "var(--navy)",
-                    color: "#ffffff",
-                    fontSize: "0.76rem",
+                    fontSize: "0.78rem",
                     fontWeight: 800,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
+                    color: book.accent,
+                    minWidth: 24,
                   }}
                 >
-                  {String(idx + 1).padStart(2, "0")}
+                  {String(chIdx + 1).padStart(2, "0")}
                 </span>
-                <span style={{ fontSize: "0.88rem", fontWeight: 600, color: "#0f172a" }}>{chapter}</span>
+                <span style={{ fontSize: "0.88rem", fontWeight: 600, color: "#0f172a", lineHeight: 1.35 }}>
+                  {chapter}
+                </span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* 3. Live Interactive PDF Reader */}
-        <div
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 14,
-            overflow: "hidden",
-            backgroundColor: "#0f172a",
-            boxShadow: "0 12px 28px rgba(11,19,43,0.1)",
-          }}
-        >
-          <div
-            style={{
-              padding: "0.9rem 1.25rem",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "0.75rem",
-              borderBottom: "1px solid rgba(255,255,255,0.12)",
-              color: "#ffffff",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <BookOpen size={18} color="#38bdf8" />
-              <div>
-                <strong style={{ fontSize: "0.94rem", display: "block" }}>Interactive PDF Reader &amp; Full Manual Preview</strong>
-                <span style={{ fontSize: "0.74rem", color: "#94a3b8" }}>
-                  Scroll pages directly below or open full-screen in a dedicated browser tab
-                </span>
-              </div>
-            </div>
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-              <a
-                href={book.pdf}
-                target="_blank"
-                rel="noreferrer"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "0.45rem 0.85rem",
-                  borderRadius: 6,
-                  border: "1px solid rgba(255,255,255,0.25)",
-                  color: "#e2e8f0",
-                  fontSize: "0.78rem",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                }}
-              >
-                <ExternalLink size={14} /> Open Full Screen
-              </a>
-              <a
-                href={book.pdf}
-                download
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "0.45rem 0.85rem",
-                  borderRadius: 6,
-                  backgroundColor: book.accent,
-                  color: "#ffffff",
-                  fontSize: "0.78rem",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                }}
-              >
-                <Download size={14} /> Save PDF
-              </a>
-            </div>
-          </div>
+        {/* 3. Live Interactive PDF Reader (Full / Sample Switcher + Mobile Fallback) */}
+        <EbookReaderClient
+          title={book.title}
+          pdf={book.pdf}
+          sample={book.sample}
+          pages={book.pages}
+          accent={book.accent}
+        />
 
-          <iframe
-            src={`${book.pdf}#toolbar=1&navpanes=0&view=FitH`}
-            title={`${book.title} PDF Viewer`}
-            style={{ width: "100%", height: "720px", border: 0, display: "block", backgroundColor: "#1e293b" }}
-          />
-        </div>
-
-        {/* 4. Topic Inspiration & Engineering Calculators Cross-Link */}
+        {/* 4. Topic Series & Context-Aware Companion Calculators */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.25rem" }}>
           {book.sourceVideos && book.sourceVideos.length > 0 && (
-            <div style={{ padding: "1.25rem", borderRadius: 12, border: "1px solid var(--line)", backgroundColor: "#f8fafc" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "0.65rem" }}>
-                <TvMinimalPlay size={18} color="#dc2626" />
-                <h3 style={{ margin: 0, fontSize: "1rem", color: "var(--navy)" }}>Based on Channel Topic Series</h3>
+            <div style={{ padding: "1.25rem", borderRadius: 8, border: "1px solid var(--line)", backgroundColor: "#f8fafc" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "0.55rem" }}>
+                <TvMinimalPlay size={17} color="#dc2626" />
+                <h3 style={{ margin: 0, fontSize: "0.98rem", color: "var(--navy)" }}>Channel Topic Series</h3>
               </div>
-              <p style={{ margin: "0 0 0.6rem", fontSize: "0.82rem", color: "#475569" }}>
-                Expanded from site questions covered on <strong>Anil Saini Fire Academy</strong>:
+              <p style={{ margin: "0 0 0.55rem", fontSize: "0.82rem", color: "#475569" }}>
+                Expanded from field questions covered on <strong>Anil Saini Fire Academy</strong>:
               </p>
               <ul style={{ margin: 0, paddingLeft: "1.15rem", fontSize: "0.82rem", color: "#334155", lineHeight: 1.6 }}>
                 {book.sourceVideos.map((v) => (
@@ -479,36 +484,103 @@ export default async function EbookDetailPage({
             </div>
           )}
 
-          <div style={{ padding: "1.25rem", borderRadius: 12, border: "1px solid var(--line)", backgroundColor: "#f8fafc" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "0.65rem" }}>
-              <Calculator size={18} color="var(--brand)" />
-              <h3 style={{ margin: 0, fontSize: "1rem", color: "var(--navy)" }}>Companion SGE Calculators</h3>
+          <div style={{ padding: "1.25rem", borderRadius: 8, border: "1px solid var(--line)", backgroundColor: "#f8fafc" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "0.55rem" }}>
+              <Calculator size={17} color="var(--brand)" />
+              <h3 style={{ margin: 0, fontSize: "0.98rem", color: "var(--navy)" }}>Companion SGE Calculators</h3>
             </div>
             <p style={{ margin: "0 0 0.75rem", fontSize: "0.82rem", color: "#475569" }}>
-              Run live project checks alongside the worked formulas in this guide:
+              Run live engineering checks alongside the formulas in this volume:
             </p>
             <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-              <Link href="/tools/pipe-schedules" style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", padding: "0.38rem 0.7rem", borderRadius: 6, background: "#fff", border: "1px solid #cbd5e1", textDecoration: "none" }}>
-                3D Steel &amp; Pipe Weights
-              </Link>
-              <Link href="/tools/fire-hydraulics" style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", padding: "0.38rem 0.7rem", borderRadius: 6, background: "#fff", border: "1px solid #cbd5e1", textDecoration: "none" }}>
-                Fire Hydraulics
-              </Link>
-              <Link href="/tools/cable-voltage-drop" style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", padding: "0.38rem 0.7rem", borderRadius: 6, background: "#fff", border: "1px solid #cbd5e1", textDecoration: "none" }}>
-                Cable Voltage Drop
-              </Link>
-              <Link href="/tools" style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--brand)", padding: "0.38rem 0.7rem", borderRadius: 6, background: "#fff", border: "1px solid var(--brand)", textDecoration: "none" }}>
-                All MEP Tools →
+              {tools.map((t) => (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  style={{
+                    fontSize: "0.78rem",
+                    fontWeight: 700,
+                    color: "var(--navy)",
+                    padding: "0.4rem 0.75rem",
+                    borderRadius: 5,
+                    background: "#ffffff",
+                    border: "1px solid #cbd5e1",
+                    textDecoration: "none",
+                  }}
+                >
+                  {t.label}
+                </Link>
+              ))}
+              <Link
+                href="/tools"
+                style={{
+                  fontSize: "0.78rem",
+                  fontWeight: 700,
+                  color: "var(--brand)",
+                  padding: "0.4rem 0.75rem",
+                  borderRadius: 5,
+                  background: "#ffffff",
+                  border: "1px solid var(--brand)",
+                  textDecoration: "none",
+                }}
+              >
+                All MEP Tools &rarr;
               </Link>
             </div>
           </div>
         </div>
 
-        {/* 5. Explore Related E-Books */}
+        {/* 5. Previous / Next Volume Navigation */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "1rem",
+            padding: "1rem 0",
+            borderTop: "1px solid var(--line)",
+            borderBottom: "1px solid var(--line)",
+          }}
+        >
+          {prevBook ? (
+            <Link
+              href={`/ebooks/${prevBook.slug}`}
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", color: "var(--navy)" }}
+            >
+              <ArrowLeft size={16} />
+              <span>
+                <span style={{ display: "block", fontSize: "0.7rem", color: "var(--muted)", textTransform: "uppercase" }}>
+                  Previous &middot; Vol. {String(prevBook.number).padStart(2, "0")}
+                </span>
+                <strong style={{ fontSize: "0.88rem" }}>{prevBook.title}</strong>
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+
+          {nextBook && (
+            <Link
+              href={`/ebooks/${nextBook.slug}`}
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", color: "var(--navy)", textAlign: "right" }}
+            >
+              <span>
+                <span style={{ display: "block", fontSize: "0.7rem", color: "var(--muted)", textTransform: "uppercase" }}>
+                  Next &middot; Vol. {String(nextBook.number).padStart(2, "0")}
+                </span>
+                <strong style={{ fontSize: "0.88rem" }}>{nextBook.title}</strong>
+              </span>
+              <ArrowRight size={16} />
+            </Link>
+          )}
+        </div>
+
+        {/* 6. Continue Reading in the Series */}
         <div>
-          <h2 style={{ margin: "0 0 1rem", fontSize: "1.25rem", color: "var(--navy)" }}>More Manuals in the SGE Library</h2>
+          <h2 style={{ margin: "0 0 0.9rem", fontSize: "1.18rem", color: "var(--navy)" }}>Continue in the SGE Library</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1rem" }}>
-            {otherBooks.map((ob) => (
+            {relatedBooks.map((ob) => (
               <Link
                 key={ob.slug}
                 href={`/ebooks/${ob.slug}`}
@@ -517,7 +589,7 @@ export default async function EbookDetailPage({
                   gap: "0.85rem",
                   alignItems: "center",
                   padding: "0.85rem",
-                  borderRadius: 10,
+                  borderRadius: 8,
                   border: "1px solid var(--line)",
                   backgroundColor: "#ffffff",
                   textDecoration: "none",
@@ -526,19 +598,19 @@ export default async function EbookDetailPage({
                 <Image
                   src={ob.cover}
                   alt={`${ob.title} cover`}
-                  width={56}
-                  height={79}
-                  style={{ width: 56, height: "auto", borderRadius: 4, flexShrink: 0, boxShadow: "0 4px 10px rgba(0,0,0,0.18)" }}
+                  width={54}
+                  height={76}
+                  style={{ width: 54, height: "auto", borderRadius: 3, flexShrink: 0, boxShadow: "0 4px 10px rgba(0,0,0,0.16)" }}
                 />
                 <div style={{ minWidth: 0 }}>
                   <span style={{ fontSize: "0.66rem", fontWeight: 800, color: ob.accent, display: "block" }}>
-                    E-BOOK {String(ob.number).padStart(2, "0")} &bull; {ob.pages}p
+                    VOL. {String(ob.number).padStart(2, "0")} &middot; {ob.pages} pp
                   </span>
-                  <strong style={{ fontSize: "0.88rem", color: "var(--navy)", display: "block", lineHeight: 1.25 }}>
+                  <strong style={{ fontSize: "0.86rem", color: "var(--navy)", display: "block", lineHeight: 1.25 }}>
                     {ob.title}
                   </strong>
                   <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "inline-flex", alignItems: "center", gap: 4, marginTop: "0.2rem" }}>
-                    Read Guide <ArrowRight size={12} />
+                    Read Manual <ArrowRight size={12} />
                   </span>
                 </div>
               </Link>
@@ -547,8 +619,8 @@ export default async function EbookDetailPage({
         </div>
 
         {/* Legal Notice Strip */}
-        <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "1rem 1.2rem", borderRadius: 10, backgroundColor: "#f8fafc", border: "1px solid var(--line)", fontSize: "0.78rem", color: "#475569" }}>
-          <ShieldCheck size={18} color="var(--navy)" style={{ flexShrink: 0, marginTop: 2 }} />
+        <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "0.95rem 1.15rem", borderRadius: 8, backgroundColor: "#f8fafc", border: "1px solid var(--line)", fontSize: "0.78rem", color: "#475569" }}>
+          <ShieldCheck size={17} color="var(--navy)" style={{ flexShrink: 0, marginTop: 2 }} />
           <span>
             Educational field-reference guide by Shree Ganesh Enterprises (SGE). Always confirm design values and statutory compliance against current NBC, BIS, and State Fire Service / DISCOM regulations.
           </span>
