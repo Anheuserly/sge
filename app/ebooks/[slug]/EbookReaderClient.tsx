@@ -170,13 +170,9 @@ export default function EbookReaderClient({ slug, title, docCode, pdf, sample, p
         setExportProgress
       );
       await downloadTranslatedPdf({
-        slug,
-        docCode,
-        accent,
+        data,
+        translated,
         langObj: selectedLangObj,
-        bookTitle: translated.bookTitle,
-        bookSubtitle: translated.bookSubtitle,
-        chapters: translated.chapters,
         onProgress: setExportProgress,
       });
       setExportProgress(null);
@@ -231,6 +227,8 @@ export default function EbookReaderClient({ slug, title, docCode, pdf, sample, p
         .sge-web-reader-body p { margin: 0 0 0.85rem; }
         .sge-web-reader-body ul, .sge-web-reader-body ol { margin: 0 0 0.95rem; padding-inline-start: 1.35rem; }
         .sge-web-reader-body li { margin-bottom: 0.35rem; }
+        .sge-web-reader-body li:has(> .box) { list-style: none; margin-inline-start: -1.15rem; }
+        .sge-web-reader-body .box { margin-inline-end: 0.35rem; font-size: 1rem; color: var(--navy); }
         .sge-web-reader-body .tablewrap { overflow-x: auto; margin: 1rem 0 1.25rem; border: 1px solid #e2e8f0; border-radius: 6px; }
         .sge-web-reader-body table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
         .sge-web-reader-body th { background: #0B132B; color: #ffffff; text-align: start; padding: 0.55rem 0.75rem; font-weight: 700; }
@@ -240,6 +238,7 @@ export default function EbookReaderClient({ slug, title, docCode, pdf, sample, p
         .sge-web-reader-body code { font-family: Menlo, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 0.1rem 0.35rem; border-radius: 4px; }
         .sge-web-reader-body pre code { background: none; padding: 0; }
         .sge-web-reader-body blockquote.callout { margin: 1rem 0; padding: 0.8rem 1rem; border-inline-start: 4px solid var(--navy); background: #f8fafc; border-radius: 4px; }
+        .sge-web-reader-body blockquote.callout .label { display: block; text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.72rem; font-weight: 800; margin-bottom: 0.25rem; }
         .sge-web-reader-body blockquote.callout.warning { border-inline-start-color: #b91c1c; background: #fef2f2; }
         .sge-web-reader-body blockquote.callout.tip { border-inline-start-color: #15803d; background: #f0fdf4; }
         .sge-web-reader-body blockquote.callout.formula { border-inline-start-color: #1d4ed8; background: #eff6ff; }

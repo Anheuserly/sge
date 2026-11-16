@@ -65,13 +65,9 @@ export default function DownloadLanguageModal({ slug, title, docCode, pdfUrl, pa
       const bookData = await fetchBookHtml(slug);
       const translated = await translateFullBook(bookData, selectedLang, chosenObj, cacheRef.current, setProgress);
       await downloadTranslatedPdf({
-        slug,
-        docCode,
-        accent,
+        data: bookData,
+        translated,
         langObj: chosenObj,
-        bookTitle: translated.bookTitle,
-        bookSubtitle: translated.bookSubtitle,
-        chapters: translated.chapters,
         onProgress: setProgress,
       });
       setProgress(null);

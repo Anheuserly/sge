@@ -614,10 +614,27 @@ async function buildOne(rawBook) {
     resolve(ROOT, `public/ebooks/html/${book.slug}.json`),
     JSON.stringify({
       slug: book.slug,
+      number: book.number,
+      level: book.level,
       title: book.title,
       subtitle: book.subtitle,
       docCode: book.docCode,
       accent: book.accent,
+      coverBg: theme.bg,
+      coverBg2: theme.bg2,
+      coverInk: theme.ink,
+      coverMuted: theme.muted,
+      isLightCover: Boolean(theme.isLight),
+      figCaption: theme.figCaption,
+      artHtml: coverVisualHtml(book, theme),
+      summary: meta.summary || "",
+      audience: meta.audience || "",
+      whatYouLearn: meta.what_you_learn || [],
+      seriesTitles: catalog.ebooks.map((item) => ({
+        number: item.number,
+        slug: item.slug,
+        title: item.title,
+      })),
       chapters: structuredChapters,
     })
   );
