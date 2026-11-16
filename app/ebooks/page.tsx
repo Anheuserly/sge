@@ -12,6 +12,9 @@ export type EbookEntry = {
   subtitle: string;
   level: string;
   accent: string;
+  coverBg?: string;
+  coverInk?: string;
+  isLightCover?: boolean;
   pages: number;
   chapters: string[];
   summary: string;

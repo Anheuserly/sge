@@ -137,13 +137,23 @@ export default async function EbookDetailPage({
   const numStr = String(book.number).padStart(2, "0");
   const tools = BOOK_TOOLS[book.slug] || BOOK_TOOLS["site-engineer-calculation-handbook"];
 
+  const isLight = Boolean(book.isLightCover);
+  const heroBg = book.coverBg || "var(--navy)";
+  const heroInk = isLight ? "#0B132B" : "#ffffff";
+  const heroSub = isLight ? book.accent : "#93c5fd";
+  const heroMuted = isLight ? "#475569" : "#cbd5e1";
+  const heroMeta = isLight ? "#64748b" : "#94a3b8";
+  const heroBorder = isLight ? "rgba(15,23,42,0.12)" : "rgba(255,255,255,0.12)";
+  const heroCardBg = isLight ? "#ffffff" : "rgba(255,255,255,0.05)";
+  const stageBg = isLight ? "#e2e8f0" : "rgba(255,255,255,0.06)";
+
   return (
     <main>
-      {/* Editorial Dark Monograph Header */}
+      {/* Editorial Monograph Header matched to Book Palette */}
       <section
         style={{
-          backgroundColor: "var(--navy)",
-          color: "#ffffff",
+          backgroundColor: heroBg,
+          color: heroInk,
           padding: "1.75rem 1.5rem 2.8rem",
           borderBottom: `4px solid ${book.accent}`,
         }}
@@ -159,7 +169,7 @@ export default async function EbookDetailPage({
               gap: "0.75rem",
               paddingBottom: "1.25rem",
               marginBottom: "1.75rem",
-              borderBottom: "1px solid rgba(255,255,255,0.1)",
+              borderBottom: `1px solid ${heroBorder}`,
             }}
           >
             <Link
@@ -168,7 +178,7 @@ export default async function EbookDetailPage({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 6,
-                color: "#cbd5e1",
+                color: heroMuted,
                 textDecoration: "none",
                 fontSize: "0.82rem",
                 fontWeight: 700,
@@ -183,7 +193,7 @@ export default async function EbookDetailPage({
                 fontWeight: 700,
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
-                color: "#94a3b8",
+                color: heroMeta,
               }}
             >
               Volume {numStr} &middot; {book.level} &middot; {book.docCode || `SGE-EB-2026-${numStr}`}
@@ -203,8 +213,8 @@ export default async function EbookDetailPage({
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <div
                 style={{
-                  backgroundColor: "#111c38",
-                  border: "1px solid rgba(255,255,255,0.12)",
+                  backgroundColor: stageBg,
+                  border: `1px solid ${heroBorder}`,
                   borderRadius: 8,
                   padding: "1.5rem",
                   display: "flex",
@@ -224,7 +234,7 @@ export default async function EbookDetailPage({
                     maxWidth: 265,
                     height: "auto",
                     borderRadius: 3,
-                    boxShadow: "5px 0 0 rgba(255,255,255,0.14), 0 18px 40px rgba(0, 0, 0, 0.55)",
+                    boxShadow: "5px 0 0 rgba(148,163,184,0.35), 0 18px 40px rgba(0, 0, 0, 0.35)",
                   }}
                 />
               </div>
@@ -239,17 +249,17 @@ export default async function EbookDetailPage({
                     fontSize: "clamp(1.75rem, 3vw, 2.45rem)",
                     fontWeight: 800,
                     lineHeight: 1.14,
-                    color: "#ffffff",
+                    color: heroInk,
                   }}
                 >
                   {book.title}
                 </h1>
-                <p style={{ margin: "0.45rem 0 0", fontSize: "1.05rem", color: "#93c5fd", fontWeight: 600, lineHeight: 1.4 }}>
+                <p style={{ margin: "0.45rem 0 0", fontSize: "1.05rem", color: heroSub, fontWeight: 700, lineHeight: 1.4 }}>
                   {book.subtitle}
                 </p>
               </div>
 
-              <p style={{ margin: 0, fontSize: "0.94rem", color: "#cbd5e1", lineHeight: 1.65 }}>
+              <p style={{ margin: 0, fontSize: "0.94rem", color: heroMuted, lineHeight: 1.65 }}>
                 {book.summary}
               </p>
 
@@ -260,39 +270,39 @@ export default async function EbookDetailPage({
                   gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
                   gap: "0.75rem",
                   padding: "0.9rem 1rem",
-                  backgroundColor: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.12)",
+                  backgroundColor: heroCardBg,
+                  border: `1px solid ${heroBorder}`,
                   borderRadius: 6,
                 }}
               >
                 <div>
-                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8" }}>
+                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: heroMeta }}>
                     Extent
                   </span>
-                  <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>{book.pages} A4 Pages</strong>
+                  <strong style={{ fontSize: "0.88rem", color: heroInk }}>{book.pages} A4 Pages</strong>
                 </div>
                 <div>
-                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8" }}>
+                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: heroMeta }}>
                     Chapters
                   </span>
-                  <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>{book.chapters.length} Modules</strong>
+                  <strong style={{ fontSize: "0.88rem", color: heroInk }}>{book.chapters.length} Modules</strong>
                 </div>
                 <div>
-                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8" }}>
+                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: heroMeta }}>
                     Glossary
                   </span>
-                  <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>English + Hinglish</strong>
+                  <strong style={{ fontSize: "0.88rem", color: heroInk }}>English + Hinglish</strong>
                 </div>
                 <div>
-                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8" }}>
+                  <span style={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.08em", color: heroMeta }}>
                     Format
                   </span>
-                  <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>Print-Ready PDF</strong>
+                  <strong style={{ fontSize: "0.88rem", color: heroInk }}>Print-Ready PDF</strong>
                 </div>
               </div>
 
-              <p style={{ margin: 0, fontSize: "0.84rem", color: "#cbd5e1", lineHeight: 1.5 }}>
-                <strong style={{ color: "#ffffff" }}>Intended For:</strong> {book.audience}
+              <p style={{ margin: 0, fontSize: "0.84rem", color: heroMuted, lineHeight: 1.5 }}>
+                <strong style={{ color: heroInk }}>Intended For:</strong> {book.audience}
               </p>
 
               {/* Primary Actions */}
@@ -325,9 +335,9 @@ export default async function EbookDetailPage({
                     gap: 7,
                     padding: "0.75rem 1.05rem",
                     borderRadius: 6,
-                    border: "1px solid rgba(255,255,255,0.3)",
-                    backgroundColor: "transparent",
-                    color: "#ffffff",
+                    border: `1px solid ${isLight ? "#94a3b8" : "rgba(255,255,255,0.3)"}`,
+                    backgroundColor: isLight ? "#ffffff" : "transparent",
+                    color: heroInk,
                     fontSize: "0.84rem",
                     fontWeight: 700,
                     textDecoration: "none",
