@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Calculator,
   Check,
-  Download,
   FileText,
   Globe,
   MessageCircle,
@@ -18,6 +17,7 @@ import { company } from "@/lib/content";
 import manifest from "@/lib/ebooks-manifest.json";
 import type { EbookEntry } from "../page";
 import EbookReaderClient from "./EbookReaderClient";
+import DownloadLanguageModal from "./DownloadLanguageModal";
 
 const ebooks = manifest as EbookEntry[];
 
@@ -308,24 +308,14 @@ export default async function EbookDetailPage({
 
               {/* Primary Actions */}
               <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", marginTop: "0.25rem" }}>
-                <a
-                  href={book.pdf}
-                  download
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 8,
-                    padding: "0.75rem 1.25rem",
-                    borderRadius: 6,
-                    backgroundColor: book.accent,
-                    color: "#ffffff",
-                    fontSize: "0.86rem",
-                    fontWeight: 800,
-                    textDecoration: "none",
-                  }}
-                >
-                  <Download size={16} /> Download Full PDF ({book.pages}p)
-                </a>
+                <DownloadLanguageModal
+                  slug={book.slug}
+                  title={book.title}
+                  docCode={book.docCode}
+                  pdfUrl={book.pdf}
+                  pages={book.pages}
+                  accent={book.accent}
+                />
 
                 <a
                   href={book.sample}

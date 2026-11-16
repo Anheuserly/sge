@@ -17,9 +17,12 @@ function cacheSet(key: string, val: string) {
 }
 
 async function googleTranslateRaw(text: string, targetLang: string): Promise<string> {
+  const isHinglish = targetLang === "hinglish";
+  const tl = isHinglish ? "hi" : targetLang;
+  const dtParams = isHinglish ? "dt=t&dt=rm" : "dt=t";
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(
-    targetLang
-  )}&dt=t&q=${encodeURIComponent(text)}`;
+    tl
+  )}&${dtParams}&q=${encodeURIComponent(text)}`;
 
   const res = await fetch(url, {
     method: "GET",
@@ -34,6 +37,18 @@ async function googleTranslateRaw(text: string, targetLang: string): Promise<str
   const data = (await res.json()) as unknown;
   if (!Array.isArray(data) || !Array.isArray(data[0])) {
     return text;
+  }
+
+  if (isHinglish) {
+    let roman = "";
+    for (const part of data[0]) {
+      if (Array.isArray(part) && part[0] === null && typeof part[2] === "string") {
+        roman += part[2];
+      }
+    }
+    if (roman.trim()) {
+      return roman.trim();
+    }
   }
 
   let out = "";
@@ -89,7 +104,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as { targetLang?: unknown; segments?: unknown };
     const targetLang = typeof body.targetLang === "string" ? body.targetLang.trim() : "";
-    if (!targetLang || !/^[a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?$/.test(targetLang)) {
+    if (!targetLang || (targetLang !== "hinglish" && !/^[a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?$/.test(targetLang))) {
       return NextResponse.json({ error: "Invalid targetLang code." }, { status: 400 });
     }
 

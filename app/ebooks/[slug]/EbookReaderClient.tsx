@@ -13,21 +13,11 @@ import {
   Printer,
 } from "lucide-react";
 import { EBOOK_LANGUAGES } from "@/lib/ebook-languages";
-
-type ChapterData = {
-  id: string;
-  title: string;
-  html: string;
-};
-
-type BookHtmlPayload = {
-  slug: string;
-  title: string;
-  subtitle: string;
-  docCode: string;
-  accent: string;
-  chapters: ChapterData[];
-};
+import {
+  translateHtmlDom,
+  translateSegments,
+  type BookHtmlPayload,
+} from "@/lib/ebook-translate-client";
 
 type Props = {
   slug: string;
@@ -39,62 +29,6 @@ type Props = {
   pages: number;
   accent: string;
 };
-
-async function translateSegments(targetLang: string, segments: string[]): Promise<string[]> {
-  if (targetLang === "en" || segments.length === 0) return segments;
-  const out = [...segments];
-  const CHUNK = 90;
-  for (let i = 0; i < segments.length; i += CHUNK) {
-    const slice = segments.slice(i, i + CHUNK);
-    const res = await fetch("/api/ebooks/translate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ targetLang, segments: slice }),
-    });
-    if (!res.ok) {
-      throw new Error("Translation request failed");
-    }
-    const data = (await res.json()) as { translations?: string[] };
-    if (Array.isArray(data.translations)) {
-      data.translations.forEach((val, offset) => {
-        out[i + offset] = val;
-      });
-    }
-  }
-  return out;
-}
-
-async function translateHtmlDom(html: string, targetLang: string): Promise<string> {
-  if (targetLang === "en") return html;
-  const container = document.createElement("div");
-  container.innerHTML = html;
-
-  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
-    acceptNode(node) {
-      const parent = node.parentElement;
-      if (!parent) return NodeFilter.FILTER_REJECT;
-      const tag = parent.tagName;
-      if (tag === "SCRIPT" || tag === "STYLE") return NodeFilter.FILTER_REJECT;
-      const txt = node.nodeValue || "";
-      if (!txt.trim()) return NodeFilter.FILTER_REJECT;
-      return NodeFilter.FILTER_ACCEPT;
-    },
-  });
-
-  const nodes: Text[] = [];
-  let cur: Node | null;
-  while ((cur = walker.nextNode())) {
-    nodes.push(cur as Text);
-  }
-
-  if (nodes.length === 0) return html;
-  const originals = nodes.map((n) => n.nodeValue || "");
-  const translated = await translateSegments(targetLang, originals);
-  nodes.forEach((node, idx) => {
-    node.nodeValue = translated[idx] ?? originals[idx];
-  });
-  return container.innerHTML;
-}
 
 export default function EbookReaderClient({ slug, title, docCode, pdf, sample, pages, accent }: Props) {
   const [mode, setMode] = useState<"pdf" | "reader" | "sample">("pdf");

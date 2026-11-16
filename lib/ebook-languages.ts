@@ -9,6 +9,7 @@ export type EbookLanguage = {
 export const EBOOK_LANGUAGES: EbookLanguage[] = [
   // Indian Languages
   { code: "en", label: "English (Original)", native: "English", group: "Indian Languages" },
+  { code: "hinglish", label: "Hinglish", native: "Roman Hindi + English", group: "Indian Languages" },
   { code: "hi", label: "Hindi", native: "हिन्दी", group: "Indian Languages" },
   { code: "mr", label: "Marathi", native: "मराठी", group: "Indian Languages" },
   { code: "gu", label: "Gujarati", native: "ગુજરાતી", group: "Indian Languages" },
