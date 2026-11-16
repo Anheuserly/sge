@@ -16,25 +16,80 @@ import {
   Trash2,
   Download,
   Share2,
+  X,
+  Check,
+  Filter,
+  Sliders,
 } from "lucide-react";
 import { company } from "@/lib/content";
 import Pipe3DVisualizer, { ProfileShapeType } from "./Pipe3DVisualizer";
 
-// --- MATERIAL DENSITIES (g/cm³) ---
-interface MaterialOption {
+// --- MATERIAL DENSITIES (g/cm³) LIBRARY (40+ ALLOYS & POLYMERS) ---
+export type MaterialCategory =
+  | "All"
+  | "Steels & Iron"
+  | "Aluminium"
+  | "Copper & Brass"
+  | "Special Metals"
+  | "Polymers & Non-Metals";
+
+export interface MaterialOption {
   id: string;
   name: string;
   density: number; // in g/cm³
+  category: "Steels & Iron" | "Aluminium" | "Copper & Brass" | "Special Metals" | "Polymers & Non-Metals";
 }
 
-const materialList: MaterialOption[] = [
-  { id: "ms", name: "Mild Steel / Carbon Steel (IS:2062)", density: 7.85 },
-  { id: "ss304", name: "Stainless Steel 304 (SS304)", density: 7.93 },
-  { id: "ss316", name: "Stainless Steel 316 (SS316)", density: 8.00 },
-  { id: "gi", name: "Galvanized Steel / GI", density: 7.85 },
-  { id: "al", name: "Aluminium (6061 / 6063)", density: 2.70 },
-  { id: "cu", name: "Copper (Electrolytic)", density: 8.96 },
-  { id: "brass", name: "Commercial Brass", density: 8.50 },
+export const materialList: MaterialOption[] = [
+  // Steels & Iron
+  { id: "iron", name: "Iron", density: 7.86, category: "Steels & Iron" },
+  { id: "ms", name: "Mild Steel / Carbon Steel (IS:2062)", density: 7.85, category: "Steels & Iron" },
+  { id: "ss", name: "Stainless Steel", density: 7.95, category: "Steels & Iron" },
+  { id: "castiron", name: "Cast iron", density: 7.20, category: "Steels & Iron" },
+  { id: "gi", name: "Galvanized Steel / GI", density: 7.85, category: "Steels & Iron" },
+
+  // Aluminium Alloys
+  { id: "al", name: "Aluminum", density: 2.70, category: "Aluminium" },
+  { id: "al6061", name: "6061 Aluminum (AlMg1SiCu)", density: 2.70, category: "Aluminium" },
+  { id: "al7005", name: "7005 Aluminum (AlZn4,5Mg1,5Mn)", density: 2.80, category: "Aluminium" },
+  { id: "al7020", name: "7020 Aluminum (AlZn4,5Mg1)", density: 2.80, category: "Aluminium" },
+  { id: "al7075", name: "7075 Aluminum (AlZn5,5MgCu)", density: 2.80, category: "Aluminium" },
+  { id: "duralumin", name: "Duralumin", density: 2.80, category: "Aluminium" },
+
+  // Copper & Brass
+  { id: "copper", name: "Copper", density: 8.96, category: "Copper & Brass" },
+  { id: "brass", name: "Brass", density: 8.73, category: "Copper & Brass" },
+  { id: "bronze", name: "Bronze", density: 8.80, category: "Copper & Brass" },
+  { id: "nickel", name: "Nickel", density: 8.35, category: "Copper & Brass" },
+  { id: "nichrome", name: "Nichrome", density: 8.30, category: "Copper & Brass" },
+
+  // Special & Heavy Metals
+  { id: "zinc", name: "Zinc", density: 7.10, category: "Special Metals" },
+  { id: "chrome", name: "Chrome", density: 7.10, category: "Special Metals" },
+  { id: "tin", name: "Tin", density: 7.30, category: "Special Metals" },
+  { id: "titanium", name: "Titanium", density: 4.60, category: "Special Metals" },
+  { id: "plumbum", name: "Plumbum", density: 11.30, category: "Special Metals" },
+  { id: "silver", name: "Silver", density: 10.50, category: "Special Metals" },
+  { id: "gold", name: "Gold", density: 19.30, category: "Special Metals" },
+  { id: "platinum", name: "Platinum", density: 21.45, category: "Special Metals" },
+  { id: "skandium", name: "Skandium", density: 2.80, category: "Special Metals" },
+  { id: "magnesium", name: "Magnesium", density: 1.74, category: "Special Metals" },
+
+  // Polymers & Non-Metals
+  { id: "teflon", name: "Teflon", density: 2.25, category: "Polymers & Non-Metals" },
+  { id: "paronite", name: "Paronite", density: 1.80, category: "Polymers & Non-Metals" },
+  { id: "carbon", name: "Carbon", density: 1.70, category: "Polymers & Non-Metals" },
+  { id: "delrin", name: "Delrin", density: 1.42, category: "Polymers & Non-Metals" },
+  { id: "pom", name: "Polyoxymethylene", density: 1.41, category: "Polymers & Non-Metals" },
+  { id: "fiber", name: "Fiber", density: 1.40, category: "Polymers & Non-Metals" },
+  { id: "polyacetal", name: "Polyacetal - pom", density: 1.35, category: "Polymers & Non-Metals" },
+  { id: "textolite", name: "Textolite", density: 1.35, category: "Polymers & Non-Metals" },
+  { id: "kestamid", name: "Kestamid", density: 1.20, category: "Polymers & Non-Metals" },
+  { id: "polyamide", name: "Polyamide", density: 1.20, category: "Polymers & Non-Metals" },
+  { id: "polietilen", name: "Polietilen", density: 1.20, category: "Polymers & Non-Metals" },
+  { id: "poliemit", name: "Poliemit", density: 1.20, category: "Polymers & Non-Metals" },
+  { id: "caprolon", name: "Caprolon (PA 6)", density: 1.15, category: "Polymers & Non-Metals" },
+  { id: "alpolen", name: "Alpolen", density: 0.96, category: "Polymers & Non-Metals" },
 ];
 
 // --- STANDARD IS:1239 / IS:3589 PIPE SCHEDULE ---
@@ -114,13 +169,23 @@ interface BomItem {
 }
 
 export default function PipeSchedulesMatrix() {
-  // Current Profile Selection (matching wcalcul top icon bar)
+  // Current Profile Selection & Category Filter
   const [selectedProfile, setSelectedProfile] = useState<ProfileShapeType>("profile");
+  const [profileCategoryFilter, setProfileCategoryFilter] = useState<"all" | "tubes" | "solids" | "structural" | "plates">("all");
 
-  // Material selection
+  // Material selection & Modal state (40+ Materials Library)
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>("ms");
-  const activeMaterial = materialList.find((m) => m.id === selectedMaterialId) || materialList[0];
-  const rho = activeMaterial.density; // in g/cm³
+  const [isCustomDensity, setIsCustomDensity] = useState<boolean>(false);
+  const [customDensityValue, setCustomDensityValue] = useState<number>(7.85);
+  const [showMaterialModal, setShowMaterialModal] = useState<boolean>(false);
+  const [materialSearchQuery, setMaterialSearchQuery] = useState<string>("");
+  const [selectedMaterialCategory, setSelectedMaterialCategory] = useState<MaterialCategory>("All");
+
+  const activeMaterial = materialList.find((m) => m.id === selectedMaterialId) || materialList[1];
+  const rho = isCustomDensity ? customDensityValue : activeMaterial.density;
+  const currentMaterialLabel = isCustomDensity
+    ? `Custom Density (${customDensityValue} g/cm³)`
+    : `${activeMaterial.name} (${activeMaterial.density} g/cm³)`;
 
   // 1. PROFILE (RECTANGULAR & SQUARE HOLLOW TUBE)
   const [tubeWidth, setTubeWidth] = useState<number>(100);
@@ -453,7 +518,7 @@ export default function PipeSchedulesMatrix() {
 
   const primaryPhone = company.phones[0] || "9871936847";
   const shareText = `*SGE Universal Metal & Structural Steel Schedule*
-• *Material:* ${activeMaterial.name} (Density: ${rho} g/cm³)
+• *Material:* ${currentMaterialLabel}
 • *Active Shape:* ${selectedProfile.toUpperCase()} (${currentKgM.toFixed(2)} kg/m) -> Total: ${(currentTotalKg / 1000).toFixed(2)} MT
 ${bomList.length > 0 ? `\n*Consolidated BOM Schedule (${bomList.length} Items):*\n` + bomList.map((item, idx) => `${idx + 1}. [${item.category}] ${item.description} × ${item.quantity} -> ${item.totalWeightKg.toFixed(1)} kg`).join("\n") + `\n\n*Grand Total Schedule Tonnage:* ${bomTotalTonnage.toFixed(2)} Metric Tonnes` : ""}
 
@@ -461,110 +526,178 @@ Please quote official supply rate and dispatch schedule.`;
 
   const waUrl = `https://wa.me/91${primaryPhone}?text=${encodeURIComponent(shareText)}`;
 
-  // PROFILE ICON BAR CONFIGURATION (Directly matching user screenshot)
-  const profileNavItems: { id: ProfileShapeType; label: string; svgIcon: React.ReactNode }[] = [
+  // Filter materials for modal
+  const filteredMaterials = materialList.filter((m) => {
+    const matchesCategory = selectedMaterialCategory === "All" || m.category === selectedMaterialCategory;
+    const matchesSearch =
+      materialSearchQuery.trim() === "" ||
+      m.name.toLowerCase().includes(materialSearchQuery.toLowerCase().trim()) ||
+      m.density.toString().includes(materialSearchQuery.trim());
+    return matchesCategory && matchesSearch;
+  });
+
+  // TECHNICAL CAD PROFILE SPECIFICATIONS (Original SGE Engineering Design)
+  const profileList: {
+    id: ProfileShapeType;
+    label: string;
+    subLabel: string;
+    standardCode: string;
+    group: "tubes" | "solids" | "structural" | "plates";
+    technicalSvg: React.ReactNode;
+  }[] = [
     {
       id: "profile",
-      label: "Profile",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <rect x="7" y="8" width="10" height="8" rx="1" strokeWidth="1.5" />
+      label: "Hollow Section",
+      subLabel: "Rectangular / Square (RHS/SHS)",
+      standardCode: "IS:4923",
+      group: "tubes",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="6" width="24" height="20" rx="3" stroke="currentColor" strokeWidth="2.2" />
+          <rect x="9" y="10" width="14" height="12" rx="1.5" stroke="currentColor" strokeWidth="1.8" strokeDasharray="2 1" />
+          <line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" strokeWidth="1.2" />
+          <line x1="2" y1="16" x2="4" y2="16" stroke="currentColor" strokeWidth="1.2" />
         </svg>
       ),
     },
     {
       id: "pipe",
-      label: "Pipe",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="12" cy="12" r="5" strokeWidth="1.5" />
+      label: "Pipe / Tube",
+      subLabel: "Circular Hollow (CHS)",
+      standardCode: "IS:1239 / 3589",
+      group: "tubes",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="2.2" />
+          <circle cx="16" cy="16" r="7" stroke="currentColor" strokeWidth="1.8" strokeDasharray="2 1" />
+          <line x1="16" y1="1" x2="16" y2="4" stroke="currentColor" strokeWidth="1.2" />
+          <line x1="16" y1="28" x2="16" y2="31" stroke="currentColor" strokeWidth="1.2" />
         </svg>
       ),
     },
     {
       id: "round",
-      label: "Round",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="12" cy="12" r="8" />
+      label: "Round Bar",
+      subLabel: "Solid Circular Rod",
+      standardCode: "IS:2062",
+      group: "solids",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="11" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="2.2" />
+          <line x1="8" y1="8" x2="24" y2="24" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2 2" />
+          <circle cx="16" cy="16" r="2.5" fill="currentColor" />
         </svg>
       ),
     },
     {
       id: "hexagonal",
       label: "Hexagonal",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5" />
+      subLabel: "Solid Hex Bar (A/F)",
+      standardCode: "DIN 176",
+      group: "solids",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <polygon points="16 4 27 10 27 22 16 28 5 22 5 10" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="2.2" />
+          <line x1="5" y1="16" x2="27" y2="16" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 2" />
         </svg>
       ),
     },
     {
       id: "square",
-      label: "Square",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <rect x="5" y="5" width="14" height="14" rx="1" />
+      label: "Square Bar",
+      subLabel: "Solid Square Rod",
+      standardCode: "IS:2062",
+      group: "solids",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <rect x="6" y="6" width="20" height="20" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="2.2" />
+          <line x1="6" y1="26" x2="26" y2="6" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 2" />
         </svg>
       ),
     },
     {
       id: "angle",
       label: "MS Angle",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M4 4h5v11h11v5H4z" />
+      subLabel: "L-Profile Equal / Unequal",
+      standardCode: "IS:808",
+      group: "structural",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <path d="M6 5v21h20v-6H12V5H6z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+          <line x1="6" y1="2" x2="12" y2="2" stroke="currentColor" strokeWidth="1.2" />
         </svg>
       ),
     },
     {
       id: "channel",
-      label: "U Profile",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M4 4h5v11h6V4h5v16H4z" />
+      label: "U Channel",
+      subLabel: "ISMC Channel Section",
+      standardCode: "IS:808",
+      group: "structural",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <path d="M5 5v22h22v-6H11V11h16V5H5z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
         </svg>
       ),
     },
     {
       id: "ibeam",
-      label: "I/H Profile",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M4 4h16v4h-5.5v8H20v4H4v-4h5.5V8H4z" />
+      label: "I/H Beam",
+      subLabel: "ISMB / Joist Section",
+      standardCode: "IS:808",
+      group: "structural",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <path d="M6 5h20v5h-7v12h7v5H6v-5h7V10H6V5z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
         </svg>
       ),
     },
     {
       id: "tprofile",
       label: "T Profile",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M4 4h16v5h-5.5v11h-5V9H4z" />
+      subLabel: "Structural Tee Bar",
+      standardCode: "IS:1173",
+      group: "structural",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <path d="M5 5h22v6h-8v16h-6V11H5V5z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
         </svg>
       ),
     },
     {
       id: "zsection",
       label: "Z Profile",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <path d="M5 9V4h7v16h7v-5" />
+      subLabel: "Cold-Formed Z Purlin",
+      standardCode: "IS:801",
+      group: "structural",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <path d="M7 11V6h11v20h11v-5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M7 11h3" stroke="currentColor" strokeWidth="2" />
+          <path d="M26 21h3" stroke="currentColor" strokeWidth="2" />
         </svg>
       ),
     },
     {
       id: "sheet",
       label: "Sheet Metal",
-      svgIcon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <rect x="2" y="9" width="20" height="6" rx="1" />
+      subLabel: "Plate & Checkered Steel",
+      standardCode: "IS:2062",
+      group: "plates",
+      technicalSvg: (
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="10" width="24" height="12" rx="2" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="2.2" />
+          <line x1="8" y1="13" x2="12" y2="19" stroke="currentColor" strokeWidth="1.5" />
+          <line x1="14" y1="13" x2="18" y2="19" stroke="currentColor" strokeWidth="1.5" />
+          <line x1="20" y1="13" x2="24" y2="19" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       ),
     },
   ];
+
+  const displayedProfiles = profileList.filter(
+    (p) => profileCategoryFilter === "all" || p.group === profileCategoryFilter
+  );
 
   return (
     <div
@@ -606,7 +739,7 @@ Please quote official supply rate and dispatch schedule.`;
               marginBottom: "0.4rem",
             }}
           >
-            <Box size={13} /> Complete Metal Weight Calculator Suite
+            <Box size={13} /> SGE Universal Engineering Suite
           </span>
           <h2
             style={{
@@ -619,37 +752,12 @@ Please quote official supply rate and dispatch schedule.`;
             Structural Steel &amp; Metal Weight Calculator
           </h2>
           <p style={{ margin: "0.35rem 0 0", fontSize: "0.86rem", color: "#cbd5e1" }}>
-            Select any cross-section profile below to compute unit weight (kg/m), total tonnage, surface area, and interactive 3D CAD dimensions.
+            Parametric calculation of unit weight (kg/m), total tonnage, surface area, and interactive 3D CAD dimensions across 40+ materials.
           </p>
         </div>
 
-        {/* Material Density Selector & WhatsApp */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-          <div>
-            <label style={{ display: "block", fontSize: "0.7rem", color: "#94a3b8", textTransform: "uppercase", fontWeight: 700 }}>
-              Select Metal Alloy
-            </label>
-            <select
-              value={selectedMaterialId}
-              onChange={(e) => setSelectedMaterialId(e.target.value)}
-              style={{
-                backgroundColor: "#1e293b",
-                color: "#ffffff",
-                border: "1px solid rgba(255,255,255,0.2)",
-                padding: "0.45rem 0.75rem",
-                borderRadius: "6px",
-                fontSize: "0.82rem",
-                fontWeight: 600,
-              }}
-            >
-              {materialList.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.density} g/cm³)
-                </option>
-              ))}
-            </select>
-          </div>
-
+        {/* WhatsApp RFQ Quote Button */}
+        <div>
           <a
             href={waUrl}
             target="_blank"
@@ -660,30 +768,75 @@ Please quote official supply rate and dispatch schedule.`;
               gap: "0.45rem",
               backgroundColor: "#25D366",
               color: "#ffffff",
-              padding: "0.55rem 1rem",
+              padding: "0.6rem 1.1rem",
               borderRadius: "8px",
-              fontSize: "0.82rem",
+              fontSize: "0.84rem",
               fontWeight: 700,
               textDecoration: "none",
             }}
           >
-            <Send size={13} /> Share Schedule →
+            <Send size={14} /> Send RFQ to WhatsApp →
           </a>
         </div>
       </div>
 
-      {/* ICONIC PROFILE HORIZONTAL NAVIGATION BAR (Exactly matching user screenshot) */}
+      {/* SGE TECHNICAL PROFILE SWITCHBOARD HEADER WITH CATEGORY TABS */}
+      <div style={{ backgroundColor: "#0f172a", borderBottom: "1px solid rgba(255,255,255,0.12)", padding: "0.85rem 1.5rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+            <span style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "#94a3b8" }}>
+              Filter Profiles:
+            </span>
+            <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+              {[
+                { id: "all", label: "All Profiles (11)" },
+                { id: "tubes", label: "Tubes & Pipes" },
+                { id: "solids", label: "Solid Bars" },
+                { id: "structural", label: "Structural Steel" },
+                { id: "plates", label: "Plates & Sheets" },
+              ].map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setProfileCategoryFilter(cat.id as any)}
+                  style={{
+                    padding: "0.3rem 0.65rem",
+                    borderRadius: "6px",
+                    border: "1px solid",
+                    borderColor: profileCategoryFilter === cat.id ? "var(--brand)" : "rgba(255,255,255,0.15)",
+                    backgroundColor: profileCategoryFilter === cat.id ? "var(--brand)" : "rgba(255,255,255,0.05)",
+                    color: "#ffffff",
+                    fontSize: "0.74rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
+            Showing <strong>{displayedProfiles.length}</strong> cross-sections
+          </span>
+        </div>
+      </div>
+
+      {/* SGE TECHNICAL CAD PROFILE SWITCHBOARD (Bespoke modern engineering cards) */}
       <div
         style={{
-          display: "flex",
-          backgroundColor: "#0d53c5", // SGE / wCalcul blue navbar
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))",
+          gap: "0.6rem",
+          padding: "1rem 1.25rem",
+          backgroundColor: "#f8fafc",
+          borderBottom: "1px solid var(--line)",
           overflowX: "auto",
-          padding: "0.35rem 0.5rem",
-          gap: "2px",
-          borderBottom: "2px solid #083c91",
         }}
       >
-        {profileNavItems.map((item) => {
+        {displayedProfiles.map((item) => {
           const isSelected = selectedProfile === item.id;
           return (
             <button
@@ -691,33 +844,388 @@ Please quote official supply rate and dispatch schedule.`;
               type="button"
               onClick={() => setSelectedProfile(item.id)}
               style={{
-                flex: 1,
-                minWidth: "85px",
-                padding: "0.6rem 0.5rem",
+                position: "relative",
+                padding: "0.75rem 0.6rem",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                justifyContent: "center",
-                gap: "0.35rem",
-                border: 0,
-                borderRadius: "6px",
-                backgroundColor: isSelected ? "#e11d48" : "transparent", // Active highlighted crimson/pink
-                color: "#ffffff",
-                cursor: "pointer",
-                transition: "all 0.15s ease",
                 textAlign: "center",
+                gap: "0.4rem",
+                borderRadius: "10px",
+                border: isSelected ? "2px solid var(--brand)" : "1px solid #cbd5e1",
+                backgroundColor: isSelected ? "var(--navy)" : "#ffffff",
+                color: isSelected ? "#ffffff" : "#0f172a",
+                boxShadow: isSelected
+                  ? "0 8px 18px rgba(200,24,29,0.22)"
+                  : "0 2px 5px rgba(0,0,0,0.03)",
+                cursor: "pointer",
+                transition: "all 0.18s cubic-bezier(0.4, 0, 0.2, 1)",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {item.svgIcon}
-              </div>
-              <span style={{ fontSize: "0.74rem", fontWeight: isSelected ? 800 : 600, whiteSpace: "nowrap" }}>
-                {item.label}
+              {/* Standard Code Tag */}
+              <span
+                style={{
+                  fontSize: "0.62rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.03em",
+                  padding: "0.15rem 0.4rem",
+                  borderRadius: "3px",
+                  backgroundColor: isSelected ? "rgba(200,24,29,0.9)" : "#e2e8f0",
+                  color: isSelected ? "#ffffff" : "#475569",
+                  alignSelf: "flex-end",
+                  marginBottom: "-0.2rem",
+                }}
+              >
+                {item.standardCode}
               </span>
+
+              {/* Technical Drawing SVG */}
+              <div
+                style={{
+                  color: isSelected ? "#ffffff" : "var(--navy)",
+                  margin: "0.15rem 0",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {item.technicalSvg}
+              </div>
+
+              {/* Profile Title & Sub-Label */}
+              <div>
+                <strong style={{ fontSize: "0.82rem", display: "block", lineHeight: 1.2 }}>
+                  {item.label}
+                </strong>
+                <span
+                  style={{
+                    fontSize: "0.66rem",
+                    color: isSelected ? "#cbd5e1" : "#64748b",
+                    display: "block",
+                    marginTop: "0.2rem",
+                    lineHeight: 1.1,
+                  }}
+                >
+                  {item.subLabel}
+                </span>
+              </div>
+
+              {/* Active Selection Pin Indicator */}
+              {isSelected && (
+                <span
+                  style={{
+                    position: "absolute",
+                    top: "6px",
+                    left: "6px",
+                    width: "7px",
+                    height: "7px",
+                    borderRadius: "50%",
+                    backgroundColor: "var(--brand)",
+                  }}
+                />
+              )}
             </button>
           );
         })}
       </div>
+
+      {/* ACTIVE MATERIAL & DENSITY SPECIFICATION COMMAND BAR */}
+      <div
+        style={{
+          padding: "0.9rem 1.5rem",
+          backgroundColor: "#ffffff",
+          borderBottom: "1px solid var(--line)",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "1rem",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div
+            style={{
+              width: "36px",
+              height: "36px",
+              borderRadius: "8px",
+              backgroundColor: "rgba(200,24,29,0.1)",
+              color: "var(--brand)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Scale size={18} />
+          </div>
+          <div>
+            <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em", display: "block" }}>
+              Active Material &amp; Density
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+              <strong style={{ fontSize: "0.95rem", color: "var(--navy)" }}>
+                {currentMaterialLabel}
+              </strong>
+              <span
+                style={{
+                  fontSize: "0.74rem",
+                  fontWeight: 700,
+                  backgroundColor: "#f1f5f9",
+                  color: "#334155",
+                  padding: "0.15rem 0.5rem",
+                  borderRadius: "4px",
+                }}
+              >
+                {(rho * 1000).toLocaleString()} kg/m³
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Change Material Button */}
+        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+          <button
+            type="button"
+            onClick={() => setShowMaterialModal(true)}
+            style={{
+              padding: "0.55rem 1rem",
+              borderRadius: "8px",
+              border: "1px solid var(--navy)",
+              backgroundColor: "#ffffff",
+              color: "var(--navy)",
+              fontSize: "0.82rem",
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.45rem",
+              transition: "all 0.15s ease",
+            }}
+          >
+            <Sliders size={14} /> Change Material (40+ Library)
+          </button>
+        </div>
+      </div>
+
+      {/* MATERIAL SPECIFICATION MODAL (Directly matching user screenshots) */}
+      {showMaterialModal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(11, 19, 43, 0.65)",
+            backdropFilter: "blur(4px)",
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "1rem",
+          }}
+          onClick={() => setShowMaterialModal(false)}
+        >
+          <div
+            style={{
+              backgroundColor: "#ffffff",
+              borderRadius: "14px",
+              boxShadow: "0 20px 48px rgba(0,0,0,0.25)",
+              maxWidth: "540px",
+              width: "100%",
+              maxHeight: "88vh",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header (Matching user screenshot style) */}
+            <div
+              style={{
+                backgroundColor: "#2563eb",
+                color: "#ffffff",
+                padding: "0.85rem 1.25rem",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                fontWeight: 700,
+                fontSize: "1rem",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", width: "calc(100% - 32px)", paddingRight: "1rem" }}>
+                <span>Material</span>
+                <span>Density</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMaterialModal(false)}
+                style={{
+                  backgroundColor: "rgba(220, 38, 38, 0.9)",
+                  border: 0,
+                  color: "#ffffff",
+                  width: "26px",
+                  height: "26px",
+                  borderRadius: "4px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Search & Category Filter */}
+            <div style={{ padding: "0.75rem 1.25rem", borderBottom: "1px solid #e2e8f0", backgroundColor: "#f8fafc" }}>
+              <div style={{ position: "relative", marginBottom: "0.6rem" }}>
+                <Search size={15} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }} />
+                <input
+                  type="text"
+                  placeholder="Search material or alloy (e.g. 6061, Brass, Zinc, Delrin)..."
+                  value={materialSearchQuery}
+                  onChange={(e) => setMaterialSearchQuery(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "0.5rem 0.75rem 0.5rem 2.1rem",
+                    borderRadius: "6px",
+                    border: "1px solid #cbd5e1",
+                    fontSize: "0.85rem",
+                    outline: "none",
+                  }}
+                />
+              </div>
+
+              {/* Category Pills */}
+              <div style={{ display: "flex", gap: "0.4rem", overflowX: "auto", paddingBottom: "2px" }}>
+                {(["All", "Steels & Iron", "Aluminium", "Copper & Brass", "Special Metals", "Polymers & Non-Metals"] as MaterialCategory[]).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedMaterialCategory(cat)}
+                    style={{
+                      padding: "0.25rem 0.55rem",
+                      borderRadius: "12px",
+                      border: "1px solid",
+                      borderColor: selectedMaterialCategory === cat ? "var(--brand)" : "#cbd5e1",
+                      backgroundColor: selectedMaterialCategory === cat ? "rgba(200,24,29,0.1)" : "#ffffff",
+                      color: selectedMaterialCategory === cat ? "var(--brand)" : "#475569",
+                      fontSize: "0.72rem",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Scrollable Material List (Matching user screenshot list & yellow active highlight) */}
+            <div style={{ overflowY: "auto", flex: 1 }}>
+              {filteredMaterials.map((mat) => {
+                const isSelected = !isCustomDensity && selectedMaterialId === mat.id;
+                return (
+                  <div
+                    key={mat.id}
+                    onClick={() => {
+                      setSelectedMaterialId(mat.id);
+                      setIsCustomDensity(false);
+                      setShowMaterialModal(false);
+                    }}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "0.7rem 1.25rem",
+                      borderBottom: "1px solid #f1f5f9",
+                      backgroundColor: isSelected ? "#fef3c7" : "transparent",
+                      cursor: "pointer",
+                      transition: "background-color 0.15s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isSelected) e.currentTarget.style.backgroundColor = "#f8fafc";
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isSelected) e.currentTarget.style.backgroundColor = "transparent";
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                      <span style={{ fontSize: "0.88rem", fontWeight: isSelected ? 700 : 500, color: "#1e293b" }}>
+                        {mat.name}
+                      </span>
+                      {isSelected && <Check size={16} color="#d97706" strokeWidth={3} />}
+                    </div>
+                    <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "#334155" }}>
+                      {mat.density}
+                    </span>
+                  </div>
+                );
+              })}
+
+              {filteredMaterials.length === 0 && (
+                <div style={{ padding: "2rem", textAlign: "center", color: "#94a3b8", fontSize: "0.85rem" }}>
+                  No materials match "{materialSearchQuery}". You can enter a custom density below.
+                </div>
+              )}
+            </div>
+
+            {/* Custom Density Input Footer */}
+            <div style={{ padding: "0.85rem 1.25rem", borderTop: "2px solid #e2e8f0", backgroundColor: "#f8fafc" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.82rem", fontWeight: 700, color: "#1e293b", cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={isCustomDensity}
+                    onChange={(e) => setIsCustomDensity(e.target.checked)}
+                  />
+                  Use Custom Density:
+                </label>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.1"
+                    max="30"
+                    disabled={!isCustomDensity}
+                    value={customDensityValue}
+                    onChange={(e) => setCustomDensityValue(Math.max(0.1, Number(e.target.value)))}
+                    style={{
+                      width: "90px",
+                      padding: "0.35rem 0.5rem",
+                      borderRadius: "6px",
+                      border: "1px solid #cbd5e1",
+                      fontSize: "0.85rem",
+                      fontWeight: 700,
+                      backgroundColor: isCustomDensity ? "#ffffff" : "#f1f5f9",
+                    }}
+                  />
+                  <span style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: 600 }}>g/cm³</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isCustomDensity) setShowMaterialModal(false);
+                    }}
+                    style={{
+                      padding: "0.4rem 0.8rem",
+                      backgroundColor: isCustomDensity ? "var(--brand)" : "#94a3b8",
+                      color: "#ffffff",
+                      border: 0,
+                      borderRadius: "6px",
+                      fontSize: "0.8rem",
+                      fontWeight: 700,
+                      cursor: isCustomDensity ? "pointer" : "not-allowed",
+                    }}
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* PROFILE CALCULATION & 3D WORKSPACE */}
       <div style={{ padding: "2rem" }}>
@@ -1633,7 +2141,7 @@ Please quote official supply rate and dispatch schedule.`;
                   onClick={() =>
                     addItemToBom(
                       selectedProfile.toUpperCase(),
-                      `${selectedProfile.toUpperCase()} Section (${activeMaterial.name})`,
+                      `${selectedProfile.toUpperCase()} Section (${currentMaterialLabel})`,
                       1,
                       currentTotalKg
                     )
@@ -1664,7 +2172,7 @@ Please quote official supply rate and dispatch schedule.`;
           <div>
             <Pipe3DVisualizer
               viewMode={selectedProfile}
-              materialName={activeMaterial.name}
+              materialName={currentMaterialLabel}
               dim1={current3dDim1}
               dim2={current3dDim2}
               dim3={current3dDim3}
