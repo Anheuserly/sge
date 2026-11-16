@@ -1,0 +1,162 @@
+ebook:
+  slug: ht-cable-hipot-testing-fault-location
+  number: 11
+  title: HT Cable Hi-Pot Testing & Fault Location
+  subtitle: Safe Procedures for 11 kV Underground Cables
+  level: Advanced
+  edition: 1st Edition, 2026
+  accent_color: '#4338CA'
+  language: English with Hindi (Hinglish) glossary and callouts
+  target_pages: 24
+source_inspiration:
+  channel: Anil Saini Fire Academy (@AnilSainiFireAcademy)
+  videos:
+    - हाईपॉट टेस्ट कैसे करें? | How to Perform Hipot Test on 11KV Underground Cable
+    - बिना खुदाई किए HT Cable Fault कैसे पता करें? ⚡ HT Cable Hi-Pot Test Step-by-Step
+audience:
+  - High-voltage testing & commissioning engineers managing 11 kV / 33 kV feeders
+  - Substation maintenance teams locating underground cable faults without blind excavation
+  - Electrical safety officers enforcing LOTO and Permit-to-Work protocols
+objective: >-
+  Provide a strict, safety-first procedure manual for 11 kV XLPE underground cable inspection, IR/megger
+  testing, VLF 0.1 Hz vs DC Hi-Pot debate, sheath testing, step-by-step energisation safety, TDR pre-location,
+  acoustic thumper pinpointing, and step-voltage sheath fault finding.
+tone_and_style:
+  - Uncompromising HV life-safety discipline ('lethal stored capacitive charge, earth before touch')
+  - >-
+    Explains modern preference for VLF AC over DC Hi-Pot on XLPE insulation without giving rigid unauthorised
+    test voltages
+  - Structured checklists for Permit-to-Work, isolation, and post-test discharge
+cover_direction:
+  concept: 'Deep indigo-violet HV test pulse and TDR waveform lines on navy #0B132B'
+  imagery: Underground XLPE trench cross-section and reflection vector lines
+  typography: High-precision industrial sans-serif with warning accents
+  colour_notes: 'Navy #0B132B canvas, High-Voltage Indigo #4338CA bar'
+chapter_plan:
+  - chapter: 1
+    title: 'Chapter 1: 11 kV XLPE Underground Cable Anatomy & Failure Mechanisms'
+    goal: Understand conductor/insulation screens, metallic tape, armour, water treeing, and joint defects.
+    must_include:
+      - XLPE layer function table
+      - Common failure root causes
+  - chapter: 2
+    title: 'Chapter 2: Mandatory Pre-Test HV Safety, Permits, LOTO & Earthing'
+    goal: Enforce dual isolation, barricade perimeter, both-end clearance, earthing rods, and PPE.
+    must_include:
+      - Permit-to-Work checklist
+      - Stored capacitive charge warning
+  - chapter: 3
+    title: 'Chapter 3: Diagnostic Tests: IR (Megger), VLF 0.1 Hz AC vs DC Hi-Pot & Sheath Test'
+    goal: >-
+      Explain why utilities prefer VLF for XLPE over destructive DC on aged cables, and how to look up test
+      voltages safely.
+    must_include:
+      - Test method comparison table
+      - Method to confirm test kV from Uo/U & DISCOM rules
+  - chapter: 4
+    title: 'Chapter 4: Step-by-Step Hi-Pot / Withstand Test Execution & Post-Test Discharge'
+    goal: Walk through pre-IR, guard connections, step ramp, leakage logging, discharge stick, and post-IR.
+    must_include:
+      - Step-by-step test procedure
+      - Leakage trend interpretation table
+  - chapter: 5
+    title: 'Chapter 5: Cable Fault Classification (Open, Short, High-Resistance & Sheath)'
+    goal: Diagnose fault resistance before picking pre-location instruments.
+    must_include:
+      - Fault type multimeter/IR signature table
+  - chapter: 6
+    title: 'Chapter 6: Pre-Location Without Digging: TDR, Arc Reflection & Murray Loop'
+    goal: Explain Time Domain Reflectometry pulse reflection and velocity of propagation arithmetic.
+    must_include:
+      - 'Worked example 1: TDR fault distance calculation'
+      - TDR interpretation notes
+  - chapter: 7
+    title: 'Chapter 7: Acoustic Pinpointing (Thumper), Surge Generator & Route Tracing'
+    goal: Combine magnetic cable-route locator with acoustic surface listening to dig a single pit.
+    must_include:
+      - Thumper safety cautions
+      - 'Worked example 2: Fault depth/route offset verification'
+  - chapter: 8
+    title: 'Chapter 8: Step-Voltage Sheath Fault Location & Post-Joint Re-Testing'
+    goal: Pinpoint PVC outer-jacket cuts, repair cleanly, perform heat-shrink/cold-shrink jointing, and re-test.
+    must_include:
+      - Post-repair test checklist
+      - 'Worked example 3: Capacitive charging current estimation'
+  - chapter: 9
+    title: 'Chapter 9: HT Test Record Templates, Instrument Calibration & Excavation Planning'
+    goal: Provide ready-to-copy HV test logs, permit forms, and downtime/savings planning.
+    must_include:
+      - 11 kV Permit-to-Work template
+      - Hi-Pot & TDR log sheet
+  - chapter: 10
+    title: 'Chapter 10: Safety Cheat Sheet, FAQ & Bilingual HV Testing Glossary'
+    goal: Consolidate fatal hazards, answer 12 HV testing FAQs, and map 26+ Hinglish terms.
+    must_include:
+      - 12 FAQs
+      - 26+ term glossary
+required_elements:
+  - YAML front matter (summary, audience, 6 what_you_learn bullets)
+  - 10 to 12 structured chapters starting with H2 headings
+  - At least 1 Hinglish callout per chapter explaining field terminology in Roman script
+  - Note, Warning, Field Tip, Formula, and Worked Example callout blocks
+  - Checklists (- [ ]) and comparison/specification Markdown tables in every technical chapter
+  - At least 3 fully verified worked numerical examples with step-by-step SI arithmetic
+  - Quick-Reference Cheat Sheet chapter
+  - Field Forms and Inspection Templates chapter with copyable blank tables
+  - FAQ chapter (10+ real site questions)
+  - Hindi-English Glossary table (25+ technical terms)
+accuracy_rules:
+  - >-
+    Cite standards by document name only (e.g., National Building Code of India 2016 Part 4, IS 2190, IS 3844,
+    IS 15105, IS 2189, NFPA 13/14/20/72/2001, IS 732, IS 7098, IS 3043, IEC 60364, IEC 60909, IEC 61439, IEC
+    60502). Never invent clause or table numbers.
+  - >-
+    Mark variable parameters as 'typical — confirm against the current edition, manufacturer data sheet, and
+    local Fire Service / DISCOM rules'.
+  - Label every numerical worked example as illustrative and re-verify arithmetic independently.
+  - >-
+    Include explicit Permit-to-Work, LOTO, PPE, and 'qualified person only' notices on safety-critical tasks
+    (electrical testing, live circuits, HT work, gas release, pump-room servicing).
+  - >-
+    No medical, legal, or financial advice; no competitor mentions; use neutral attribution to Anil Saini Fire
+    Academy as topic inspiration.
+  - >-
+    Use Roman-script Hindi/Hinglish in glossary and callouts so PDF fonts render cleanly without Devanagari
+    glyph issues.
+worked_examples:
+  - title: TDR fault distance calculation from reflection pulse
+    inputs: >-
+      Two-way travel time t = 4.62 microseconds, assumed XLPE velocity factor V/2 = 86 m/microsecond (v = 172
+      m/us)
+    method: Distance d = (v * t) / 2
+    result: 397.3 m from sending end (account for cable slack/coils in pits)
+  - title: Capacitive charging current estimation during VLF 0.1 Hz test
+    inputs: Cable C = 0.25 uF/km, Length = 0.8 km (0.20 uF total), f = 0.1 Hz, Vrms = 19 kV
+    method: Ic = 2 * pi * f * C_total * V
+    result: ~2.39 mA charging current (shows why VLF needs far smaller power unit than 50 Hz)
+  - title: TDR vs blind trenching excavation comparison (illustrative)
+    inputs: 600 m feeder under concrete road; pre-location reduces search zone to +/- 2 m
+    method: Single targeted joint pit vs sequential cut-and-check
+    result: Massive time and civil restoration savings cleanly documented
+sales_positioning:
+  headline: >-
+    Locate 11 kV underground cable faults cleanly without digging up an entire facility — with zero safety
+    shortcuts.
+  value_props:
+    - Teaches modern VLF 0.1 Hz vs DC Hi-Pot testing safely without inventing test voltages
+    - Shows exact TDR pulse arithmetic and acoustic thumper pinpointing sequence
+    - Includes printable HV Permit-to-Work, LOTO, and Cable Test Certificates
+  ideal_buyer: Substation engineers, HV testing agencies, industrial electrical heads
+  bundle_with:
+    - cable-sizing-lt-panel-short-circuit-guide
+    - site-engineer-calculation-handbook
+  upsell_services:
+    - 11 kV / 33 kV Substation AMC, Hi-Pot Testing & Cable Jointing
+    - Underground Fault Location Dispatch Service
+second_edition_roadmap:
+  - Add Tan Delta and Partial Discharge (PD) predictive cable diagnostics
+  - Include RMU SF6/Vacuum breaker interlock verification
+regeneration_instructions: >-
+  Write an advanced 10-chapter manual on 11 kV XLPE underground cable Hi-Pot/VLF testing and TDR/acoustic
+  fault location without blind excavation, strongly framed around LOTO/permits, no fabricated fixed test kV
+  numbers, worked arithmetic, templates, FAQs, and Hinglish glossary.

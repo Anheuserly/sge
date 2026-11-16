@@ -20,6 +20,7 @@ const routes: RouteConfig[] = [
   { path: "/tools/basement-ventilation", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools/standards-codes", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools/pipe-schedules", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/ebooks", priority: 0.85, changeFrequency: "weekly" },
   { path: "/about", priority: 0.95, changeFrequency: "weekly" },
   { path: "/services", priority: 0.9, changeFrequency: "weekly" },
   { path: "/pricing", priority: 0.9, changeFrequency: "weekly" },

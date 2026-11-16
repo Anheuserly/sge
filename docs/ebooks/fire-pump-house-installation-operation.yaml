@@ -1,0 +1,158 @@
+ebook:
+  slug: fire-pump-house-installation-operation
+  number: 3
+  title: The Fire Pump House Manual
+  subtitle: Installation, Operation & Inspection of Main, Jockey and Diesel Pumps
+  level: Intermediate
+  edition: 1st Edition, 2026
+  accent_color: '#B45309'
+  language: English with Hindi (Hinglish) glossary and callouts
+  target_pages: 26
+source_inspiration:
+  channel: Anil Saini Fire Academy (@AnilSainiFireAcademy)
+  videos:
+    - Fire Pump Installation & Operation | Complete Step-by-Step Guide 🔥🚒 | Live Webinar
+    - Fire pumps installation as per NBC 2016| एनबीसी 2016 के अनुसार फायर पंपों की स्थापना
+    - Inspection of Old Fire Pump Room | Safety Check & Hidden Hazards 🚨
+audience:
+  - MEP site engineers supervising fire pump erection and alignment
+  - Facility managers and AMC technicians inspecting or operating existing pump houses
+  - Commissioning engineers running churn, rated, and 150% performance tests
+objective: >-
+  Serve as the definitive field manual for civil foundations, pump selection, flooded suction piping,
+  eccentric reducers, delivery manifolds, diesel engine auxiliaries, commissioning flow tests, weekly run
+  schedules, and auditing older pump rooms for hidden failures.
+tone_and_style:
+  - Hands-on, millwright-grade mechanical clarity
+  - >-
+    Emphasises physical inspection cues (eccentric reducer flat-on-top, alignment, battery health, packing
+    drip)
+  - Zero tolerance for blocked isolation valves or unsafe pump-room shortcuts
+cover_direction:
+  concept: 'Industrial amber-accented blueprint geometry on deep navy #0B132B'
+  imagery: Centrifugal manifold header and valve schematic line motif
+  typography: Strong block sans-serif header with amber accent bar
+  colour_notes: 'Navy #0B132B background, Industrial Amber #B45309 bar and badge'
+chapter_plan:
+  - chapter: 1
+    title: 'Chapter 1: Pump House Location, Civil Room & Inertia Base Foundations'
+    goal: Specify drainage, sump pump, headroom, ventilation, lighting, and concrete plinth curing.
+    must_include:
+      - Civil readiness checklist
+      - Minimum clearance table
+  - chapter: 2
+    title: 'Chapter 2: Fire Pump Types & Main / Standby / Jockey Duty Logic'
+    goal: Compare horizontal split-case, end-suction, vertical turbine, and diesel engine pumps.
+    must_include:
+      - Pump comparison table
+      - Duty & standby role matrix
+  - chapter: 3
+    title: 'Chapter 3: Suction Piping: Flooded Suction, Eccentric Reducers & Vortex Plates'
+    goal: Prevent air pockets and cavitation with correct suction geometry.
+    must_include:
+      - Suction installation checklist
+      - Air-pocket avoidance rules
+  - chapter: 4
+    title: 'Chapter 4: Delivery Header, NRV, Relief Valves & Flow Test Arrangement'
+    goal: Detail discharge manifold components, test header piping, and flowmeter loop.
+    must_include:
+      - Delivery header checklist
+      - Test-loop flow table
+  - chapter: 5
+    title: 'Chapter 5: Pump Erection, Grouting & Laser/Dial Coupling Alignment'
+    goal: Outline step-by-step mechanical installation, pipe strain relief, and coupling tolerances.
+    must_include:
+      - Erection sequence checklist
+      - Pipe strain warning
+  - chapter: 6
+    title: 'Chapter 6: Diesel Engine Systems: Fuel Day Tank, Batteries, Exhaust & Cooling'
+    goal: Detail dual battery chargers, 8-hour fuel reserve, jacket cooling, and heat exchanger loops.
+    must_include:
+      - Diesel readiness checklist
+      - Engine safety warning
+  - chapter: 7
+    title: 'Chapter 7: Commissioning & Pump Curve Testing (Churn, 100%, 150%)'
+    goal: Walk through hydrostatic manifold check, rotation test, and 3-point curve validation.
+    must_include:
+      - 'Worked example: pump kW & current'
+      - 3-point test table
+      - 'Worked example: curve pass check'
+  - chapter: 8
+    title: 'Chapter 8: Auditing an Old Fire Pump Room (Hidden Hazards)'
+    goal: Expose dead batteries, jammed gland packing, corroded headers, missing pressure gauges, and shut valves.
+    must_include:
+      - Old pump room red-flag audit table
+      - Troubleshooting matrix
+  - chapter: 9
+    title: 'Chapter 9: Weekly / Monthly Test Schedule, Templates & Safety Rules'
+    goal: Provide printable weekly diesel churn logs, monthly load logs, and LOTO precautions.
+    must_include:
+      - Weekly churn log form
+      - Monthly pump audit sheet
+  - chapter: 10
+    title: 'Chapter 10: Cheat Sheet, FAQ & Bilingual Pump House Glossary'
+    goal: Recap critical checks, answer 12 field FAQs, and map 30+ Hinglish pump terms.
+    must_include:
+      - 12 FAQs
+      - 30+ term glossary
+required_elements:
+  - YAML front matter (summary, audience, 6 what_you_learn bullets)
+  - 10 to 12 structured chapters starting with H2 headings
+  - At least 1 Hinglish callout per chapter explaining field terminology in Roman script
+  - Note, Warning, Field Tip, Formula, and Worked Example callout blocks
+  - Checklists (- [ ]) and comparison/specification Markdown tables in every technical chapter
+  - At least 3 fully verified worked numerical examples with step-by-step SI arithmetic
+  - Quick-Reference Cheat Sheet chapter
+  - Field Forms and Inspection Templates chapter with copyable blank tables
+  - FAQ chapter (10+ real site questions)
+  - Hindi-English Glossary table (25+ technical terms)
+accuracy_rules:
+  - >-
+    Cite standards by document name only (e.g., National Building Code of India 2016 Part 4, IS 2190, IS 3844,
+    IS 15105, IS 2189, NFPA 13/14/20/72/2001, IS 732, IS 7098, IS 3043, IEC 60364, IEC 60909, IEC 61439, IEC
+    60502). Never invent clause or table numbers.
+  - >-
+    Mark variable parameters as 'typical — confirm against the current edition, manufacturer data sheet, and
+    local Fire Service / DISCOM rules'.
+  - Label every numerical worked example as illustrative and re-verify arithmetic independently.
+  - >-
+    Include explicit Permit-to-Work, LOTO, PPE, and 'qualified person only' notices on safety-critical tasks
+    (electrical testing, live circuits, HT work, gas release, pump-room servicing).
+  - >-
+    No medical, legal, or financial advice; no competitor mentions; use neutral attribution to Anil Saini Fire
+    Academy as topic inspiration.
+  - >-
+    Use Roman-script Hindi/Hinglish in glossary and callouts so PDF fonts render cleanly without Devanagari
+    glyph issues.
+worked_examples:
+  - title: Fire pump shaft & motor kW sizing
+    inputs: Q = 2,280 lpm, Head = 70 m, Pump eff = 72%, margin 15%
+    method: Hydraulic kW = rho*g*Q*H/1000; Motor >= Shaft*1.15
+    result: 26.1 kW hydraulic, 36.25 kW shaft -> select 45 kW motor
+  - title: Diesel day tank 8-hour fuel reserve calculation
+    inputs: 60 kW diesel engine @ 0.24 L/kWh specific consumption
+    method: 8 h * 60 * 0.24 * 1.15 reserve
+    result: 132.5 L -> specify >= 150 L double-walled day tank
+  - title: 3-point pump curve evaluation (0%, 100%, 150% flow)
+    inputs: Rated 2,280 lpm @ 7.0 bar
+    method: Check churn <=140%, 100% >= rated, 150% >= 65% rated pressure
+    result: Pass/Fail acceptance table
+sales_positioning:
+  headline: Install, commission, and audit fire pump rooms without hidden alignment or valve failures.
+  value_props:
+    - Eliminates suction cavitation and air-lock mistakes before grouting
+    - Includes a dedicated field audit chapter for aging/existing pump rooms
+    - Ships with printable weekly diesel run logs and 3-point curve sheets
+  ideal_buyer: MEP contractors, facility managers, AMC supervisors, and plant operators
+  bundle_with:
+    - pump-controller-pressure-switch-field-manual
+    - fire-protection-design-handbook-nbc-2016
+  upsell_services:
+    - Old Fire Pump Room Overhaul & Retrofitting
+    - Annual Pump Performance Curve Audit
+second_edition_roadmap:
+  - Add laser shaft alignment step-by-step dial-indicator tables
+  - Expand vertical turbine submerged pump troubleshooting
+regeneration_instructions: >-
+  Author a 10-chapter practical manual on fire pump house installation, commissioning, old pump-room hazard
+  auditing, diesel auxiliaries, and weekly logs with Hinglish callouts.

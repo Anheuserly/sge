@@ -1,0 +1,165 @@
+ebook:
+  slug: special-hazard-suppression-guide
+  number: 7
+  title: Special Hazard Suppression Guide
+  subtitle: Data Centres, CO2, Clean Agent and Water Curtain Systems
+  level: Advanced
+  edition: 1st Edition, 2026
+  accent_color: '#047857'
+  language: English with Hindi (Hinglish) glossary and callouts
+  target_pages: 26
+source_inspiration:
+  channel: Anil Saini Fire Academy (@AnilSainiFireAcademy)
+  videos:
+    - How to Save Your Data Center from Fire? | Complete Fire Protection Guide | Data Center Safety Tips
+    - CO2 Gas Fire Fighting System 🔥 | CO2 Gas कैसे काम करती है? | Anil Saini Fire Academy
+    - Water Curtain System क्या होता है? | Fire Safety Water Curtain System कैसे काम करता है 🔥🚒 💦
+    - Data Center और Server Room में आग बुझाने का सही तरीका - Fire Suppression System क्या है?
+audience:
+  - Mission-critical facility managers overseeing server rooms, UPS rooms, and electrical vaults
+  - Fire engineers specifying Clean Agent (HFC-227ea / FK-5-1-12 / Inert), CO2, and drencher curtains
+  - MEP commissioning engineers supervising door-fan integrity tests
+objective: >-
+  Deliver authoritative engineering and safety guidance for spaces where water sprinklers alone cannot protect
+  high-value assets or prevent fire spread across open facades: clean agent total flooding, CO2 lethality
+  controls, VESDA-type aspirating early warning, enclosure integrity testing, pressure-relief venting, and
+  water-curtain drencher design.
+tone_and_style:
+  - Rigorous, mission-critical safety and engineering authority
+  - Explicitly emphasizes CO2 asphyxiation danger, lock-out devices, and pre-discharge delays
+  - States gas mass relationships with assumed constants clearly marked for manufacturer verification
+cover_direction:
+  concept: 'Emerald-green specialized suppression grid motif on deep navy #0B132B'
+  imagery: Banked agent cylinders, manifold nozzles, and sealed enclosure diagram lines
+  typography: Clean executive technical typography with emerald bar
+  colour_notes: 'Navy #0B132B canvas, Emerald #047857 accent'
+chapter_plan:
+  - chapter: 1
+    title: 'Chapter 1: Why Special Hazards Require Tailored Protection'
+    goal: Contrast asset sensitivity, conductivity, re-ignition risk, and continuity needs.
+    must_include:
+      - Hazard selection matrix
+      - Direct vs total flooding table
+  - chapter: 2
+    title: 'Chapter 2: Data Centres & Server Rooms: Early Detection & Cross-Zoning'
+    goal: Explain aspirating smoke detection (ASD), raised-floor/ceiling voids, and double-knock logic.
+    must_include:
+      - Cross-zone sequence table
+      - HVAC/damper isolation rules
+  - chapter: 3
+    title: 'Chapter 3: Clean Agent Systems (HFC-227ea, FK-5-1-12 & Inert Gases)'
+    goal: >-
+      Compare chemical and inert agents by hold time, cylinder footprint, toxicity margin (NOAEL/LOAEL), and
+      GWP considerations.
+    must_include:
+      - Clean agent comparison table
+      - 10-second discharge rule overview
+  - chapter: 4
+    title: 'Chapter 4: Agent Quantity Calculation & Pressure-Relief Dampers (PRD)'
+    goal: Demonstrate total-flooding formula W = V/S * C/(100-C) and why walls blow out without PRDs.
+    must_include:
+      - 'Worked example 1: Server room clean agent kg calculation'
+      - 'Worked example 2: PRD free vent area check'
+  - chapter: 5
+    title: 'Chapter 5: Enclosure Sealing & Door-Fan Room Integrity Testing'
+    goal: Explain 10-minute hold time verification, cable penetration fire-stops, and door sweeps.
+    must_include:
+      - Room sealing checklist
+      - Door-fan test pass logic
+  - chapter: 6
+    title: 'Chapter 6: Pre-Discharge Alarms, Abort Switches & Manual Controls'
+    goal: Walk through 30-second countdown, hold vs abort modes, manual release height, and warning strobes.
+    must_include:
+      - ASCII clean-agent release sequence
+      - Occupant evacuation warning
+  - chapter: 7
+    title: 'Chapter 7: CO2 Fire Suppression Systems & Mandatory Life-Safety Controls'
+    goal: >-
+      Cover high/low-pressure CO2, total vs local application, asphyxiation lethality, lock-out valves, and
+      odorisers.
+    must_include:
+      - CO2 lethality & lock-out safety warning
+      - Maintenance isolation protocol
+  - chapter: 8
+    title: 'Chapter 8: Water Curtain (Drencher) Systems for Glazing & Building Openings'
+    goal: Size drencher nozzles, linear flow rates per metre, deluge valve triggering, and drainage.
+    must_include:
+      - 'Worked example 3: Atrium water curtain hydraulic demand'
+      - Deluge valve inspection checklist
+  - chapter: 9
+    title: 'Chapter 9: Handover Tests, Cylinder Weighing, Refilling & Templates'
+    goal: Outline nitrogen puff/actuator tests (not live gas dump where avoided), liquid-level checks, and forms.
+    must_include:
+      - Cylinder inspection log template
+      - Room integrity record template
+  - chapter: 10
+    title: 'Chapter 10: Cost Matrix, Decision Selection Guide, FAQ & Bilingual Glossary'
+    goal: Compare CapEx/OpEx across technologies, answer 12 FAQs, and provide 26+ Hinglish terms.
+    must_include:
+      - Numbered selection decision guide
+      - 12 FAQs
+      - 26+ term glossary
+required_elements:
+  - YAML front matter (summary, audience, 6 what_you_learn bullets)
+  - 10 to 12 structured chapters starting with H2 headings
+  - At least 1 Hinglish callout per chapter explaining field terminology in Roman script
+  - Note, Warning, Field Tip, Formula, and Worked Example callout blocks
+  - Checklists (- [ ]) and comparison/specification Markdown tables in every technical chapter
+  - At least 3 fully verified worked numerical examples with step-by-step SI arithmetic
+  - Quick-Reference Cheat Sheet chapter
+  - Field Forms and Inspection Templates chapter with copyable blank tables
+  - FAQ chapter (10+ real site questions)
+  - Hindi-English Glossary table (25+ technical terms)
+accuracy_rules:
+  - >-
+    Cite standards by document name only (e.g., National Building Code of India 2016 Part 4, IS 2190, IS 3844,
+    IS 15105, IS 2189, NFPA 13/14/20/72/2001, IS 732, IS 7098, IS 3043, IEC 60364, IEC 60909, IEC 61439, IEC
+    60502). Never invent clause or table numbers.
+  - >-
+    Mark variable parameters as 'typical — confirm against the current edition, manufacturer data sheet, and
+    local Fire Service / DISCOM rules'.
+  - Label every numerical worked example as illustrative and re-verify arithmetic independently.
+  - >-
+    Include explicit Permit-to-Work, LOTO, PPE, and 'qualified person only' notices on safety-critical tasks
+    (electrical testing, live circuits, HT work, gas release, pump-room servicing).
+  - >-
+    No medical, legal, or financial advice; no competitor mentions; use neutral attribution to Anil Saini Fire
+    Academy as topic inspiration.
+  - >-
+    Use Roman-script Hindi/Hinglish in glossary and callouts so PDF fonts render cleanly without Devanagari
+    glyph issues.
+worked_examples:
+  - title: Clean agent mass estimation (illustrative FK-5-1-12 / HFC-227ea style)
+    inputs: >-
+      Room net volume V = 120 m3, assumed concentration C = 5.3%, assumed specific volume S = 0.0719 m3/kg at
+      20 C
+    method: W = (V/S) * (C/(100-C))
+    result: 93.45 kg agent (use exact vendor S and altitude/temp corrections)
+  - title: Atrium water curtain linear flow demand
+    inputs: 24 m linear opening at assumed 10 lpm/m nominal drencher rate
+    method: Q = Length * unit flow + 15% header allowance
+    result: 240 lpm base -> ~276 lpm deluge valve demand
+  - title: PRD free vent area sizing concept
+    inputs: Clean agent 45 kg discharged in 10 seconds with enclosure allowable pressure
+    method: Area proportional to peak mass flow rate / sqrt(allowable overpressure)
+    result: Illustrative vent damper area in m2 with OEM validation warning
+sales_positioning:
+  headline: Protect data centres, HT rooms, and glass facades without lethal CO2 mistakes or failed gas hold tests.
+  value_props:
+    - Walks step-by-step through clean agent concentration math and PRD venting
+    - Strict CO2 asphyxiation lock-out and maintenance safety protocol
+    - Covers water curtain deluge sizing often skipped in general fire books
+  ideal_buyer: Data-centre engineers, hospital/commercial facility heads, advanced fire contractors
+  bundle_with:
+    - fire-alarm-design-cable-calculation
+    - sprinkler-system-design-workbook
+  upsell_services:
+    - Clean Agent System Supply & Door-Fan Room Integrity Testing
+    - Deluge & Water Curtain Turnkey Execution
+second_edition_roadmap:
+  - Add lithium-ion battery BESS room fire protection & off-gas detection
+  - Expand kitchen hood wet-chemical suppression chapter
+regeneration_instructions: >-
+  Write an advanced 10-chapter technical guide on special hazards: data-centre ASD & cross-zoning, clean agent
+  calculations (with assumed constants highlighted), room integrity/PRD venting, CO2 lethality safety
+  controls, water curtains, forms, FAQ, and Hinglish glossary.

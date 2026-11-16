@@ -1,0 +1,153 @@
+ebook:
+  slug: pump-controller-pressure-switch-field-manual
+  number: 4
+  title: Pressure Switch & Pump Controller Field Manual
+  subtitle: Cut-in / Cut-out Settings, Wiring, Auto-Start Logic and Failure Diagnosis
+  level: Practitioner
+  edition: 1st Edition, 2026
+  accent_color: '#1D4ED8'
+  language: English with Hindi (Hinglish) glossary and callouts
+  target_pages: 22
+source_inspiration:
+  channel: Anil Saini Fire Academy (@AnilSainiFireAcademy)
+  videos:
+    - फायर फाइटिंग का यह स्विच फेल हुआ तो पूरा सिस्टम बर्बाद! | Pressure Switch Wiring & Working
+audience:
+  - Fire electricians and pump-house technicians troubleshooting auto-start failures
+  - Commissioning engineers setting cascaded cut-in/cut-out thresholds
+  - AMC supervisors tired of jockey short-cycling or dead main pumps
+objective: >-
+  Demystify the complete pressure-sensing and starter control loop—from impulse line and pressure switch
+  micro-contacts to panel control wiring, cascaded cut-in/cut-out calibration, hunting/chattering fixes, and
+  fault-tree diagnostics.
+tone_and_style:
+  - Troubleshooting-first electrical and instrumentation voice
+  - Uses clear ASCII text schematics for NO/NC/COM wiring without fragile Unicode
+  - Prioritises electrical lockout/tagout and isolation safety
+cover_direction:
+  concept: 'Technical royal-blue electrical schematic accent on deep navy #0B132B'
+  imagery: Pressure gauge, impulse line, and switching logic grid overlay
+  typography: Bold industrial sans-serif with crisp white subtitle
+  colour_notes: 'Navy #0B132B background, Control Blue #1D4ED8 stripe'
+chapter_plan:
+  - chapter: 1
+    title: 'Chapter 1: Why One Failed Pressure Switch Cripples the Entire System'
+    goal: Explain single-point failures across sensing line, switch, and panel.
+    must_include:
+      - Sensing chain map table
+      - Consequence analysis
+  - chapter: 2
+    title: 'Chapter 2: Mechanical & Electrical Anatomy of a Pressure Switch'
+    goal: Break down diaphragm/bellows, range spring, differential spring, and NO/NC/COM microswitch.
+    must_include:
+      - Terminal logic table
+      - Cut-in vs Differential formulas
+  - chapter: 3
+    title: 'Chapter 3: Cascaded Pump Start-Stop Settings & Differential Design'
+    goal: Establish cut-in/cut-out spacing between Jockey, Main Electric, Standby, and Diesel pumps.
+    must_include:
+      - 'Worked example: 7.5 bar system cascade table'
+      - Overlap avoidance rule
+  - chapter: 4
+    title: 'Chapter 4: Impulse Line Piping, Snubber, Gauge & Drain Manifold'
+    goal: Detail anti-chatter pressure vessels, isolation/test valve wiring, and air bleeding.
+    must_include:
+      - Sensing line installation checklist
+      - ASCII sensing manifold diagram
+  - chapter: 5
+    title: 'Chapter 5: Control Panel Wiring: Selector, Contactor & Auto-Start Interlocks'
+    goal: Map Auto/Manual/Off switch, overload relay, auxiliary contacts, and alarm hooters.
+    must_include:
+      - ASCII control circuit diagram
+      - Panel safety LOTO rules
+  - chapter: 6
+    title: 'Chapter 6: Step-by-Step Field Calibration Procedure'
+    goal: Demonstrate safe isolation, test drain bleeding, and setting cut-in/differential on live gauge.
+    must_include:
+      - Calibration checklist
+      - 'Worked example: spring adjustment arithmetic'
+  - chapter: 7
+    title: 'Chapter 7: Fixing Jockey Hunting, Chattering & Continuous Running'
+    goal: Diagnose leaking foot valves, small differential bands, missing expansion vessels, and NRV pass-by.
+    must_include:
+      - Chattering root-cause table
+      - Differential bandwidth worked example
+  - chapter: 8
+    title: 'Chapter 8: Systematic Fault-Diagnosis Flowcharts & Multimeter Checks'
+    goal: Provide numbered troubleshooting trees for 'Pump not starting on drop' and 'Pump not stopping'.
+    must_include:
+      - Numbered diagnostic decision trees
+      - Multimeter safety guide
+  - chapter: 9
+    title: 'Chapter 9: Periodic Testing, Maintenance Templates & Calibration Register'
+    goal: Deliver ready-to-copy panel settings tags, pressure switch logs, and PM checklists.
+    must_include:
+      - Controller settings log template
+      - Weekly pressure test form
+  - chapter: 10
+    title: 'Chapter 10: Cheat Sheet, FAQ & Hinglish Instrumentation Glossary'
+    goal: Answer 12 practical panel questions and list 25+ control terms.
+    must_include:
+      - 12 FAQs
+      - 25+ term glossary
+required_elements:
+  - YAML front matter (summary, audience, 6 what_you_learn bullets)
+  - 10 to 12 structured chapters starting with H2 headings
+  - At least 1 Hinglish callout per chapter explaining field terminology in Roman script
+  - Note, Warning, Field Tip, Formula, and Worked Example callout blocks
+  - Checklists (- [ ]) and comparison/specification Markdown tables in every technical chapter
+  - At least 3 fully verified worked numerical examples with step-by-step SI arithmetic
+  - Quick-Reference Cheat Sheet chapter
+  - Field Forms and Inspection Templates chapter with copyable blank tables
+  - FAQ chapter (10+ real site questions)
+  - Hindi-English Glossary table (25+ technical terms)
+accuracy_rules:
+  - >-
+    Cite standards by document name only (e.g., National Building Code of India 2016 Part 4, IS 2190, IS 3844,
+    IS 15105, IS 2189, NFPA 13/14/20/72/2001, IS 732, IS 7098, IS 3043, IEC 60364, IEC 60909, IEC 61439, IEC
+    60502). Never invent clause or table numbers.
+  - >-
+    Mark variable parameters as 'typical — confirm against the current edition, manufacturer data sheet, and
+    local Fire Service / DISCOM rules'.
+  - Label every numerical worked example as illustrative and re-verify arithmetic independently.
+  - >-
+    Include explicit Permit-to-Work, LOTO, PPE, and 'qualified person only' notices on safety-critical tasks
+    (electrical testing, live circuits, HT work, gas release, pump-room servicing).
+  - >-
+    No medical, legal, or financial advice; no competitor mentions; use neutral attribution to Anil Saini Fire
+    Academy as topic inspiration.
+  - >-
+    Use Roman-script Hindi/Hinglish in glossary and callouts so PDF fonts render cleanly without Devanagari
+    glyph issues.
+worked_examples:
+  - title: Cascaded cut-in/cut-out schedule (8.0 bar header)
+    inputs: System churn/normal max = 8.0 bar
+    method: Set staggered thresholds with 0.5-1.0 bar deadband
+    result: Jockey 7.0-8.0 bar, Main Electric 6.0 bar (manual stop), Diesel 5.0 bar (manual stop)
+  - title: Range + Differential conversion check
+    inputs: SPDT switch with Cut-Out set at 7.5 bar and Differential 1.2 bar
+    method: Cut-In = Cut-Out - Differential
+    result: Cut-In occurs at 6.3 bar
+  - title: Jockey run-frequency diagnostic calculation
+    inputs: System minor leak 1.5 lpm vs pressure tank drawdown 12 L
+    method: Cycle time = Volume / Leak rate
+    result: Starts every 8 minutes -> confirms gland/NRV leakage
+sales_positioning:
+  headline: Stop pump short-cycling and auto-start failures forever with field-tested pressure switch logic.
+  value_props:
+    - Decodes NO/NC/COM wiring and Range vs Differential springs clearly
+    - Shows clean text wiring diagrams and diagnostic fault trees
+    - Prevents burned jockey motors and dry-run controller failures
+  ideal_buyer: Fire pump electricians, AMC technicians, and commissioning supervisors
+  bundle_with:
+    - fire-pump-house-installation-operation
+    - cable-sizing-lt-panel-short-circuit-guide
+  upsell_services:
+    - Fire Pump Controller Automation & Panel Retrofitting
+    - 24x7 AMC Pressure Calibration Service
+second_edition_roadmap:
+  - Add PLC/microprocessor fire controller parameter screens
+  - Include remote BMS dry-contact terminal schedules
+regeneration_instructions: >-
+  Write a practitioner-grade 10-chapter field manual on pressure switch wiring, differential vs range
+  calibration, cascaded start settings, ASCII circuit diagrams, fault trees, and calibration forms.

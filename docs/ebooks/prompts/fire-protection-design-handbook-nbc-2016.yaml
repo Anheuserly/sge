@@ -1,0 +1,161 @@
+ebook:
+  slug: fire-protection-design-handbook-nbc-2016
+  number: 2
+  title: Fire Protection Design Handbook
+  subtitle: A Step-by-Step Method Following NBC 2016 Part 4
+  level: Intermediate
+  edition: 1st Edition, 2026
+  accent_color: '#0284C7'
+  language: English with Hindi (Hinglish) glossary and callouts
+  target_pages: 26
+source_inspiration:
+  channel: Anil Saini Fire Academy (@AnilSainiFireAcademy)
+  videos:
+    - Fire Protection System Design Method | NBC 2016 Part-2 LIVE 🔴 | Civil Engineering Tutorial
+    - LIVE SESSION | Fire Protection System की पूरी जानकारी | Safety, Installation & Working
+audience:
+  - MEP design engineers and CAD/BIM coordinators preparing statutory fire schemes
+  - Civil engineers and architects coordinating shafts, water tanks, and egress
+  - Project engineers verifying consultant drawings before execution
+objective: >-
+  Establish a repeatable step-by-step engineering workflow aligned with National Building Code of India 2016
+  Part 4 principles: from architectural input extraction and occupancy classification to water tank sizing,
+  pump head selection, Hazen-Williams hydraulic calculation, riser layout, and statutory submission.
+tone_and_style:
+  - Methodical engineering workbook tone with clear design inputs and assumptions
+  - Distinguishes code minimums from good engineering margin
+  - Provides Hinglish translations for coordination between design office and site team
+cover_direction:
+  concept: Deep midnight navy architectural grid overlay with crisp white blueprint lines
+  imagery: Multi-storey riser network schematic vector lines
+  typography: 'Technical heavy sans-serif title on solid #0B132B palette'
+  colour_notes: 'Primary Navy #0B132B, Accent Midnight #0B132B with Crimson highlight rule'
+chapter_plan:
+  - chapter: 1
+    title: 'Chapter 1: Gathering Architectural Inputs & Building Classification'
+    goal: Extract occupancy group, height, plot coverage, FAR, and basement levels.
+    must_include:
+      - Design input capture table
+      - Occupancy classification overview
+  - chapter: 2
+    title: 'Chapter 2: Life Safety & Passive Design Parameters'
+    goal: Check travel distance, staircase width, refuge area concepts, and fire separation.
+    must_include:
+      - Egress review checklist
+      - Passive coordination notes
+  - chapter: 3
+    title: 'Chapter 3: Determining Active System Requirements Matrix'
+    goal: Build an illustrative system requirement matrix by building height and occupancy.
+    must_include:
+      - Illustrative requirements matrix table
+      - Edition verification warning
+  - chapter: 4
+    title: 'Chapter 4: Water Storage Estimation (Underground & Terrace Tanks)'
+    goal: Calculate dedicated static fire water reserves without sharing violations.
+    must_include:
+      - UG and terrace tank sizing worked example
+      - Tank baffling/suction rules
+  - chapter: 5
+    title: 'Chapter 5: Pump Duty Selection (Flow, Head & Jockey Logic)'
+    goal: Determine main, standby diesel, and jockey capacities and calculate total dynamic head.
+    must_include:
+      - Pump duty head & power worked example
+      - Pump configuration table
+  - chapter: 6
+    title: 'Chapter 6: Pipe Sizing, Velocity Checks & Hazen-Williams Hydraulics'
+    goal: >-
+      Calculate friction loss per metre, fitting equivalent lengths, and residual pressure at top landing
+      valve.
+    must_include:
+      - Hazen-Williams SI formula
+      - Riser hydraulic loss worked example
+  - chapter: 7
+    title: 'Chapter 7: Wet Riser, Yard Hydrant & Sprinkler Interface Layout'
+    goal: Coordinate landing valve placement, courtyard hydrant spacing, and zone control valves.
+    must_include:
+      - Riser shaft space checklist
+      - External ring-main rules
+  - chapter: 8
+    title: 'Chapter 8: Coordination with Architect, Structural, Electrical & HVAC'
+    goal: >-
+      Resolve clash points: tank dead loads, fire-rated shaft sleeves, essential power feeders, damper
+      interlocks.
+    must_include:
+      - Inter-discipline coordination matrix
+  - chapter: 9
+    title: 'Chapter 9: Deliverables, Drawing Schedule & Approval Package'
+    goal: Assemble calculations, schematics, legends, and design basis report (DBR) for submission.
+    must_include:
+      - Design review checklist
+      - Design worksheet template
+  - chapter: 10
+    title: 'Chapter 10: Cheat Sheet, Field Templates, FAQ & Bilingual Glossary'
+    goal: Consolidate formulas, 10+ FAQs, and 25+ design Hinglish terms.
+    must_include:
+      - Quick-reference table
+      - 10+ FAQs
+      - 25+ term glossary
+required_elements:
+  - YAML front matter (summary, audience, 6 what_you_learn bullets)
+  - 10 to 12 structured chapters starting with H2 headings
+  - At least 1 Hinglish callout per chapter explaining field terminology in Roman script
+  - Note, Warning, Field Tip, Formula, and Worked Example callout blocks
+  - Checklists (- [ ]) and comparison/specification Markdown tables in every technical chapter
+  - At least 3 fully verified worked numerical examples with step-by-step SI arithmetic
+  - Quick-Reference Cheat Sheet chapter
+  - Field Forms and Inspection Templates chapter with copyable blank tables
+  - FAQ chapter (10+ real site questions)
+  - Hindi-English Glossary table (25+ technical terms)
+accuracy_rules:
+  - >-
+    Cite standards by document name only (e.g., National Building Code of India 2016 Part 4, IS 2190, IS 3844,
+    IS 15105, IS 2189, NFPA 13/14/20/72/2001, IS 732, IS 7098, IS 3043, IEC 60364, IEC 60909, IEC 61439, IEC
+    60502). Never invent clause or table numbers.
+  - >-
+    Mark variable parameters as 'typical — confirm against the current edition, manufacturer data sheet, and
+    local Fire Service / DISCOM rules'.
+  - Label every numerical worked example as illustrative and re-verify arithmetic independently.
+  - >-
+    Include explicit Permit-to-Work, LOTO, PPE, and 'qualified person only' notices on safety-critical tasks
+    (electrical testing, live circuits, HT work, gas release, pump-room servicing).
+  - >-
+    No medical, legal, or financial advice; no competitor mentions; use neutral attribution to Anil Saini Fire
+    Academy as topic inspiration.
+  - >-
+    Use Roman-script Hindi/Hinglish in glossary and callouts so PDF fonts render cleanly without Devanagari
+    glyph issues.
+worked_examples:
+  - title: Hazen-Williams head loss in 100 mm riser
+    inputs: Q = 900 lpm (0.015 m3/s), ID = 103.5 mm, C = 120, L = 45 m + 20% fittings
+    method: DeltaP = 6.05e5 * (L_eq * Q_lpm^1.85) / (C^1.85 * d_mm^4.87)
+    result: Exact friction bar drop added to static height + residual 3.5 bar
+  - title: Building water storage calculation
+    inputs: Combined hydrant + sprinkler reserve for commercial tower
+    method: Sum static underground + terrace tank tiers
+    result: Total reserve in m3 and pump room footprint
+  - title: Pump Total Dynamic Head (TDH) build-up
+    inputs: 42 m elevation + 35 m residual + friction losses + suction loss
+    method: Sum static + friction + residual head
+    result: Total duty head in m and bar
+sales_positioning:
+  headline: Design compliant fire protection layouts with confidence using a step-by-step NBC 2016 methodology.
+  value_props:
+    - Turns NBC Part 4 provisions into a logical design sequence
+    - Shows exact Hazen-Williams SI arithmetic step by step
+    - Includes ready-to-use Design Basis Report (DBR) and coordination checklists
+  ideal_buyer: Junior-to-mid MEP designers, civil engineers, and small design consultancies
+  bundle_with:
+    - fire-pump-house-installation-operation
+    - sprinkler-system-design-workbook
+    - fire-noc-building-approval-playbook
+  upsell_services:
+    - Complete MEP Design & Fire Layout Stamping Support
+    - Third-Party Hydraulic Design Audit
+second_edition_roadmap:
+  - Add Excel calculation sheet companion formulas
+  - Include sample Design Basis Report (DBR) template
+  - Add dual-zone pressure-reducing valve (PRV) zoning for super-tall buildings
+regeneration_instructions: >-
+  Generate a 10-chapter intermediate design handbook following NBC 2016 Part 4 principles at document level,
+  including SI Hazen-Williams hydraulic worked examples, design input sheets, coordination matrices, FAQs, and
+  Hinglish glossary.

@@ -111,6 +111,17 @@ export default function Header() {
               Tools
             </Link>
             <Link
+              href="/ebooks"
+              style={{
+                textDecoration: "none",
+                color: "var(--navy)",
+                fontWeight: 600,
+                fontSize: "0.88rem",
+              }}
+            >
+              E-Books
+            </Link>
+            <Link
               href="/about-platform"
               style={{
                 textDecoration: "none",

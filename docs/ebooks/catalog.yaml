@@ -1,0 +1,95 @@
+publisher: "Shree Ganesh Enterprises (SGE) — AMC MEP 24x7"
+edition: "1st Edition, 2026"
+language: "English with Hindi (Hinglish) glossary and callouts"
+pricing: "to be decided"
+ebooks:
+  - slug: fire-fighting-system-a-to-z
+    number: 1
+    title: "Fire Fighting System A to Z"
+    subtitle: "The Beginner's Complete Guide for Owners, Students & Site Engineers"
+    level: Beginner
+    accent: "#C8181D"
+    source_videos: ["Fire Fighting System की पूरी जानकारी", "फायर फाइटिंग सिस्टम क्या है?", "Learn Fire Protection System"]
+  - slug: fire-protection-design-handbook-nbc-2016
+    number: 2
+    title: "Fire Protection Design Handbook"
+    subtitle: "A Step-by-Step Method Following NBC 2016 Part 4"
+    level: Intermediate
+    accent: "#0284C7"
+    source_videos: ["Fire Protection System Design Method | NBC 2016", "LIVE SESSION | Fire Protection System की पूरी जानकारी"]
+  - slug: fire-pump-house-installation-operation
+    number: 3
+    title: "The Fire Pump House Manual"
+    subtitle: "Installation, Operation & Inspection of Main, Jockey and Diesel Pumps"
+    level: Intermediate
+    accent: "#B45309"
+    source_videos: ["Fire Pump Installation & Operation", "Fire pumps installation as per NBC 2016", "Inspection of Old Fire Pump Room"]
+  - slug: pump-controller-pressure-switch-field-manual
+    number: 4
+    title: "Pressure Switch & Pump Controller Field Manual"
+    subtitle: "Cut-in / Cut-out Settings, Wiring, Auto-Start Logic and Failure Diagnosis"
+    level: Practitioner
+    accent: "#1D4ED8"
+    source_videos: ["Pressure Switch Wiring & Working"]
+  - slug: sprinkler-system-design-workbook
+    number: 5
+    title: "Sprinkler System Design Workbook"
+    subtitle: "Hazard Classes, Coverage, Pipe Sizing and Installation Checks"
+    level: Intermediate
+    accent: "#0E7490"
+    source_videos: ["Designing of Sprinkler System", "Design of Sprinkler System (live)", "Sprinkler installation with safety"]
+  - slug: fire-alarm-design-cable-calculation
+    number: 6
+    title: "Fire Alarm Design & Cable Calculation Guide"
+    subtitle: "Conventional and Addressable Systems, Detector Selection and Loop Cable Sizing"
+    level: Intermediate
+    accent: "#7C3AED"
+    source_videos: ["Fire Alarm Design Kaise Kare?", "Fire Alarm System कैसे काम करता है?"]
+  - slug: special-hazard-suppression-guide
+    number: 7
+    title: "Special Hazard Suppression Guide"
+    subtitle: "Data Centres, CO2, Clean Agent and Water Curtain Systems"
+    level: Advanced
+    accent: "#047857"
+    source_videos: ["How to Save Your Data Center from Fire?", "CO2 Gas Fire Fighting System", "Water Curtain System क्या होता है?"]
+  - slug: fire-noc-building-approval-playbook
+    number: 8
+    title: "Fire NOC & Building Approval Playbook"
+    subtitle: "Requirements, Documents, Inspection Readiness and Common Rejection Reasons"
+    level: Practitioner
+    accent: "#BE123C"
+    source_videos: ["Essential Fire Safety Requirements for Building Approval & NOC", "फायर सिस्टम नहीं... बस NOC चाहिए!", "Residential Building Fire Safety Guide"]
+  - slug: fire-extinguishers-home-office-safety
+    number: 9
+    title: "Fire Extinguishers, Home & Office Safety"
+    subtitle: "Classes of Fire, Choosing Cylinders, Inspection Tags and Mock Drills"
+    level: Beginner
+    accent: "#DC2626"
+    source_videos: ["Type of Fire & Type of Cylinder", "Introduction to Home Fire Safety and the Importance of Fire Extinguishers", "How to Deal with Fire"]
+  - slug: cable-sizing-lt-panel-short-circuit-guide
+    number: 10
+    title: "Cable Sizing, LT Panel & Short-Circuit (kA) Guide"
+    subtitle: "Current, Voltage Drop, Derating, K Factor and Main DB Ratings Made Practical"
+    level: Intermediate
+    accent: "#CA8A04"
+    source_videos: ["केबल साइज़ निकालने का सबसे आसान फॉर्मूला", "LT Panel में K Factor कैसे Calculate करें?", "KA Factor क्या है?", "LT Panel, DB और Cable Size का परफेक्ट कैलकुलेशन"]
+  - slug: ht-cable-hipot-testing-fault-location
+    number: 11
+    title: "HT Cable Hi-Pot Testing & Fault Location"
+    subtitle: "Safe Procedures for 11 kV Underground Cables"
+    level: Advanced
+    accent: "#4338CA"
+    source_videos: ["हाईपॉट टेस्ट कैसे करें? 11KV", "बिना खुदाई किए HT Cable Fault कैसे पता करें?"]
+  - slug: site-engineer-calculation-handbook
+    number: 12
+    title: "The Site Engineer's Calculation Handbook"
+    subtitle: "Steel, Pipe, Water, Pump and Electrical Quick-Reference with Worked Examples"
+    level: Practitioner
+    accent: "#0F766E"
+    source_videos: ["Site Engineering Calculator App", "MS angle / pipe weight calculators on sge.org.in/tools"]
+batch_2_ideas:
+  - "AMC & Preventive Maintenance Playbook for MEP (AMC MEP 24x7 App)"
+  - "Emergency Response Plan & Mock Drill Kit"
+  - "Hospital & High-Rise Fire Safety Compliance Guide"
+  - "Fire Hydrant Flow Testing & Ring-Main Commissioning"
+  - "Career & Discipline for Fire / MEP Professionals (non-medical talks only)"

@@ -165,6 +165,14 @@ export default function Footer() {
             </li>
             <li>
               <Link
+                href="/ebooks"
+                style={{ color: "#cbd5e1", textDecoration: "none", fontSize: "0.88rem" }}
+              >
+                Fire Safety &amp; MEP E-Books
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/pricing"
                 style={{ color: "#cbd5e1", textDecoration: "none", fontSize: "0.88rem" }}
               >

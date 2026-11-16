@@ -1,0 +1,189 @@
+ebook:
+  slug: fire-fighting-system-a-to-z
+  number: 1
+  title: Fire Fighting System A to Z
+  subtitle: The Beginner's Complete Guide for Owners, Students & Site Engineers
+  level: Beginner
+  edition: 1st Edition, 2026
+  accent_color: '#C8181D'
+  language: English with Hindi (Hinglish) glossary and callouts
+  target_pages: 28
+source_inspiration:
+  channel: Anil Saini Fire Academy (@AnilSainiFireAcademy)
+  videos:
+    - Fire Fighting System की पूरी जानकारी | Anil Saini Sir के साथ
+    - फायर फाइटिंग सिस्टम क्या है?
+    - Learn Fire Protection System
+    - LIVE SESSION | Fire Protection System की पूरी जानकारी | Safety, Installation & Working
+audience:
+  - Building owners and facility managers commissioning or maintaining their first property
+  - Fresh civil, mechanical, and electrical site engineers entering MEP projects
+  - Fire and safety students preparing for site interviews
+  - Junior contractors and supervisors needing a single end-to-end reference
+objective: >-
+  Provide a complete, plain-language foundation that connects fire science, building classification, active
+  and passive fire protection systems, water storage, pump house, sprinklers, detection, smoke control,
+  project lifecycle, BOQ reading, and ongoing AMC into one coherent operational map.
+tone_and_style:
+  - Clear, confident, practical Indian MEP engineering voice
+  - Explains why systems are designed together rather than listing isolated components
+  - Includes Roman-script Hinglish translations alongside formal English terms
+cover_direction:
+  concept: >-
+    Deep slate navy blueprint canvas with subtle crimson fire-riser circuit vectors and bold editorial
+    typography
+  imagery: 'Geometric fire main grid and node vector overlay on #0B132B background'
+  typography: Clean sans-serif bold title with crimson underline rule and badge pills
+  colour_notes: 'Primary Navy #0B132B, Accent Crimson #C8181D, White #FFFFFF, Muted Slate #CBD5E1'
+chapter_plan:
+  - chapter: 1
+    title: 'Chapter 1: Fire Science, Classes of Fire and Building Classification'
+    goal: Explain fire triangle/tetrahedron, classes A-F/K, fire growth stages, and NBC occupancy grouping.
+    must_include:
+      - Fire tetrahedron table
+      - Classes of fire suitability table
+      - Hinglish terms callout
+  - chapter: 2
+    title: 'Chapter 2: The Full System Map, Active vs Passive Protection, Extinguishers and Hose Reels'
+    goal: Map active vs passive protection and first-aid firefighting gear.
+    must_include:
+      - System map table
+      - Extinguisher type matrix
+      - Hose reel inspection checklist
+  - chapter: 3
+    title: 'Chapter 3: Water Storage, Wet Riser, Down-comer and Yard Hydrants'
+    goal: Cover underground and terrace fire tanks, riser types, landing valves, and pipe velocity basics.
+    must_include:
+      - Tank storage worked example
+      - Pipe velocity worked example
+      - Hydrant comparison table
+  - chapter: 4
+    title: 'Chapter 4: The Pump House: Main, Jockey and Diesel Pumps'
+    goal: Explain cascaded pumping logic, suction/delivery accessories, and pump power estimation.
+    must_include:
+      - Pressure switch cascading worked example
+      - Pump kW worked example
+      - Pump room daily check
+  - chapter: 5
+    title: 'Chapter 5: Sprinkler Systems'
+    goal: Introduce wet, dry, pre-action, deluge systems, bulb colour ratings, K-factor flow, and head counts.
+    must_include:
+      - Sprinkler bulb temperature table
+      - K-factor discharge worked example
+      - Sprinkler floor count worked example
+  - chapter: 6
+    title: 'Chapter 6: Detection, Alarm, PA/Evacuation, Emergency Lighting and Signage'
+    goal: >-
+      Explain detection loops, conventional vs addressable panels, battery standby sizing, PA, and egress
+      lighting.
+    must_include:
+      - Battery standby Ah worked example
+      - Detector selection table
+      - Testing checklist
+  - chapter: 7
+    title: 'Chapter 7: Smoke Control, Pressurisation, Fire Doors and Compartmentation'
+    goal: Cover passive barriers, fire dampers, staircase pressurisation, and smoke extraction.
+    must_include:
+      - Compartment integrity checklist
+      - Smoke management summary table
+  - chapter: 8
+    title: 'Chapter 8: How It All Works Together: The Incident Sequence, Roles and the Project Lifecycle'
+    goal: Walk through minute-by-minute fire incident sequence, stakeholder roles, and handover lifecycle.
+    must_include:
+      - Incident sequence timeline
+      - Project lifecycle handover checklist
+  - chapter: 9
+    title: 'Chapter 9: Common Beginner Mistakes, Cost Drivers and How to Read a BOQ'
+    goal: Teach owners and junior engineers how to spot missing scope and compare BOQs.
+    must_include:
+      - BOQ cross-check worked example
+      - Common mistakes table
+  - chapter: 10
+    title: 'Chapter 10: Quick-Reference Cheat Sheet'
+    goal: One-page engineering summary of formulas, checks, and typical numbers.
+    must_include:
+      - Key formulas box
+      - Summary thresholds table
+  - chapter: 11
+    title: 'Chapter 11: Field Forms and Templates'
+    goal: Provide ready-to-copy pump room log, extinguisher register, and monthly walk checklist.
+    must_include:
+      - Pump log template
+      - Extinguisher register template
+  - chapter: 12
+    title: 'Chapter 12: Frequently Asked Questions and Bilingual Glossary'
+    goal: Answer 18 site FAQs and provide a 40-term bilingual glossary.
+    must_include:
+      - 18 Q&As
+      - 40-term Hindi-English table
+required_elements:
+  - YAML front matter (summary, audience, 6 what_you_learn bullets)
+  - 10 to 12 structured chapters starting with H2 headings
+  - At least 1 Hinglish callout per chapter explaining field terminology in Roman script
+  - Note, Warning, Field Tip, Formula, and Worked Example callout blocks
+  - Checklists (- [ ]) and comparison/specification Markdown tables in every technical chapter
+  - At least 3 fully verified worked numerical examples with step-by-step SI arithmetic
+  - Quick-Reference Cheat Sheet chapter
+  - Field Forms and Inspection Templates chapter with copyable blank tables
+  - FAQ chapter (10+ real site questions)
+  - Hindi-English Glossary table (25+ technical terms)
+accuracy_rules:
+  - >-
+    Cite standards by document name only (e.g., National Building Code of India 2016 Part 4, IS 2190, IS 3844,
+    IS 15105, IS 2189, NFPA 13/14/20/72/2001, IS 732, IS 7098, IS 3043, IEC 60364, IEC 60909, IEC 61439, IEC
+    60502). Never invent clause or table numbers.
+  - >-
+    Mark variable parameters as 'typical — confirm against the current edition, manufacturer data sheet, and
+    local Fire Service / DISCOM rules'.
+  - Label every numerical worked example as illustrative and re-verify arithmetic independently.
+  - >-
+    Include explicit Permit-to-Work, LOTO, PPE, and 'qualified person only' notices on safety-critical tasks
+    (electrical testing, live circuits, HT work, gas release, pump-room servicing).
+  - >-
+    No medical, legal, or financial advice; no competitor mentions; use neutral attribution to Anil Saini Fire
+    Academy as topic inspiration.
+  - >-
+    Use Roman-script Hindi/Hinglish in glossary and callouts so PDF fonts render cleanly without Devanagari
+    glyph issues.
+worked_examples:
+  - title: Tank storage calculation
+    inputs: Hydrant 2,280 lpm x 60 min + Sprinkler 1,500 lpm x 60 min
+    method: Sum flow x duration
+    result: 226,800 L (226.8 m3)
+  - title: Pipe flow velocity in 150 mm main
+    inputs: Q = 2,280 lpm (0.038 m3/s), ID = 154 mm
+    method: v = Q / (0.7854 x D^2)
+    result: 2.04 m/s
+  - title: Pump pressure cascading and hydraulic power
+    inputs: 7.0 bar static; Q=2,280 lpm, H=90 m, eff=70%
+    method: P = (rho*g*Q*H)/(1000*eff)
+    result: 33.55 kW hydraulic, 47.9 kW shaft
+  - title: Sprinkler K-factor flow & count
+    inputs: K=80 at 0.5/1.0 bar; 1,200 m2 floor @ 12 m2/head
+    method: Q = K*sqrt(P); N = Area / coverage
+    result: 56.6 lpm / 80 lpm; 100 sprinklers
+  - title: Fire alarm battery & BOQ cross-check
+    inputs: 0.5 A x 24 h + 2.0 A x 0.5 h with 1.25 factor
+    method: Total Ah = (standby + alarm) x 1.25
+    result: 16.25 Ah (select >= 17-24 Ah)
+sales_positioning:
+  headline: Stop guessing on fire sites — understand the entire fire protection system from day one.
+  value_props:
+    - Replaces fragmented YouTube notes with a structured 12-chapter handbook
+    - Bridges technical English and Indian site Hinglish vocabulary
+    - Includes printable checklists, BOQ review tools, and site log templates
+  ideal_buyer: Facility managers, site supervisors, fresh MEP engineers, and building owners
+  bundle_with:
+    - fire-protection-design-handbook-nbc-2016
+    - fire-noc-building-approval-playbook
+  upsell_services:
+    - AMC MEP 24x7 Comprehensive Maintenance
+    - Turnkey Fire Protection Audit & Retrofitting
+second_edition_roadmap:
+  - Add labelled schematic vector diagrams of wet riser vs down-comer
+  - Include QR links to live calculators on sge.org.in/tools
+  - Add sample BOQ line-item template in CSV format
+regeneration_instructions: >-
+  Follow content/ebooks/fire-fighting-system-a-to-z.md structure: 12 chapters from Fire Science to FAQ +
+  40-term glossary, maintaining illustrative numerical examples, NBC 2016 Part 4 document-level citations, and
+  Hinglish callouts.

@@ -1,0 +1,162 @@
+ebook:
+  slug: cable-sizing-lt-panel-short-circuit-guide
+  number: 10
+  title: Cable Sizing, LT Panel & Short-Circuit (kA) Guide
+  subtitle: Current, Voltage Drop, Derating, K Factor and Main DB Ratings Made Practical
+  level: Intermediate
+  edition: 1st Edition, 2026
+  accent_color: '#CA8A04'
+  language: English with Hindi (Hinglish) glossary and callouts
+  target_pages: 26
+source_inspiration:
+  channel: Anil Saini Fire Academy (@AnilSainiFireAcademy)
+  videos:
+    - केबल साइज़ निकालने का सबसे आसान फॉर्मूला | Cable Selection Guide in Hindi | Cable Size Calculation
+    - LT Panel में K Factor कैसे Calculate करें? 😱 | आसान Formula & Practical Example
+    - KA Factor क्या है? | Main DB Board में KA Factor की पूरी जानकारी ⚡ | Electrical Knowledge
+    - LT Panel, DB और Cable Size का परफेक्ट कैलकुलेशन कैसे करें? सीखें सही तरीका!
+audience:
+  - Electrical site engineers and panel builders sizing LT feeders and breakers
+  - MEP project engineers selecting MCCB/ACB breaking capacity (kA) for Main DBs
+  - Technicians trying to understand cable derating and 'K factor' clearly
+objective: >-
+  Demystify the 3-pillar LT cable sizing methodology (ampacity with derating, voltage drop, and I2t
+  short-circuit thermal withstand), transformer fault current (Isc) calculation for kA switchgear selection,
+  K-factor clarifications, LT panel busbar sizing, and earthing basics.
+tone_and_style:
+  - Concrete mathematical clarity grounded in IS 7098 / IS 732 / IEC 60364 / IEC 61439 principles
+  - >-
+    Carefully distinguishes the two meanings of 'K factor' (adiabatic cable k constant vs harmonic transformer
+    K-factor)
+  - Mandatory LOTO, isolation, and qualified-electrician safety notices
+cover_direction:
+  concept: 'High-visibility amber-gold busbar & cable schedule lines over navy #0B132B'
+  imagery: 3-phase LT panel breaker and cable trench vector pattern
+  typography: Precision engineering display font with amber stripe
+  colour_notes: 'Navy #0B132B canvas, Electrical Gold #CA8A04 bar'
+chapter_plan:
+  - chapter: 1
+    title: 'Chapter 1: Connected Load, Demand Factor & 3-Phase Current Calculation'
+    goal: Compute full-load amperes (FLA) from kW/kVA using power factor and efficiency.
+    must_include:
+      - Single vs 3-phase formulas
+      - 'Worked example 1: 45 kW Fire Pump motor FLA'
+  - chapter: 2
+    title: 'Chapter 2: Cable Construction (Cu vs Al, PVC vs XLPE, Armoured vs FRLS)'
+    goal: Select insulation, armouring, and fire-survival type by installation route.
+    must_include:
+      - Cable construction comparison table
+      - FRLS vs Fire-Survival note
+  - chapter: 3
+    title: 'Chapter 3: The 3-Step Cable Selection Method & Derating Factors'
+    goal: Apply ambient temperature, bunching/grouping, and soil thermal resistivity derating.
+    must_include:
+      - Illustrative derating table
+      - Manufacturer table check reminder
+  - chapter: 4
+    title: 'Chapter 4: Voltage-Drop Calculation (mV/A/m Method) & Motor Starting Check'
+    goal: Verify steady-state and starting voltage drop over long cable runs.
+    must_include:
+      - 'Worked example 2: 140 m sub-main voltage drop'
+      - Allowed drop typical guide
+  - chapter: 5
+    title: 'Chapter 5: Understanding ''kA'' Rating on Breakers (Icu, Ics, Icw) & Fault Current'
+    goal: Compute prospective fault current from transformer kVA and %Z to size Main DB kA rating.
+    must_include:
+      - 'Worked example 3: 1000 kVA transformer Isc calculation'
+      - Breaker kA definitions table
+  - chapter: 6
+    title: 'Chapter 6: Decoding ''K Factor'' — Adiabatic Short-Circuit k vs Harmonic K-Factor'
+    goal: Clarify both concepts clearly and run the I2t <= k2 S2 cable withstand check.
+    must_include:
+      - Adiabatic k typical values table
+      - Harmonic K-factor explanation
+  - chapter: 7
+    title: 'Chapter 7: LT Panel Anatomy, Busbar Current Density & Switchgear Coordination'
+    goal: Break down ACB incomer, Cu/Al busbars, APFC banks, and discrimination basics.
+    must_include:
+      - LT panel checklist
+      - Busbar density rule-of-thumb note
+  - chapter: 8
+    title: 'Chapter 8: Earthing Conductors, Glanding, Terminations & Pre-Energisation Tests'
+    goal: Check armour earthing, lug crimping torque, IR megger check, and LOTO.
+    must_include:
+      - Termination & IR checklist
+      - Energisation safety warning
+  - chapter: 9
+    title: 'Chapter 9: End-to-End Feeder Worked Example, Cable Schedule & Panel Templates'
+    goal: Walk through one complete motor/DB feeder from load to breaker kA and deliver templates.
+    must_include:
+      - Cable schedule template
+      - LT DB inspection checklist
+  - chapter: 10
+    title: 'Chapter 10: Formula Cheat Sheet, FAQ & Bilingual Electrical Glossary'
+    goal: Recap formulas, answer 12 field FAQs, and map 28+ Hinglish electrical terms.
+    must_include:
+      - 12 FAQs
+      - 28+ term glossary
+required_elements:
+  - YAML front matter (summary, audience, 6 what_you_learn bullets)
+  - 10 to 12 structured chapters starting with H2 headings
+  - At least 1 Hinglish callout per chapter explaining field terminology in Roman script
+  - Note, Warning, Field Tip, Formula, and Worked Example callout blocks
+  - Checklists (- [ ]) and comparison/specification Markdown tables in every technical chapter
+  - At least 3 fully verified worked numerical examples with step-by-step SI arithmetic
+  - Quick-Reference Cheat Sheet chapter
+  - Field Forms and Inspection Templates chapter with copyable blank tables
+  - FAQ chapter (10+ real site questions)
+  - Hindi-English Glossary table (25+ technical terms)
+accuracy_rules:
+  - >-
+    Cite standards by document name only (e.g., National Building Code of India 2016 Part 4, IS 2190, IS 3844,
+    IS 15105, IS 2189, NFPA 13/14/20/72/2001, IS 732, IS 7098, IS 3043, IEC 60364, IEC 60909, IEC 61439, IEC
+    60502). Never invent clause or table numbers.
+  - >-
+    Mark variable parameters as 'typical — confirm against the current edition, manufacturer data sheet, and
+    local Fire Service / DISCOM rules'.
+  - Label every numerical worked example as illustrative and re-verify arithmetic independently.
+  - >-
+    Include explicit Permit-to-Work, LOTO, PPE, and 'qualified person only' notices on safety-critical tasks
+    (electrical testing, live circuits, HT work, gas release, pump-room servicing).
+  - >-
+    No medical, legal, or financial advice; no competitor mentions; use neutral attribution to Anil Saini Fire
+    Academy as topic inspiration.
+  - >-
+    Use Roman-script Hindi/Hinglish in glossary and callouts so PDF fonts render cleanly without Devanagari
+    glyph issues.
+worked_examples:
+  - title: 3-phase motor full-load current & cable derating
+    inputs: 45 kW fire pump motor, 415 V, pf = 0.85, eff = 0.92
+    method: I = (45,000) / (1.732 * 415 * 0.85 * 0.92)
+    result: 80.1 A FLA; derated for 3 grouped cables in 40 C tray -> check required ampacity
+  - title: Voltage drop via mV/A/m
+    inputs: 80 A load over 120 m, 50 mm2 Al XLPE assumed mV/A/m = 1.25
+    method: dV = (I * L * mV_A_m) / 1000; % = (dV / 415)*100
+    result: 12.0 V drop -> 2.89% (check against design limit)
+  - title: Transformer prospective short-circuit current (Isc)
+    inputs: 1,000 kVA, 415 V secondary, %Z = 5.0% (infinite primary grid assumption)
+    method: I_fl = 1,000,000/(1.732*415) = 1391 A; Isc = I_fl / 0.05
+    result: ~27.8 kA -> specify minimum 35 kA or 50 kA Main LT Panel DB
+sales_positioning:
+  headline: >-
+    Stop guessing cable sizes and breaker kA ratings — verify ampacity, voltage drop, and fault kA in 10
+    minutes.
+  value_props:
+    - Resolves the site confusion around 'K factor' vs 'kA rating' once and for all
+    - Walks step-by-step from kW to cable mm2 to transformer Isc and breaker kA
+    - Ships with printable Cable Schedule and Pre-Energisation test records
+  ideal_buyer: Electrical site engineers, LT panel builders, MEP contractors, diploma/B.Tech students
+  bundle_with:
+    - ht-cable-hipot-testing-fault-location
+    - site-engineer-calculation-handbook
+    - pump-controller-pressure-switch-field-manual
+  upsell_services:
+    - LT Panel Manufacturing, APFC & Switchgear Retrofitting
+    - Electrical Safety Audit & Harmonics Testing
+second_edition_roadmap:
+  - Add Diesel Generator synchronization and AMF panel interlocking
+  - Include lightning protection and surge-arrester selection basics
+regeneration_instructions: >-
+  Author a 10-chapter practical LT electrical guide covering FLA, 3-step cable sizing, derating, voltage drop,
+  transformer Isc kA rating, both K-factor meanings, LT panel anatomy, LOTO, templates, FAQs, and Hinglish
+  glossary.

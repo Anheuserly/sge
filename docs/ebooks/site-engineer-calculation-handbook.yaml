@@ -1,0 +1,169 @@
+ebook:
+  slug: site-engineer-calculation-handbook
+  number: 12
+  title: The Site Engineer's Calculation Handbook
+  subtitle: Steel, Pipe, Water, Pump and Electrical Quick-Reference with Worked Examples
+  level: Practitioner
+  edition: 1st Edition, 2026
+  accent_color: '#0F766E'
+  language: English with Hindi (Hinglish) glossary and callouts
+  target_pages: 28
+source_inspiration:
+  channel: Anil Saini Fire Academy (@AnilSainiFireAcademy)
+  videos:
+    - Site Engineering Calculator App 🔥 अब साइट पर Calculation की टेंशन खत्म! | Civil Engineer Tools
+    - LT Panel, DB और Cable Size का परफेक्ट कैलकुलेशन कैसे करें? सीखें सही तरीका!
+    - wcalcul MS angle / pipe calculators & SGE Engineering Tools (sge.org.in/tools)
+audience:
+  - Civil, structural, and MEP site engineers checking BOQs and bills on location
+  - Fabricators and contractors verifying steel tonnage, pipe wrapping, and water volumes
+  - Billing and QS engineers cross-checking contractor measurements
+objective: >-
+  Provide a pocket field handbook covering every daily site formula—units, structural steel weights across 11
+  profiles, circular pipe empty/water-filled weights, anti-corrosion wrapping tape rolls, pump power,
+  electrical amps/PF kVAr/voltage drop, basement CFM ventilation, BOQ wastage/tonnage, cut-list offcut
+  optimization, and cross-checking via sge.org.in/tools.
+tone_and_style:
+  - 'Direct pocket-reference format: Formula -> Units -> Worked Example -> Sanity Check'
+  - Pairs manual first-principles arithmetic with verification on sge.org.in/tools
+  - Notes clearly that BIS/mill tables give nominal weight tolerances
+cover_direction:
+  concept: 'Teal precision isometric structural section & caliper grid on deep navy #0B132B'
+  imagery: I-beam, MS angle, circular pipe, and vernier grid overlay
+  typography: Bold utility pocketbook masthead with teal stripe
+  colour_notes: 'Navy #0B132B background, Engineering Teal #0F766E bar'
+chapter_plan:
+  - chapter: 1
+    title: 'Chapter 1: Field Units, Pressure Conversions & Engineering Constants'
+    goal: Master mm/m/in, bar/kgf/cm2/psi/m-head, lpm/m3h/GPM, and steel density 7850 kg/m3.
+    must_include:
+      - Master unit conversion table
+      - Quick mental rules
+  - chapter: 2
+    title: 'Chapter 2: Structural Steel Weight Formulas (Angles, Beams, Channels, Flats & Sheets)'
+    goal: Compute kg/m for MS Angle, ISMB, ISMC, Round/Square/Hex bar, RHS/SHS, Z-purlin, and Plates.
+    must_include:
+      - 11-shape formula table
+      - 'Worked example 1: MS Angle & RHS hollow section kg/m'
+  - chapter: 3
+    title: 'Chapter 3: Pipe Weights (Empty & Water-Filled), Volumes & Anti-Corrosion Wrapping'
+    goal: Calculate pipe kg/m, internal water litres, painting area, and 4 mm polymeric tape roll counts.
+    must_include:
+      - 'Worked example 2: 150 mm pipe filled load & IS 10221 tape rolls'
+      - Hanger spacing sanity table
+  - chapter: 4
+    title: 'Chapter 4: Concrete, Plaster, Tank Volume & Site Area/Mass Basics'
+    goal: Compute rectangular/cylindrical sump capacity, pump fill-time, and basic civil batching volumes.
+    must_include:
+      - Tank capacity worked example
+      - Civil volume quick table
+  - chapter: 5
+    title: 'Chapter 5: Fluid Velocity, Friction Loss (Hazen-Williams) & Pump kW Sizing'
+    goal: Size suction/delivery headers within safe m/s limits and estimate pump shaft power.
+    must_include:
+      - Velocity limit table
+      - 'Worked example 3: Suction velocity + pump kW'
+  - chapter: 6
+    title: 'Chapter 6: Site Electrical Quick-Checks: Motor FLA, Voltage Drop & APFC kVAr'
+    goal: Calculate motor currents, feeder % voltage drop, and capacitor bank kVAr to raise PF.
+    must_include:
+      - 'Worked example 4: APFC capacitor kVAr correction'
+      - Switchgear amp-step guide
+  - chapter: 7
+    title: 'Chapter 7: HVAC Air Changes (ACH / CFM) & Fire Sprinkler Flow Quick-Checks'
+    goal: Compute basement jet-fan/exhaust CFM from ACH and sprinkler Q=K*sqrt(P) discharge.
+    must_include:
+      - 'Worked example 5: Basement parking exhaust CFM'
+      - Fire water check
+  - chapter: 8
+    title: 'Chapter 8: BOQ Quantity Take-Off, Wastage Margins & Cut-List Optimization'
+    goal: Build a pipe/angle cut-list schedule, track scrap/offcuts, and calculate total schedule tonnage.
+    must_include:
+      - 'Worked example 6: 6 m bar cut-list optimization'
+      - Typical wastage margin table
+  - chapter: 9
+    title: 'Chapter 9: Digital Verification with sge.org.in/tools & Printable Take-Off Forms'
+    goal: >-
+      Pair manual check with SGE web calculators (Pipe Schedules & 3D Steel, Fire Hydraulics, Cable Drop,
+      etc.).
+    must_include:
+      - SGE tools verification table
+      - Blank steel & pipe take-off sheet
+  - chapter: 10
+    title: 'Chapter 10: One-Page Master Formula Cheat Sheet, FAQ & Bilingual Glossary'
+    goal: Provide ultimate pocket reference sheet, 12 FAQs, and 30+ Hinglish site engineering terms.
+    must_include:
+      - One-page master formula box
+      - 12 FAQs
+      - 30+ term glossary
+required_elements:
+  - YAML front matter (summary, audience, 6 what_you_learn bullets)
+  - 10 to 12 structured chapters starting with H2 headings
+  - At least 1 Hinglish callout per chapter explaining field terminology in Roman script
+  - Note, Warning, Field Tip, Formula, and Worked Example callout blocks
+  - Checklists (- [ ]) and comparison/specification Markdown tables in every technical chapter
+  - At least 3 fully verified worked numerical examples with step-by-step SI arithmetic
+  - Quick-Reference Cheat Sheet chapter
+  - Field Forms and Inspection Templates chapter with copyable blank tables
+  - FAQ chapter (10+ real site questions)
+  - Hindi-English Glossary table (25+ technical terms)
+accuracy_rules:
+  - >-
+    Cite standards by document name only (e.g., National Building Code of India 2016 Part 4, IS 2190, IS 3844,
+    IS 15105, IS 2189, NFPA 13/14/20/72/2001, IS 732, IS 7098, IS 3043, IEC 60364, IEC 60909, IEC 61439, IEC
+    60502). Never invent clause or table numbers.
+  - >-
+    Mark variable parameters as 'typical — confirm against the current edition, manufacturer data sheet, and
+    local Fire Service / DISCOM rules'.
+  - Label every numerical worked example as illustrative and re-verify arithmetic independently.
+  - >-
+    Include explicit Permit-to-Work, LOTO, PPE, and 'qualified person only' notices on safety-critical tasks
+    (electrical testing, live circuits, HT work, gas release, pump-room servicing).
+  - >-
+    No medical, legal, or financial advice; no competitor mentions; use neutral attribution to Anil Saini Fire
+    Academy as topic inspiration.
+  - >-
+    Use Roman-script Hindi/Hinglish in glossary and callouts so PDF fonts render cleanly without Devanagari
+    glyph issues.
+worked_examples:
+  - title: MS Equal Angle 50x50x6 mm & RHS 100x50x4 mm Weight
+    inputs: Density 7.85 g/cm3
+    method: Area_angle = t*(A+B-t); Area_RHS = 2*t*(W+H-2*t) - 0.8584*t^2
+    result: Angle = 4.43 kg/m; RHS = 8.47 kg/m (nominal tolerances noted)
+  - title: 150 NB Pipe Water-Filled Weight & Anti-Corrosion Tape Rolls
+    inputs: OD=165.1 mm, t=5.4 mm, ID=154.3 mm, L=50 m, tape 150 mm x 10 m with 55% overlap
+    method: V=pi*(ID/2000)^2*1000; Rolls=ceil(BareArea / ((1-0.55)*(width*10)))
+    result: Pipe=21.25 kg/m + Water=18.70 L/m -> 39.95 kg/m filled; ~39 tape rolls
+  - title: APFC Capacitor Bank kVAr for Power Factor Correction
+    inputs: 400 kW real load, existing pf1=0.78 (tan=0.802), target pf2=0.98 (tan=0.203)
+    method: kVAr = kW * (tan(phi1) - tan(phi2))
+    result: 239.6 kVAr -> specify 250 kVAr automatic APFC bank
+  - title: Basement Ventilation Exhaust CFM Calculation
+    inputs: 3,000 m2 basement x 3.2 m height = 9,600 m3, target 12 ACH
+    method: m3/h = V * 12; CFM = m3/h / 1.699
+    result: 115,200 m3/h = ~67,804 CFM exhaust requirement
+sales_positioning:
+  headline: >-
+    Every formula a civil or MEP site engineer uses daily — verified, worked out, and paired with SGE's free
+    online 3D calculators.
+  value_props:
+    - >-
+      Replaces scattered diary notes with verified SI formulas across steel, pipes, water, HVAC, and
+      electrical
+    - Shows how to cross-check contractor bills and cut-lists for zero scrap surprises
+    - Seamless companion to sge.org.in/tools calculators
+  ideal_buyer: Site engineers, QS/billing engineers, steel fabricators, MEP contractors
+  bundle_with:
+    - cable-sizing-lt-panel-short-circuit-guide
+    - fire-protection-design-handbook-nbc-2016
+    - fire-pump-house-installation-operation
+  upsell_services:
+    - AMC MEP 24x7 Partner Onboarding
+    - Bulk Engineering Material Estimation & Supply
+second_edition_roadmap:
+  - Add bar bending schedule (BBS) lap length & stirrup cutting length formulas
+  - Include solar PV array sizing and DG fuel consumption tables
+regeneration_instructions: >-
+  Build a 10-chapter pocket handbook for site engineers covering unit conversions, 11-profile metal weight
+  formulas, pipe water-filled & wrapping tape calcs, pump kW, electrical FLA & APFC kVAr, basement CFM, BOQ
+  cut-lists, sge.org.in/tools verification guide, take-off templates, FAQs, and Hinglish glossary.
