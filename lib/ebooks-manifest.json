@@ -2,11 +2,12 @@
   {
     "slug": "fire-fighting-system-a-to-z",
     "number": 1,
+    "docCode": "SGE-EB-2026-01",
     "title": "Fire Fighting System A to Z",
     "subtitle": "The Beginner's Complete Guide for Owners, Students & Site Engineers",
     "level": "Beginner",
     "accent": "#C8181D",
-    "pages": 41,
+    "pages": 30,
     "chapters": [
       "Chapter 1: Fire Science, Classes of Fire and Building Classification",
       "Chapter 2: The Full System Map, Active vs Passive Protection, Extinguishers and Hose Reels",
@@ -31,6 +32,11 @@
       "Avoid the most common beginner mistakes and read a BOQ with confidence before signing a contract",
       "Use ready-made checklists, inspection logs and test records, and speak the site language with a 40-term Hindi-English glossary"
     ],
+    "sourceVideos": [
+      "Fire Fighting System की पूरी जानकारी",
+      "फायर फाइटिंग सिस्टम क्या है?",
+      "Learn Fire Protection System"
+    ],
     "cover": "/ebooks/covers/fire-fighting-system-a-to-z.png",
     "sample": "/ebooks/samples/fire-fighting-system-a-to-z-sample.pdf",
     "pdf": "/ebooks/pdf/fire-fighting-system-a-to-z.pdf",
@@ -39,11 +45,12 @@
   {
     "slug": "fire-protection-design-handbook-nbc-2016",
     "number": 2,
+    "docCode": "SGE-EB-2026-02",
     "title": "Fire Protection Design Handbook",
     "subtitle": "A Step-by-Step Method Following NBC 2016 Part 4",
     "level": "Intermediate",
     "accent": "#0284C7",
-    "pages": 23,
+    "pages": 14,
     "chapters": [
       "Chapter 1: Gathering Architectural Inputs and Building Classification",
       "Chapter 2: Life Safety and Passive Design Parameters",
@@ -66,6 +73,10 @@
       "Perform manual Hazen-Williams friction loss calculations to verify pipe diameters and residual landing-valve pressures",
       "Assemble a clean Design Basis Report (DBR), riser schematic, and statutory approval submission package"
     ],
+    "sourceVideos": [
+      "Fire Protection System Design Method | NBC 2016",
+      "LIVE SESSION | Fire Protection System की पूरी जानकारी"
+    ],
     "cover": "/ebooks/covers/fire-protection-design-handbook-nbc-2016.png",
     "sample": "/ebooks/samples/fire-protection-design-handbook-nbc-2016-sample.pdf",
     "pdf": "/ebooks/pdf/fire-protection-design-handbook-nbc-2016.pdf",
@@ -74,11 +85,12 @@
   {
     "slug": "fire-pump-house-installation-operation",
     "number": 3,
+    "docCode": "SGE-EB-2026-03",
     "title": "The Fire Pump House Manual",
     "subtitle": "Installation, Operation & Inspection of Main, Jockey and Diesel Pumps",
     "level": "Intermediate",
     "accent": "#B45309",
-    "pages": 19,
+    "pages": 15,
     "chapters": [
       "Chapter 1: Pump House Location, Civil Room and Foundations",
       "Chapter 2: Fire Pump Types and Main / Standby / Jockey Duty Logic",
@@ -101,6 +113,11 @@
       "Verify diesel engine dual-battery health, 8-hour fuel day tank sizing, and cooling loops",
       "Run 3-point pump curve commissioning tests and inspect aging pump rooms for critical red flags"
     ],
+    "sourceVideos": [
+      "Fire Pump Installation & Operation",
+      "Fire pumps installation as per NBC 2016",
+      "Inspection of Old Fire Pump Room"
+    ],
     "cover": "/ebooks/covers/fire-pump-house-installation-operation.png",
     "sample": "/ebooks/samples/fire-pump-house-installation-operation-sample.pdf",
     "pdf": "/ebooks/pdf/fire-pump-house-installation-operation.pdf",
@@ -109,11 +126,12 @@
   {
     "slug": "pump-controller-pressure-switch-field-manual",
     "number": 4,
+    "docCode": "SGE-EB-2026-04",
     "title": "Pressure Switch & Pump Controller Field Manual",
     "subtitle": "Cut-in / Cut-out Settings, Wiring, Auto-Start Logic and Failure Diagnosis",
     "level": "Practitioner",
     "accent": "#1D4ED8",
-    "pages": 19,
+    "pages": 13,
     "chapters": [
       "Chapter 1: Why One Failed Pressure Switch Cripples the Entire System",
       "Chapter 2: Mechanical and Electrical Anatomy of a Pressure Switch",
@@ -136,6 +154,9 @@
       "Read control panel Auto/Manual/Off wiring diagrams and verify contactor interlocks safely",
       "Diagnose jockey continuous running, switch chattering, and dead-start faults with systematic checklists"
     ],
+    "sourceVideos": [
+      "Pressure Switch Wiring & Working"
+    ],
     "cover": "/ebooks/covers/pump-controller-pressure-switch-field-manual.png",
     "sample": "/ebooks/samples/pump-controller-pressure-switch-field-manual-sample.pdf",
     "pdf": "/ebooks/pdf/pump-controller-pressure-switch-field-manual.pdf",
@@ -144,11 +165,12 @@
   {
     "slug": "sprinkler-system-design-workbook",
     "number": 5,
+    "docCode": "SGE-EB-2026-05",
     "title": "Sprinkler System Design Workbook",
     "subtitle": "Hazard Classes, Coverage, Pipe Sizing and Installation Checks",
     "level": "Intermediate",
     "accent": "#0E7490",
-    "pages": 20,
+    "pages": 14,
     "chapters": [
       "Chapter 1: Types of Sprinkler Systems and Selection Criteria",
       "Chapter 2: Sprinkler Heads, Deflectors and Bulb Temperature Colour Codes",
@@ -171,6 +193,11 @@
       "Verify K-factor flow rates (Q = K * sqrt(P)) and total combined sprinkler + hose water demand",
       "Inspect Zone Control Valves (ZCV), alarm check valves, flow switches, hangers, and hydrotests cleanly"
     ],
+    "sourceVideos": [
+      "Designing of Sprinkler System",
+      "Design of Sprinkler System (live)",
+      "Sprinkler installation with safety"
+    ],
     "cover": "/ebooks/covers/sprinkler-system-design-workbook.png",
     "sample": "/ebooks/samples/sprinkler-system-design-workbook-sample.pdf",
     "pdf": "/ebooks/pdf/sprinkler-system-design-workbook.pdf",
@@ -179,11 +206,12 @@
   {
     "slug": "fire-alarm-design-cable-calculation",
     "number": 6,
+    "docCode": "SGE-EB-2026-06",
     "title": "Fire Alarm Design & Cable Calculation Guide",
     "subtitle": "Conventional and Addressable Systems, Detector Selection and Loop Cable Sizing",
     "level": "Intermediate",
     "accent": "#7C3AED",
-    "pages": 19,
+    "pages": 13,
     "chapters": [
       "Chapter 1: Fire Detection Architecture — Conventional vs Addressable",
       "Chapter 2: Detector Types and Space-by-Space Selection Matrix",
@@ -206,6 +234,10 @@
       "Calculate 24V DC sounder/notification circuit voltage drop (mV/Ohm) to avoid silent far-end hooters",
       "Wire life-safety interfaces (lift homing, AHU tripping, stair pressurisation, access-door release) cleanly"
     ],
+    "sourceVideos": [
+      "Fire Alarm Design Kaise Kare?",
+      "Fire Alarm System कैसे काम करता है?"
+    ],
     "cover": "/ebooks/covers/fire-alarm-design-cable-calculation.png",
     "sample": "/ebooks/samples/fire-alarm-design-cable-calculation-sample.pdf",
     "pdf": "/ebooks/pdf/fire-alarm-design-cable-calculation.pdf",
@@ -214,11 +246,12 @@
   {
     "slug": "special-hazard-suppression-guide",
     "number": 7,
+    "docCode": "SGE-EB-2026-07",
     "title": "Special Hazard Suppression Guide",
     "subtitle": "Data Centres, CO2, Clean Agent and Water Curtain Systems",
     "level": "Advanced",
     "accent": "#047857",
-    "pages": 20,
+    "pages": 14,
     "chapters": [
       "Chapter 1: Why Special Hazards Require Tailored Protection",
       "Chapter 2: Data Centres and Server Rooms — Early Detection and Cross-Zoning",
@@ -241,6 +274,11 @@
       "Enforce life-critical CO2 lethality barriers: lock-out valves, pre-discharge alarms, and odorisers",
       "Size atrium and facade Water Curtain deluge systems with linear drencher demand arithmetic"
     ],
+    "sourceVideos": [
+      "How to Save Your Data Center from Fire?",
+      "CO2 Gas Fire Fighting System",
+      "Water Curtain System क्या होता है?"
+    ],
     "cover": "/ebooks/covers/special-hazard-suppression-guide.png",
     "sample": "/ebooks/samples/special-hazard-suppression-guide-sample.pdf",
     "pdf": "/ebooks/pdf/special-hazard-suppression-guide.pdf",
@@ -249,11 +287,12 @@
   {
     "slug": "fire-noc-building-approval-playbook",
     "number": 8,
+    "docCode": "SGE-EB-2026-08",
     "title": "Fire NOC & Building Approval Playbook",
     "subtitle": "Requirements, Documents, Inspection Readiness and Common Rejection Reasons",
     "level": "Practitioner",
     "accent": "#BE123C",
-    "pages": 21,
+    "pages": 15,
     "chapters": [
       "Chapter 1: What a Fire NOC Is — And Why Paper-Only Compliance Fails",
       "Chapter 2: Provisional NOC, Final NOC and Renewal Stages Explained",
@@ -276,6 +315,11 @@
       "Fix the 15 most frequent causes of Fire NOC rejection before the inspecting officer arrives",
       "Maintain hassle-free annual NOC renewals using a QR asset register and structured AMC calendar"
     ],
+    "sourceVideos": [
+      "Essential Fire Safety Requirements for Building Approval & NOC",
+      "फायर सिस्टम नहीं... बस NOC चाहिए!",
+      "Residential Building Fire Safety Guide"
+    ],
     "cover": "/ebooks/covers/fire-noc-building-approval-playbook.png",
     "sample": "/ebooks/samples/fire-noc-building-approval-playbook-sample.pdf",
     "pdf": "/ebooks/pdf/fire-noc-building-approval-playbook.pdf",
@@ -284,11 +328,12 @@
   {
     "slug": "fire-extinguishers-home-office-safety",
     "number": 9,
+    "docCode": "SGE-EB-2026-09",
     "title": "Fire Extinguishers, Home & Office Safety",
     "subtitle": "Classes of Fire, Choosing Cylinders, Inspection Tags and Mock Drills",
     "level": "Beginner",
     "accent": "#DC2626",
-    "pages": 19,
+    "pages": 13,
     "chapters": [
       "Chapter 1: Fire Behaviour for Everyone and Fire Classes",
       "Chapter 2: Extinguisher Types, Colour Bands and Suitability Matrix",
@@ -311,6 +356,11 @@
       "Eliminate silent home and office fire traps: LPG leaks, kitchen oil pans, overloaded extension strips, and EV charging",
       "Perform monthly cylinder gauge inspections and run timed 4-minute office evacuation mock drills"
     ],
+    "sourceVideos": [
+      "Type of Fire & Type of Cylinder",
+      "Introduction to Home Fire Safety and the Importance of Fire Extinguishers",
+      "How to Deal with Fire"
+    ],
     "cover": "/ebooks/covers/fire-extinguishers-home-office-safety.png",
     "sample": "/ebooks/samples/fire-extinguishers-home-office-safety-sample.pdf",
     "pdf": "/ebooks/pdf/fire-extinguishers-home-office-safety.pdf",
@@ -319,11 +369,12 @@
   {
     "slug": "cable-sizing-lt-panel-short-circuit-guide",
     "number": 10,
+    "docCode": "SGE-EB-2026-10",
     "title": "Cable Sizing, LT Panel & Short-Circuit (kA) Guide",
     "subtitle": "Current, Voltage Drop, Derating, K Factor and Main DB Ratings Made Practical",
     "level": "Intermediate",
     "accent": "#CA8A04",
-    "pages": 18,
+    "pages": 14,
     "chapters": [
       "Chapter 1: Connected Load, Demand Factor and 3-Phase Current Calculation",
       "Chapter 2: Cable Construction — Cu vs Al, PVC vs XLPE, Armoured vs FRLS",
@@ -346,6 +397,12 @@
       "Separate the two meanings of 'K factor' cleanly (adiabatic cable withstand 'k' vs harmonic K-factor rating)",
       "Check LT panel busbar density, armour gland earthing, insulation resistance (IR), and Lockout-Tagout safety"
     ],
+    "sourceVideos": [
+      "केबल साइज़ निकालने का सबसे आसान फॉर्मूला",
+      "LT Panel में K Factor कैसे Calculate करें?",
+      "KA Factor क्या है?",
+      "LT Panel, DB और Cable Size का परफेक्ट कैलकुलेशन"
+    ],
     "cover": "/ebooks/covers/cable-sizing-lt-panel-short-circuit-guide.png",
     "sample": "/ebooks/samples/cable-sizing-lt-panel-short-circuit-guide-sample.pdf",
     "pdf": "/ebooks/pdf/cable-sizing-lt-panel-short-circuit-guide.pdf",
@@ -354,11 +411,12 @@
   {
     "slug": "ht-cable-hipot-testing-fault-location",
     "number": 11,
+    "docCode": "SGE-EB-2026-11",
     "title": "HT Cable Hi-Pot Testing & Fault Location",
     "subtitle": "Safe Procedures for 11 kV Underground Cables",
     "level": "Advanced",
     "accent": "#4338CA",
-    "pages": 19,
+    "pages": 15,
     "chapters": [
       "Chapter 1: 11 kV XLPE Underground Cable Anatomy and Failure Mechanisms",
       "Chapter 2: Mandatory Pre-Test HV Safety, Permits, LOTO and Earthing",
@@ -381,6 +439,10 @@
       "Pre-locate underground cable faults precisely with TDR pulse arithmetic (V/2 velocity calibration)",
       "Pinpoint exact fault coordinates acoustically with surge thumper + step-voltage before opening a single pit"
     ],
+    "sourceVideos": [
+      "हाईपॉट टेस्ट कैसे करें? 11KV",
+      "बिना खुदाई किए HT Cable Fault कैसे पता करें?"
+    ],
     "cover": "/ebooks/covers/ht-cable-hipot-testing-fault-location.png",
     "sample": "/ebooks/samples/ht-cable-hipot-testing-fault-location-sample.pdf",
     "pdf": "/ebooks/pdf/ht-cable-hipot-testing-fault-location.pdf",
@@ -389,11 +451,12 @@
   {
     "slug": "site-engineer-calculation-handbook",
     "number": 12,
+    "docCode": "SGE-EB-2026-12",
     "title": "The Site Engineer's Calculation Handbook",
     "subtitle": "Steel, Pipe, Water, Pump and Electrical Quick-Reference with Worked Examples",
     "level": "Practitioner",
     "accent": "#0F766E",
-    "pages": 19,
+    "pages": 13,
     "chapters": [
       "Chapter 1: Field Units, Pressure Conversions and Engineering Constants",
       "Chapter 2: Structural Steel Weight Formulas Across All 11 Shapes",
@@ -415,6 +478,10 @@
       "Size sump/water tank capacities, verify pipe fluid velocity limits, and estimate pump motor kW cleanly",
       "Verify site electrical currents, voltage drop %, APFC capacitor kVAr, and basement smoke exhaust CFM",
       "Build scrap-saving 6m bar cut-lists and verify every figure digitally using sge.org.in/tools calculators"
+    ],
+    "sourceVideos": [
+      "Site Engineering Calculator App",
+      "MS angle / pipe weight calculators on sge.org.in/tools"
     ],
     "cover": "/ebooks/covers/site-engineer-calculation-handbook.png",
     "sample": "/ebooks/samples/site-engineer-calculation-handbook-sample.pdf",

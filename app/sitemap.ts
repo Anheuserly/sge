@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import ebooksManifest from "@/lib/ebooks-manifest.json";
 
 const baseUrl = process.env.NEXT_PUBLIC_MAIN_WEB_BASE_URL || "https://sge.org.in";
 
@@ -7,6 +8,12 @@ interface RouteConfig {
   priority: number;
   changeFrequency: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
 }
+
+const ebookRoutes: RouteConfig[] = (ebooksManifest as { slug: string }[]).map((book) => ({
+  path: `/ebooks/${book.slug}`,
+  priority: 0.8,
+  changeFrequency: "monthly",
+}));
 
 const routes: RouteConfig[] = [
   { path: "", priority: 1.0, changeFrequency: "daily" },
@@ -21,6 +28,7 @@ const routes: RouteConfig[] = [
   { path: "/tools/standards-codes", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools/pipe-schedules", priority: 0.9, changeFrequency: "weekly" },
   { path: "/ebooks", priority: 0.85, changeFrequency: "weekly" },
+  ...ebookRoutes,
   { path: "/about", priority: 0.95, changeFrequency: "weekly" },
   { path: "/services", priority: 0.9, changeFrequency: "weekly" },
   { path: "/pricing", priority: 0.9, changeFrequency: "weekly" },

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
-import { BookOpen, Download, MessageCircle, ShieldCheck, FileText, ListChecks } from "lucide-react";
+import { BookOpen, FileText, ListChecks, ShieldCheck, ArrowRight, MessageCircle } from "lucide-react";
 import { company } from "@/lib/content";
 import manifest from "@/lib/ebooks-manifest.json";
 
-type EbookEntry = {
+export type EbookEntry = {
   slug: string;
   number: number;
+  docCode?: string;
   title: string;
   subtitle: string;
   level: string;
@@ -17,6 +19,7 @@ type EbookEntry = {
   summary: string;
   audience: string;
   whatYouLearn: string[];
+  sourceVideos?: string[];
   cover: string;
   sample: string;
   pdf: string;
@@ -26,9 +29,9 @@ type EbookEntry = {
 const ebooks = manifest as EbookEntry[];
 
 export const metadata: Metadata = {
-  title: "Fire Safety & MEP E-Books by Shree Ganesh Enterprises",
+  title: "Fire Safety & MEP E-Books Library | Shree Ganesh Enterprises",
   description:
-    "Professional e-books on fire fighting design, fire pump rooms, sprinkler and fire alarm design, Fire NOC, cable sizing, HT cable testing and site engineering calculations. Free samples available.",
+    "Explore SGE's 12-volume technical e-book library on fire fighting design (NBC 2016), pump houses, pressure switches, sprinklers, fire alarm loops, Fire NOC, LT cable kA sizing, 11 kV testing, and site engineering calculations.",
   keywords: [
     "fire fighting e-book",
     "NBC 2016 fire design guide",
@@ -54,11 +57,34 @@ export default function EbooksPage() {
 
   return (
     <main>
+      <style>{`
+        .ebook-card {
+          display: flex;
+          flex-direction: column;
+          text-decoration: none;
+          border: 1px solid var(--line);
+          border-radius: 14px;
+          overflow: hidden;
+          background: #ffffff;
+          box-shadow: 0 6px 18px rgba(11, 19, 43, 0.06);
+          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .ebook-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 16px 32px rgba(11, 19, 43, 0.14);
+          border-color: var(--navy);
+        }
+        .ebook-card:hover .ebook-cta {
+          color: var(--brand);
+        }
+      `}</style>
+
+      {/* Hero Header */}
       <section
         style={{
           background: "linear-gradient(135deg, #0B132B 0%, #14213d 100%)",
           color: "#fff",
-          padding: "3.5rem 1.5rem 3rem",
+          padding: "3.2rem 1.5rem 2.8rem",
         }}
       >
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
@@ -77,151 +103,141 @@ export default function EbooksPage() {
               borderRadius: 4,
             }}
           >
-            <BookOpen size={13} /> SGE Knowledge Library
+            <BookOpen size={13} /> SGE Technical Knowledge Library
           </span>
-          <h1 style={{ fontSize: "clamp(1.8rem, 3.4vw, 2.7rem)", margin: "0.8rem 0 0.5rem", fontWeight: 800, lineHeight: 1.15 }}>
-            Fire Safety &amp; MEP E-Books for Engineers, Owners and Facility Teams
+          <h1 style={{ fontSize: "clamp(1.8rem, 3.3vw, 2.6rem)", margin: "0.75rem 0 0.45rem", fontWeight: 800, lineHeight: 1.15 }}>
+            Fire Safety &amp; MEP Engineering E-Books
           </h1>
-          <p style={{ maxWidth: 720, color: "#cbd5e1", fontSize: "1rem", margin: 0 }}>
-            Practical, checklist-driven guides built from real site questions: fire fighting design, pump rooms, sprinklers,
-            fire alarm, Fire NOC, cable sizing, HT testing and daily site calculations. Each e-book carries worked examples,
-            field forms and a Hindi–English glossary.
+          <p style={{ maxWidth: 700, color: "#cbd5e1", fontSize: "0.98rem", margin: 0 }}>
+            Click any book below to open its full manual overview, complete chapter syllabus, live inline PDF reader, free sample, and full download.
           </p>
-          <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", marginTop: "1.5rem", fontSize: "0.85rem", color: "#e2e8f0" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><FileText size={15} /> {ebooks.length} e-books</span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><ListChecks size={15} /> {totalPages}+ pages</span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><ShieldCheck size={15} /> Standards-referenced, edition-check notes</span>
+          <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", marginTop: "1.35rem", fontSize: "0.84rem", color: "#e2e8f0" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <FileText size={15} /> {ebooks.length} Volumes
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <ListChecks size={15} /> {totalPages} Total Pages
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <ShieldCheck size={15} /> Standards-Referenced &amp; Bilingual Glossaries
+            </span>
           </div>
         </div>
       </section>
 
+      {/* Minimal Gallery Grid: Cover + Title Only (Click opens full detail page) */}
       <section style={{ maxWidth: 1180, margin: "0 auto", padding: "2.5rem 1.5rem" }}>
         <SectionHeading
-          eyebrow="Catalog"
-          title="Choose your guide"
-          subtitle="Download a free sample (cover, contents and opening pages) or message us on WhatsApp to enquire about the full e-book. Pricing is shared on enquiry."
+          eyebrow="Complete 12-Book Library"
+          title="Select an E-Book to Read &amp; Download"
+          subtitle="Clean covers on the shelf — click any volume to inspect chapters, worked examples, live preview, and PDF downloads."
         />
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "1.5rem", marginTop: "1.5rem" }}>
-          {ebooks.map((e) => (
-            <article
-              key={e.slug}
-              style={{
-                border: "1px solid var(--line)",
-                borderRadius: 12,
-                overflow: "hidden",
-                backgroundColor: "#fff",
-                display: "flex",
-                flexDirection: "column",
-                boxShadow: "0 6px 18px rgba(11,19,43,0.06)",
-              }}
-            >
-              <div style={{ backgroundColor: "#0B132B", padding: "1.25rem", display: "flex", justifyContent: "center" }}>
-                <Image
-                  src={e.cover}
-                  alt={`${e.title} cover`}
-                  width={200}
-                  height={283}
-                  style={{ width: 200, height: "auto", borderRadius: 4, boxShadow: "0 12px 30px rgba(0,0,0,0.5)" }}
-                />
-              </div>
-              <div style={{ padding: "1.1rem 1.25rem 1.25rem", display: "flex", flexDirection: "column", gap: "0.55rem", flex: 1 }}>
-                <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
-                  <span style={{ fontSize: "0.68rem", fontWeight: 800, color: "#fff", backgroundColor: e.accent, padding: "0.15rem 0.5rem", borderRadius: 4 }}>
-                    E-BOOK {String(e.number).padStart(2, "0")}
-                  </span>
-                  <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>{e.level}</span>
-                  <span style={{ fontSize: "0.7rem", color: "var(--muted)", marginLeft: "auto" }}>
-                    {e.chapters.length} chapters &middot; {e.pages} pages
-                  </span>
-                </div>
-                <h3 style={{ margin: 0, fontSize: "1.08rem", color: "var(--navy)", lineHeight: 1.25 }}>{e.title}</h3>
-                <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 600, color: "var(--brand)" }}>{e.subtitle}</p>
-                <p style={{ margin: 0, fontSize: "0.84rem", color: "#475569", lineHeight: 1.5 }}>{e.summary}</p>
-                {e.whatYouLearn.length > 0 && (
-                  <ul style={{ margin: "0.2rem 0 0", paddingLeft: "1.1rem", fontSize: "0.8rem", color: "#334155" }}>
-                    {e.whatYouLearn.slice(0, 3).map((w) => (
-                      <li key={w}>{w}</li>
-                    ))}
-                  </ul>
-                )}
-                {e.chapters.length > 0 && (
-                  <details style={{ marginTop: "0.3rem", fontSize: "0.78rem", color: "#475569" }}>
-                    <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--navy)" }}>
-                      View all {e.chapters.length} chapters
-                    </summary>
-                    <ol style={{ margin: "0.4rem 0 0", paddingLeft: "1.2rem", lineHeight: 1.5 }}>
-                      {e.chapters.map((ch) => (
-                        <li key={ch}>{ch}</li>
-                      ))}
-                    </ol>
-                  </details>
-                )}
-                <div style={{ display: "flex", gap: "0.45rem", marginTop: "auto", paddingTop: "0.8rem", flexWrap: "wrap" }}>
-                  <a
-                    href={e.pdf}
-                    download
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 5,
-                      padding: "0.5rem 0.75rem",
-                      borderRadius: 8,
-                      backgroundColor: "var(--navy)",
-                      color: "#fff",
-                      fontSize: "0.78rem",
-                      fontWeight: 700,
-                      textDecoration: "none",
-                    }}
-                  >
-                    <Download size={14} /> Download PDF
-                  </a>
-                  <a
-                    href={e.sample}
-                    download
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 5,
-                      padding: "0.5rem 0.75rem",
-                      borderRadius: 8,
-                      border: "1px solid var(--navy)",
-                      color: "var(--navy)",
-                      fontSize: "0.78rem",
-                      fontWeight: 700,
-                      textDecoration: "none",
-                    }}
-                  >
-                    <FileText size={14} /> Free Sample
-                  </a>
-                  <a
-                    href={wa(`Hello SGE, I want to enquire about the e-book "${e.title}" (E-book ${String(e.number).padStart(2, "0")}). Please share price and team licence details.`)}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 5,
-                      padding: "0.5rem 0.75rem",
-                      borderRadius: 8,
-                      backgroundColor: "#25D366",
-                      color: "#fff",
-                      fontSize: "0.78rem",
-                      fontWeight: 700,
-                      textDecoration: "none",
-                    }}
-                  >
-                    <MessageCircle size={14} /> Enquire
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
 
         <div
           style={{
-            marginTop: "2.5rem",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
+            gap: "1.5rem",
+            marginTop: "1.5rem",
+          }}
+        >
+          {ebooks.map((e) => (
+            <Link key={e.slug} href={`/ebooks/${e.slug}`} className="ebook-card">
+              {/* Front Cover Showcase */}
+              <div
+                style={{
+                  position: "relative",
+                  background: "linear-gradient(180deg, #0B132B 0%, #152244 100%)",
+                  padding: "1.35rem 1.25rem",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <span
+                  style={{
+                    position: "absolute",
+                    top: 10,
+                    right: 10,
+                    fontSize: "0.68rem",
+                    fontWeight: 700,
+                    color: "#e2e8f0",
+                    backgroundColor: "rgba(15, 23, 42, 0.78)",
+                    border: "1px solid rgba(255,255,255,0.2)",
+                    padding: "0.2rem 0.45rem",
+                    borderRadius: 6,
+                  }}
+                >
+                  {e.pages} Pages
+                </span>
+                <Image
+                  src={e.cover}
+                  alt={`${e.title} front cover`}
+                  width={220}
+                  height={311}
+                  style={{
+                    width: "100%",
+                    maxWidth: 205,
+                    height: "auto",
+                    borderRadius: 5,
+                    boxShadow: "0 14px 28px rgba(0, 0, 0, 0.55)",
+                  }}
+                />
+              </div>
+
+              {/* Concise Title & Level Block Below Cover */}
+              <div style={{ padding: "1rem 1.15rem 1.15rem", display: "flex", flexDirection: "column", flex: 1, gap: "0.35rem" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.4rem" }}>
+                  <span
+                    style={{
+                      fontSize: "0.66rem",
+                      fontWeight: 800,
+                      color: "#ffffff",
+                      backgroundColor: e.accent,
+                      padding: "0.14rem 0.48rem",
+                      borderRadius: 4,
+                      letterSpacing: "0.04em",
+                    }}
+                  >
+                    E-BOOK {String(e.number).padStart(2, "0")}
+                  </span>
+                  <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>
+                    {e.level}
+                  </span>
+                </div>
+
+                <h3 style={{ margin: "0.2rem 0 0", fontSize: "1.02rem", fontWeight: 800, color: "var(--navy)", lineHeight: 1.28 }}>
+                  {e.title}
+                </h3>
+
+                <p style={{ margin: 0, fontSize: "0.8rem", color: "#475569", lineHeight: 1.4 }}>
+                  {e.subtitle}
+                </p>
+
+                <span
+                  className="ebook-cta"
+                  style={{
+                    marginTop: "auto",
+                    paddingTop: "0.7rem",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 5,
+                    fontSize: "0.78rem",
+                    fontWeight: 700,
+                    color: "var(--navy)",
+                  }}
+                >
+                  Open Full Guide &amp; PDF <ArrowRight size={14} />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* Full Library Bundle Box */}
+        <div
+          style={{
+            marginTop: "2.75rem",
             padding: "1.5rem",
             borderRadius: 12,
             background: "#f8fafc",
@@ -234,42 +250,44 @@ export default function EbooksPage() {
           }}
         >
           <div>
-            <h3 style={{ margin: 0, color: "var(--navy)" }}>Full Library Bundle</h3>
+            <h3 style={{ margin: 0, color: "var(--navy)" }}>Complete 12-Volume Enterprise Bundle</h3>
             <p style={{ margin: "0.3rem 0 0", color: "#475569", fontSize: "0.88rem" }}>
-              All {ebooks.length} e-books together for teams, training institutes and AMC clients. Ask for bundle and
-              company-licence pricing.
+              Equip your entire site team, engineering department, or AMC facility crew with all {ebooks.length} volumes. Ask for corporate pricing.
             </p>
           </div>
           <a
-            href={wa("Hello SGE, I want to enquire about the full e-book library bundle. Please share pricing and licence options.")}
+            href={wa("Hello SGE, I want to enquire about the complete 12-volume e-book library bundle. Please share corporate/team licence pricing.")}
             target="_blank"
             rel="noreferrer"
             style={{
-              padding: "0.65rem 1.1rem",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "0.7rem 1.15rem",
               borderRadius: 8,
-              backgroundColor: "var(--navy)",
+              backgroundColor: "#25D366",
               color: "#fff",
               fontWeight: 700,
               fontSize: "0.85rem",
               textDecoration: "none",
             }}
           >
-            Enquire about the bundle
+            <MessageCircle size={15} /> Enquire Bundle on WhatsApp
           </a>
         </div>
 
+        {/* Coming Next */}
         <div style={{ marginTop: "2rem" }}>
-          <h3 style={{ color: "var(--navy)", marginBottom: "0.5rem" }}>Coming next</h3>
-          <ul style={{ margin: 0, paddingLeft: "1.2rem", color: "#475569", fontSize: "0.9rem", lineHeight: 1.8 }}>
+          <h3 style={{ color: "var(--navy)", marginBottom: "0.45rem", fontSize: "1rem" }}>Planned Second Batch</h3>
+          <ul style={{ margin: 0, paddingLeft: "1.2rem", color: "#475569", fontSize: "0.88rem", lineHeight: 1.75 }}>
             {upcoming.map((u) => (
               <li key={u}>{u}</li>
             ))}
           </ul>
         </div>
 
-        <p style={{ marginTop: "2rem", fontSize: "0.76rem", color: "var(--muted)", maxWidth: 780 }}>
-          These e-books are educational references and do not replace a stamped design, statutory approval or the current
-          editions of the National Building Code, BIS standards and local Fire Service rules.
+        <p style={{ marginTop: "2rem", fontSize: "0.76rem", color: "var(--muted)", maxWidth: 800 }}>
+          Educational reference manuals prepared by Shree Ganesh Enterprises (SGE). Always confirm against current editions of the National Building Code of India, BIS standards, and local State Fire Service / DISCOM rules.
         </p>
       </section>
     </main>
