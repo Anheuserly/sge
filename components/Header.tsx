@@ -100,6 +100,17 @@ export default function Header() {
               Services
             </Link>
             <Link
+              href="/tools"
+              style={{
+                textDecoration: "none",
+                color: "var(--navy)",
+                fontWeight: 600,
+                fontSize: "0.88rem",
+              }}
+            >
+              Tools
+            </Link>
+            <Link
               href="/about-platform"
               style={{
                 textDecoration: "none",
