@@ -21,24 +21,101 @@ export async function fetchBookHtml(slug: string): Promise<BookHtmlPayload> {
   return (await res.json()) as BookHtmlPayload;
 }
 
+async function translateBrowserDirect(slice: string[], targetLang: string): Promise<string[]> {
+  const DELIM = "\n@@@SGE_SEP@@@\n";
+  const isHinglish = targetLang === "hinglish";
+  const tl = isHinglish ? "hi" : targetLang;
+  const dtParams = isHinglish ? "dt=t&dt=rm" : "dt=t";
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(
+    tl
+  )}&${dtParams}`;
+
+  const runDirect = async (text: string): Promise<string> => {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: new URLSearchParams({ q: text }).toString(),
+    });
+    if (!res.ok) throw new Error(`Direct translate HTTP ${res.status}`);
+    const data = (await res.json()) as unknown;
+    if (!Array.isArray(data) || !Array.isArray(data[0])) return text;
+
+    if (isHinglish) {
+      let roman = "";
+      for (const part of data[0]) {
+        if (Array.isArray(part) && part[0] === null && typeof part[2] === "string") {
+          roman += part[2];
+        }
+      }
+      if (roman.trim()) return roman.trim();
+    }
+
+    let out = "";
+    for (const part of data[0]) {
+      if (Array.isArray(part) && typeof part[0] === "string") {
+        out += part[0];
+      }
+    }
+    return out || text;
+  };
+
+  if (slice.length > 1) {
+    try {
+      const joined = slice.map((s) => s.trim()).join(DELIM);
+      const translated = await runDirect(joined);
+      const parts = translated.split(/\s*@@@SGE_SEP@@@\s*/);
+      if (parts.length === slice.length) {
+        return parts.map((p, idx) => (p.trim() ? p : slice[idx]));
+      }
+    } catch {
+      // Fall through to per-segment fallback
+    }
+  }
+
+  return Promise.all(
+    slice.map(async (s) => {
+      const trimmed = s.trim();
+      if (!trimmed || /^[\d\s.,:%+\-/*=<>()[\]|–—•✓×÷]+$/.test(trimmed)) return s;
+      try {
+        return await runDirect(trimmed);
+      } catch {
+        return s;
+      }
+    })
+  );
+}
+
 export async function translateSegments(targetLang: string, segments: string[]): Promise<string[]> {
   if (targetLang === "en" || segments.length === 0) return segments;
   const out = [...segments];
-  const CHUNK = 90;
+  const CHUNK = 25;
   for (let i = 0; i < segments.length; i += CHUNK) {
     const slice = segments.slice(i, i + CHUNK);
-    const res = await fetch("/api/ebooks/translate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ targetLang, segments: slice }),
-    });
-    if (!res.ok) throw new Error("Translation request failed");
-    const data = (await res.json()) as { translations?: string[] };
-    if (Array.isArray(data.translations)) {
-      data.translations.forEach((val, offset) => {
-        out[i + offset] = val;
+    let translatedSlice: string[] | null = null;
+
+    try {
+      const res = await fetch("/api/ebooks/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetLang, segments: slice }),
       });
+      if (res.ok) {
+        const data = (await res.json()) as { translations?: string[] };
+        if (Array.isArray(data.translations)) {
+          translatedSlice = data.translations;
+        }
+      }
+    } catch {
+      // Fall through to browser-direct fallback
     }
+
+    if (!translatedSlice) {
+      translatedSlice = await translateBrowserDirect(slice, targetLang);
+    }
+
+    translatedSlice.forEach((val, offset) => {
+      out[i + offset] = val;
+    });
   }
   return out;
 }
