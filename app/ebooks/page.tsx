@@ -30,9 +30,9 @@ export type EbookEntry = {
 const ebooks = manifest as EbookEntry[];
 
 export const metadata: Metadata = {
-  title: "Fire Safety & MEP E-Books Library | Shree Ganesh Enterprises",
+  title: "Fire Safety, MEP & Business Growth E-Books Library | Shree Ganesh Enterprises",
   description:
-    "Explore SGE's 12-volume technical e-book library on fire fighting design (NBC 2016), pump houses, pressure switches, sprinklers, fire alarm loops, Fire NOC, LT cable kA sizing, 11 kV testing, and site engineering calculations.",
+    "Explore SGE's 24-volume e-book library: Fire Fighting & MEP Engineering manuals (NBC 2016, pumps, sprinklers, cables, Fire NOC) plus Business Coaching, Mindset, NLP, and Digital Growth playbooks.",
   keywords: [
     "fire fighting e-book",
     "NBC 2016 fire design guide",
@@ -89,10 +89,10 @@ export default function EbooksPage() {
               color: "#ffffff",
             }}
           >
-            Fire Safety &amp; MEP Engineering Manuals
+            Fire Safety, MEP &amp; Business Growth Library
           </h1>
           <p style={{ maxWidth: 680, color: "#cbd5e1", fontSize: "0.96rem", margin: 0, lineHeight: 1.55 }}>
-            Field manuals, NBC 2016 design workbooks, pump house commissioning guides, and electrical fault-calculation handbooks prepared by Shree Ganesh Enterprises.
+            Field engineering manuals (NBC 2016, pump houses, sprinklers, electrical kA calculations) alongside Business Coaching, NLP, Mindset, and Digital Monetization playbooks by Anil Saini &amp; Shree Ganesh Enterprises.
           </p>
 
           <div
