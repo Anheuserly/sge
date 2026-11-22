@@ -1,125 +1,69 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Cable,
-  Zap,
-  CheckCircle2,
-  AlertTriangle,
-  FileText,
-  Send,
-  Layers,
-  ArrowRight,
-} from "lucide-react";
+import { Cable, FileText, Send, Layers } from "lucide-react";
 import { company } from "@/lib/content";
-
-interface CableSpec {
-  sizeSqMm: number;
-  rAlOhmKm: number;
-  rCuOhmKm: number;
-  xOhmKm: number;
-  ampAlAir: number;
-  ampCuAir: number;
-  ampAlGround: number;
-  ampCuGround: number;
-}
-
-// Data from IS:7098 Part 1 (XLPE Armoured 1.1kV)
-const cableSpecs: CableSpec[] = [
-  { sizeSqMm: 16, rAlOhmKm: 2.45, rCuOhmKm: 1.47, xOhmKm: 0.086, ampAlAir: 59, ampCuAir: 76, ampAlGround: 71, ampCuGround: 87 },
-  { sizeSqMm: 25, rAlOhmKm: 1.54, rCuOhmKm: 0.927, xOhmKm: 0.083, ampAlAir: 76, ampCuAir: 99, ampAlGround: 89, ampCuGround: 110 },
-  { sizeSqMm: 35, rAlOhmKm: 1.11, rCuOhmKm: 0.669, xOhmKm: 0.081, ampAlAir: 94, ampCuAir: 121, ampAlGround: 107, ampCuGround: 132 },
-  { sizeSqMm: 50, rAlOhmKm: 0.822, rCuOhmKm: 0.494, xOhmKm: 0.079, ampAlAir: 117, ampCuAir: 153, ampAlGround: 129, ampCuGround: 160 },
-  { sizeSqMm: 70, rAlOhmKm: 0.568, rCuOhmKm: 0.342, xOhmKm: 0.077, ampAlAir: 152, ampCuAir: 198, ampAlGround: 160, ampCuGround: 197 },
-  { sizeSqMm: 95, rAlOhmKm: 0.411, rCuOhmKm: 0.247, xOhmKm: 0.076, ampAlAir: 191, ampCuAir: 247, ampAlGround: 195, ampCuGround: 239 },
-  { sizeSqMm: 120, rAlOhmKm: 0.325, rCuOhmKm: 0.196, xOhmKm: 0.075, ampAlAir: 224, ampCuAir: 290, ampAlGround: 222, ampCuGround: 272 },
-  { sizeSqMm: 150, rAlOhmKm: 0.265, rCuOhmKm: 0.159, xOhmKm: 0.075, ampAlAir: 258, ampCuAir: 334, ampAlGround: 249, ampCuGround: 304 },
-  { sizeSqMm: 185, rAlOhmKm: 0.211, rCuOhmKm: 0.128, xOhmKm: 0.074, ampAlAir: 299, ampCuAir: 388, ampAlGround: 281, ampCuGround: 343 },
-  { sizeSqMm: 240, rAlOhmKm: 0.162, rCuOhmKm: 0.098, xOhmKm: 0.073, ampAlAir: 357, ampCuAir: 462, ampAlGround: 326, ampCuGround: 397 },
-  { sizeSqMm: 300, rAlOhmKm: 0.130, rCuOhmKm: 0.079, xOhmKm: 0.073, ampAlAir: 409, ampCuAir: 529, ampAlGround: 365, ampCuGround: 442 },
-  { sizeSqMm: 400, rAlOhmKm: 0.102, rCuOhmKm: 0.063, xOhmKm: 0.072, ampAlAir: 468, ampCuAir: 605, ampAlGround: 405, ampCuGround: 489 },
-];
+import { solveLtCableSizing } from "@/lib/electrical-sizing";
 
 export default function CableVoltageDropCalculator() {
+  const [inputMode, setInputMode] = useState<"kva" | "kw" | "amps">("kva");
+  const [kva, setKva] = useState<number>(750);
   const [loadKw, setLoadKw] = useState<number>(150);
-  const [voltage, setVoltage] = useState<number>(415); // 415V 3-phase
-  const [lengthM, setLengthM] = useState<number>(110);
+  const [directAmps, setDirectAmps] = useState<number>(1043);
+  const [voltage, setVoltage] = useState<415 | 433>(415);
+  const [lengthM, setLengthM] = useState<number>(30);
   const [conductor, setConductor] = useState<"Al" | "Cu">("Al");
   const [layingMethod, setLayingMethod] = useState<"air" | "ground">("air");
-  const [parallelRuns, setParallelRuns] = useState<number>(1);
-  const [ambientTempC, setAmbientTempC] = useState<number>(45); // Delhi NCR standard
+  const [cableConfig, setCableConfig] = useState<"1C" | "3.5C">("1C");
+  const [parallelRuns, setParallelRuns] = useState<number>(0); // 0 = Auto optimal runs
+  const [ambientTempC, setAmbientTempC] = useState<number>(45);
   const [feederType, setFeederType] = useState<"power" | "lighting">("power");
 
-  const powerFactor = 0.85;
+  const powerFactor = inputMode === "kva" ? 0.9 : 0.85;
+  const fullLoadAmps =
+    inputMode === "kva"
+      ? (kva * 1000) / (Math.sqrt(3) * voltage)
+      : inputMode === "kw"
+      ? (loadKw * 1000) / (Math.sqrt(3) * voltage * powerFactor)
+      : directAmps;
 
-  // Full load current: I = (P * 1000) / (sqrt(3) * V * cosPhi)
-  const fullLoadAmps = (loadKw * 1000) / (Math.sqrt(3) * voltage * powerFactor);
-
-  // Derating factor based on 45 deg C ambient (standard IS rating is at 40 deg C in air)
-  const tempDerating = ambientTempC === 40 ? 1.0 : ambientTempC === 45 ? 0.90 : 0.82;
-  const groupingDerating = parallelRuns > 1 ? 0.85 : 0.95;
-  const totalDerating = tempDerating * groupingDerating;
-
-  const currentPerRun = fullLoadAmps / parallelRuns;
-
-  // Find candidate cable that meets both ampacity and voltage drop
   const maxAllowedVdPercent = feederType === "lighting" ? 3.0 : 5.0;
 
-  let chosenCable: CableSpec = cableSpecs[cableSpecs.length - 1];
-  let calculatedVdPercent = 0;
-  let calculatedVdVolts = 0;
-  let isCompliant = false;
-
-  for (const c of cableSpecs) {
-    const rawAmp =
-      layingMethod === "air"
-        ? conductor === "Al" ? c.ampAlAir : c.ampCuAir
-        : conductor === "Al" ? c.ampAlGround : c.ampCuGround;
-
-    const deratedAmp = rawAmp * totalDerating;
-
-    if (deratedAmp >= currentPerRun) {
-      const r = conductor === "Al" ? c.rAlOhmKm : c.rCuOhmKm;
-      const x = c.xOhmKm;
-      const sinPhi = Math.sqrt(1 - powerFactor * powerFactor);
-
-      // Voltage drop: delta_V = sqrt(3) * (I_total / runs) * L * (R*cosPhi + X*sinPhi) / 1000
-      const deltaV =
-        (Math.sqrt(3) * currentPerRun * lengthM * (r * powerFactor + x * sinPhi)) / 1000;
-      const vdPercent = (deltaV / voltage) * 100;
-
-      if (vdPercent <= maxAllowedVdPercent) {
-        chosenCable = c;
-        calculatedVdPercent = vdPercent;
-        calculatedVdVolts = deltaV;
-        isCompliant = true;
-        break;
-      }
-    }
-  }
-
-  // Fallback if none satisfied with 1 run
-  if (!isCompliant) {
-    chosenCable = cableSpecs[cableSpecs.length - 1];
-    const r = conductor === "Al" ? chosenCable.rAlOhmKm : chosenCable.rCuOhmKm;
-    const x = chosenCable.xOhmKm;
-    const sinPhi = Math.sqrt(1 - powerFactor * powerFactor);
-    calculatedVdVolts =
-      (Math.sqrt(3) * currentPerRun * lengthM * (r * powerFactor + x * sinPhi)) / 1000;
-    calculatedVdPercent = (calculatedVdVolts / voltage) * 100;
-  }
+  const result = solveLtCableSizing({
+    fullLoadAmps,
+    voltageV: voltage,
+    lengthM,
+    conductor,
+    layingMethod,
+    ambientTempC,
+    powerFactor,
+    maxAllowedVdPercent,
+    config: cableConfig,
+    runsOverride: parallelRuns > 0 ? parallelRuns : undefined,
+  });
 
   const primaryPhone = company.phones[0] || "9871936847";
-  const shareText = `*LT Power Cable Sizing & Voltage Drop (IS:7098) Summary*
-• *Load:* ${loadKw} kW @ ${voltage}V (${fullLoadAmps.toFixed(1)} Full Load Amps)
-• *Cable Route Length:* ${lengthM} m (Laying: ${layingMethod === "air" ? "Perforated Tray in Air" : "Buried in Ground"})
-• *Conductor:* ${conductor === "Al" ? "Aluminium (Al)" : "Copper (Cu)"} XLPE Armoured 1.1kV
-• *Derating Applied:* ${totalDerating.toFixed(2)} (${ambientTempC}°C Ambient + Grouping)
-• *Recommended Sizing:* ${parallelRuns} Run(s) of 3.5C × ${chosenCable.sizeSqMm} sq.mm XLPE ${conductor}
-• *Voltage Drop:* ${calculatedVdPercent.toFixed(2)}% (${calculatedVdVolts.toFixed(1)} Volts) [Limit: ${maxAllowedVdPercent}%]
-• *Compliance Status:* ${isCompliant ? "COMPLIANT with IS / CEA Norms" : "REQUIRES INCREASING RUNS / CONDUCTOR SIZE"}
+  const sourceLabel =
+    inputMode === "kva"
+      ? `${kva} kVA Transformer @ ${voltage}V`
+      : inputMode === "kw"
+      ? `${loadKw} kW @ ${voltage}V`
+      : `${directAmps} A Direct Load @ ${voltage}V`;
 
-Please quote for cable supply, laying on perforated tray, testing and termination.`;
+  const sizingLabel =
+    cableConfig === "1C"
+      ? `R: ${result.runsPerPhase}R×1C×${result.cable.sizeSqMm}mm² | Y: ${result.runsPerPhase}R×1C×${result.cable.sizeSqMm}mm² | B: ${result.runsPerPhase}R×1C×${result.cable.sizeSqMm}mm² | N: ${result.neutralRuns}R×1C×${result.cable.sizeSqMm}mm² (${result.totalCableCount} Cables)`
+      : `${result.runsPerPhase} Run(s) × 3.5C × ${result.cable.sizeSqMm} sq. mm XLPE ${conductor}`;
+
+  const shareText = `*LT Cable Sizing & Voltage Drop (IS:7098 Part 1) Summary*
+• *Source / Load:* ${sourceLabel} (${fullLoadAmps.toFixed(1)} Full Load Amps)
+• *Route Length:* ${lengthM} m (${layingMethod === "air" ? "Perforated Tray in Air" : "Buried in Ground"}, ${ambientTempC}°C)
+• *Conductor:* ${conductor === "Al" ? "Aluminium (Al)" : "Copper (Cu)"} 1.1 kV XLPE
+• *Recommended Sizing:* ${sizingLabel}
+• *Voltage Drop:* ${result.vdPercent.toFixed(2)}% (${result.vdVolts.toFixed(1)} V) [Limit: ${maxAllowedVdPercent}%]
+• *Short-Circuit (1s):* ${result.shortCircuitKa1s.toFixed(1)} kA | *Status:* ${result.isCompliant ? "COMPLIANT" : "INCREASE RUNS"}
+
+Please quote for cable supply, laying, glanding, termination, and megger testing.`;
 
   const waUrl = `https://wa.me/91${primaryPhone}?text=${encodeURIComponent(shareText)}`;
 
@@ -156,8 +100,8 @@ Please quote for cable supply, laying on perforated tray, testing and terminatio
               fontWeight: 700,
               textTransform: "uppercase",
               letterSpacing: "0.08em",
-              color: "var(--brand)",
-              backgroundColor: "rgba(200,24,29,0.18)",
+              color: "#fca5a5",
+              backgroundColor: "rgba(200,24,29,0.22)",
               padding: "0.25rem 0.65rem",
               borderRadius: "4px",
               marginBottom: "0.4rem",
@@ -170,28 +114,29 @@ Please quote for cable supply, laying on perforated tray, testing and terminatio
               fontSize: "clamp(1.25rem, 2.2vw, 1.65rem)",
               fontWeight: 800,
               margin: 0,
+              color: "#ffffff",
               fontFamily: "var(--font-heading)",
             }}
           >
-            LT Power Cable Sizing &amp; Voltage Drop Sizing Engine
+            LT Power Cable Sizing (R-Y-B 1C &amp; 3.5C) &amp; Voltage Drop Engine
           </h2>
           <p style={{ margin: "0.35rem 0 0", fontSize: "0.86rem", color: "#cbd5e1" }}>
-            Computes cable ampacity derating, route voltage drop percentage, and cross-section requirements conforming to Indian Electricity Rules.
+            Calculate R, Y, B &amp; Neutral cable sizes in sq. mm from Transformer kVA, kW load, or Amps with derating and short-circuit verification.
           </p>
         </div>
 
         <div
           style={{
-            backgroundColor: isCompliant ? "rgba(34,197,94,0.15)" : "rgba(200,24,29,0.2)",
-            border: isCompliant ? "1px solid #22c55e" : "1px solid var(--brand)",
-            color: isCompliant ? "#4ade80" : "#fca5a5",
+            backgroundColor: result.isCompliant ? "rgba(34,197,94,0.15)" : "rgba(200,24,29,0.2)",
+            border: result.isCompliant ? "1px solid #22c55e" : "1px solid var(--brand)",
+            color: result.isCompliant ? "#4ade80" : "#fca5a5",
             padding: "0.5rem 0.9rem",
             borderRadius: "8px",
             fontSize: "0.82rem",
             fontWeight: 700,
           }}
         >
-          {isCompliant ? `✓ Vd ${calculatedVdPercent.toFixed(2)}% ≤ ${maxAllowedVdPercent}% Limit` : "⚠ Exceeds Voltage Drop Limit"}
+          {result.isCompliant ? `✓ Vd ${result.vdPercent.toFixed(2)}% ≤ ${maxAllowedVdPercent}%` : "⚠ Increase Parallel Runs"}
         </div>
       </div>
 
@@ -205,180 +150,225 @@ Please quote for cable supply, laying on perforated tray, testing and terminatio
         }}
       >
         {/* Left Inputs */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.35rem" }}>
-          {/* Load & Voltage */}
-          <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: "1rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          {/* Input Mode */}
+          <div>
+            <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.35rem" }}>
+              Input Basis
+            </label>
+            <div style={{ display: "flex", gap: "0.4rem" }}>
+              {[
+                { id: "kva", label: "Transformer kVA" },
+                { id: "kw", label: "Load (kW)" },
+                { id: "amps", label: "Direct Amps" },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setInputMode(m.id as "kva" | "kw" | "amps")}
+                  style={{
+                    flex: 1,
+                    padding: "0.5rem",
+                    borderRadius: "7px",
+                    fontSize: "0.78rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    border: inputMode === m.id ? "2px solid var(--brand)" : "1px solid var(--line)",
+                    backgroundColor: inputMode === m.id ? "#fef2f2" : "#ffffff",
+                    color: inputMode === m.id ? "var(--brand)" : "var(--muted)",
+                  }}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Load Value + Voltage */}
+          <div style={{ display: "grid", gridTemplateColumns: "1.25fr 1fr", gap: "1rem" }}>
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.3rem" }}>
-                <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)" }}>
-                  Connected Load (kW)
-                </label>
-                <strong style={{ fontSize: "0.88rem", color: "var(--brand)" }}>{loadKw} kW</strong>
-              </div>
-              <input
-                type="number"
-                min={5}
-                max={1500}
-                value={loadKw}
-                onChange={(e) => setLoadKw(Number(e.target.value))}
-                style={{ width: "100%", padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.88rem" }}
-              />
+              {inputMode === "kva" ? (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.3rem" }}>
+                    <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)" }}>Transformer kVA</label>
+                    <strong style={{ fontSize: "0.86rem", color: "var(--brand)" }}>{kva} kVA</strong>
+                  </div>
+                  <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginBottom: "0.45rem" }}>
+                    {[250, 500, 750, 1000, 1250].map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setKva(v)}
+                        style={{
+                          padding: "0.24rem 0.48rem",
+                          borderRadius: "5px",
+                          fontSize: "0.72rem",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          border: kva === v ? "1.5px solid var(--navy)" : "1px solid var(--line)",
+                          backgroundColor: kva === v ? "var(--navy)" : "#fff",
+                          color: kva === v ? "#fff" : "var(--navy)",
+                        }}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                  <input type="number" min={25} max={5000} value={kva} onChange={(e) => setKva(Math.max(10, Number(e.target.value) || 0))} style={{ width: "100%", padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.88rem" }} />
+                </>
+              ) : inputMode === "kw" ? (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.3rem" }}>
+                    <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)" }}>Connected Load (kW)</label>
+                    <strong style={{ fontSize: "0.86rem", color: "var(--brand)" }}>{loadKw} kW</strong>
+                  </div>
+                  <input type="number" min={5} max={2500} value={loadKw} onChange={(e) => setLoadKw(Math.max(1, Number(e.target.value) || 0))} style={{ width: "100%", padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.88rem" }} />
+                </>
+              ) : (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.3rem" }}>
+                    <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)" }}>Current (Amps)</label>
+                    <strong style={{ fontSize: "0.86rem", color: "var(--brand)" }}>{directAmps} A</strong>
+                  </div>
+                  <input type="number" min={10} max={5000} value={directAmps} onChange={(e) => setDirectAmps(Math.max(1, Number(e.target.value) || 0))} style={{ width: "100%", padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.88rem" }} />
+                </>
+              )}
               <span style={{ fontSize: "0.72rem", color: "var(--muted)", display: "block", marginTop: "0.2rem" }}>
-                Full Load: <strong>{fullLoadAmps.toFixed(1)} Amps</strong>
+                Full Load Current: <strong>{fullLoadAmps.toFixed(1)} A</strong>
               </span>
             </div>
 
-            <div>
-              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.3rem" }}>
-                Feeder Service
-              </label>
-              <select
-                value={feederType}
-                onChange={(e) => setFeederType(e.target.value as any)}
-                style={{ width: "100%", padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.82rem" }}
-              >
-                <option value="power">Power Feeder (Max 5% Vd)</option>
-                <option value="lighting">Lighting Feeder (Max 3% Vd)</option>
-              </select>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.25rem" }}>
+                  LT Line Voltage
+                </label>
+                <select value={voltage} onChange={(e) => setVoltage(Number(e.target.value) as 415 | 433)} style={{ width: "100%", padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.82rem" }}>
+                  <option value={415}>415 V (Rated Load)</option>
+                  <option value={433}>433 V (No-Load Tx)</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.25rem" }}>
+                  Feeder Service
+                </label>
+                <select value={feederType} onChange={(e) => setFeederType(e.target.value as "power" | "lighting")} style={{ width: "100%", padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.82rem" }}>
+                  <option value="power">Power Feeder (Max 5% Vd)</option>
+                  <option value="lighting">Lighting Feeder (Max 3% Vd)</option>
+                </select>
+              </div>
             </div>
           </div>
 
           {/* Route Length */}
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.3rem" }}>
-              <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)" }}>
-                Route Length (L in meters)
-              </label>
+              <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)" }}>Route Length (L in meters)</label>
               <strong style={{ fontSize: "0.88rem", color: "var(--navy)" }}>{lengthM} m</strong>
             </div>
-            <input
-              type="range"
-              min={10}
-              max={400}
-              step={10}
-              value={lengthM}
-              onChange={(e) => setLengthM(Number(e.target.value))}
-              style={{ width: "100%", accentColor: "var(--navy)" }}
-            />
+            <input type="range" min={5} max={400} step={5} value={lengthM} onChange={(e) => setLengthM(Number(e.target.value))} style={{ width: "100%", accentColor: "var(--navy)" }} />
           </div>
 
-          {/* Conductor & Laying Method */}
+          {/* Conductor & Core Style */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
             <div>
               <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.3rem" }}>
                 Conductor Material
               </label>
               <div style={{ display: "flex", gap: "0.4rem" }}>
-                <button
-                  type="button"
-                  onClick={() => setConductor("Al")}
-                  style={{
-                    flex: 1,
-                    padding: "0.5rem",
-                    borderRadius: "6px",
-                    fontSize: "0.78rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    border: conductor === "Al" ? "2px solid var(--navy)" : "1px solid var(--line)",
-                    backgroundColor: conductor === "Al" ? "var(--surface-alt)" : "#ffffff",
-                    color: conductor === "Al" ? "var(--navy)" : "var(--muted)",
-                  }}
-                >
-                  Aluminium (Al)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConductor("Cu")}
-                  style={{
-                    flex: 1,
-                    padding: "0.5rem",
-                    borderRadius: "6px",
-                    fontSize: "0.78rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    border: conductor === "Cu" ? "2px solid var(--navy)" : "1px solid var(--line)",
-                    backgroundColor: conductor === "Cu" ? "var(--surface-alt)" : "#ffffff",
-                    color: conductor === "Cu" ? "var(--navy)" : "var(--muted)",
-                  }}
-                >
-                  Copper (Cu)
-                </button>
+                {(["Al", "Cu"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setConductor(m)}
+                    style={{
+                      flex: 1,
+                      padding: "0.5rem",
+                      borderRadius: "6px",
+                      fontSize: "0.78rem",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      border: conductor === m ? "2px solid var(--navy)" : "1px solid var(--line)",
+                      backgroundColor: conductor === m ? "var(--surface-alt)" : "#ffffff",
+                      color: conductor === m ? "var(--navy)" : "var(--muted)",
+                    }}
+                  >
+                    {m === "Al" ? "Aluminium" : "Copper"}
+                  </button>
+                ))}
               </div>
             </div>
 
             <div>
               <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.3rem" }}>
-                Laying Condition
+                Core Configuration
               </label>
               <div style={{ display: "flex", gap: "0.4rem" }}>
                 <button
                   type="button"
-                  onClick={() => setLayingMethod("air")}
+                  onClick={() => setCableConfig("1C")}
                   style={{
                     flex: 1,
                     padding: "0.5rem",
                     borderRadius: "6px",
-                    fontSize: "0.78rem",
-                    fontWeight: 600,
+                    fontSize: "0.76rem",
+                    fontWeight: 700,
                     cursor: "pointer",
-                    border: layingMethod === "air" ? "2px solid var(--navy)" : "1px solid var(--line)",
-                    backgroundColor: layingMethod === "air" ? "var(--surface-alt)" : "#ffffff",
-                    color: layingMethod === "air" ? "var(--navy)" : "var(--muted)",
+                    border: cableConfig === "1C" ? "2px solid var(--brand)" : "1px solid var(--line)",
+                    backgroundColor: cableConfig === "1C" ? "#fef2f2" : "#ffffff",
+                    color: cableConfig === "1C" ? "var(--brand)" : "var(--muted)",
                   }}
                 >
-                  In Air / Tray
+                  1C Per Phase (R/Y/B)
                 </button>
                 <button
                   type="button"
-                  onClick={() => setLayingMethod("ground")}
+                  onClick={() => setCableConfig("3.5C")}
                   style={{
                     flex: 1,
                     padding: "0.5rem",
                     borderRadius: "6px",
-                    fontSize: "0.78rem",
-                    fontWeight: 600,
+                    fontSize: "0.76rem",
+                    fontWeight: 700,
                     cursor: "pointer",
-                    border: layingMethod === "ground" ? "2px solid var(--navy)" : "1px solid var(--line)",
-                    backgroundColor: layingMethod === "ground" ? "var(--surface-alt)" : "#ffffff",
-                    color: layingMethod === "ground" ? "var(--navy)" : "var(--muted)",
+                    border: cableConfig === "3.5C" ? "2px solid var(--navy)" : "1px solid var(--line)",
+                    backgroundColor: cableConfig === "3.5C" ? "var(--surface-alt)" : "#ffffff",
+                    color: cableConfig === "3.5C" ? "var(--navy)" : "var(--muted)",
                   }}
                 >
-                  In Ground
+                  3.5C Multi-Core
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Parallel Runs & Ambient Temp */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          {/* Laying, Runs, Ambient Temp */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.75rem" }}>
             <div>
-              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.3rem" }}>
-                Parallel Cable Runs
-              </label>
-              <select
-                value={parallelRuns}
-                onChange={(e) => setParallelRuns(Number(e.target.value))}
-                style={{ width: "100%", padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.82rem" }}
-              >
-                <option value={1}>1 Run (Single Cable)</option>
-                <option value={2}>2 Runs in Parallel</option>
-                <option value={3}>3 Runs in Parallel</option>
-                <option value={4}>4 Runs in Parallel</option>
+              <label style={{ display: "block", fontSize: "0.74rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.25rem" }}>Laying Method</label>
+              <select value={layingMethod} onChange={(e) => setLayingMethod(e.target.value as "air" | "ground")} style={{ width: "100%", padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.78rem" }}>
+                <option value="air">In Air / Tray</option>
+                <option value="ground">In Ground</option>
               </select>
             </div>
-
             <div>
-              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.3rem" }}>
-                Design Ambient Temp (°C)
-              </label>
-              <select
-                value={ambientTempC}
-                onChange={(e) => setAmbientTempC(Number(e.target.value))}
-                style={{ width: "100%", padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.82rem" }}
-              >
-                <option value={40}>40°C (Standard)</option>
-                <option value={45}>45°C (Delhi NCR Summer)</option>
-                <option value={50}>50°C (Hot Plant Floor)</option>
+              <label style={{ display: "block", fontSize: "0.74rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.25rem" }}>Parallel Runs</label>
+              <select value={parallelRuns} onChange={(e) => setParallelRuns(Number(e.target.value))} style={{ width: "100%", padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.78rem" }}>
+                <option value={0}>Auto (Optimal)</option>
+                <option value={1}>1 Run</option>
+                <option value={2}>2 Runs</option>
+                <option value={3}>3 Runs</option>
+                <option value={4}>4 Runs</option>
+                <option value={5}>5 Runs</option>
+                <option value={6}>6 Runs</option>
+              </select>
+            </div>
+            <div>
+              <label style={{ display: "block", fontSize: "0.74rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.25rem" }}>Ambient Temp</label>
+              <select value={ambientTempC} onChange={(e) => setAmbientTempC(Number(e.target.value))} style={{ width: "100%", padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--line)", fontSize: "0.78rem" }}>
+                <option value={40}>40&deg;C</option>
+                <option value={45}>45&deg;C (NCR)</option>
+                <option value={50}>50&deg;C (Plant)</option>
               </select>
             </div>
           </div>
@@ -393,98 +383,89 @@ Please quote for cable supply, laying on perforated tray, testing and terminatio
             backgroundColor: "var(--surface-alt)",
             borderRadius: "16px",
             border: "1px solid var(--line)",
-            padding: "1.75rem",
+            padding: "1.65rem",
           }}
         >
           <div>
-            <span style={{ fontSize: "0.74rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)" }}>
+            <span style={{ fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)" }}>
               Recommended Cable Specification
             </span>
 
-            {/* Cable Spec Big Display */}
-            <div
-              style={{
-                backgroundColor: "#ffffff",
-                padding: "1.25rem",
-                borderRadius: "12px",
-                border: "1px solid var(--line)",
-                margin: "0.6rem 0 1.25rem",
-              }}
-            >
-              <span style={{ fontSize: "0.74rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>
-                Optimum Cross-Sectional Size
+            {/* Big Display */}
+            <div style={{ backgroundColor: "#ffffff", padding: "1.15rem", borderRadius: "12px", border: "1px solid var(--line)", margin: "0.55rem 0 1rem" }}>
+              <span style={{ fontSize: "0.72rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>
+                {cableConfig === "1C" ? "Single-Core Per Phase (R, Y, B + N)" : "Multi-Core Parallel Runs"}
               </span>
-              <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", margin: "0.2rem 0" }}>
-                <strong style={{ fontSize: "1.85rem", fontWeight: 800, color: "var(--brand)", fontFamily: "var(--font-heading)" }}>
-                  {parallelRuns > 1 ? `${parallelRuns} Runs of ` : ""}3.5C × {chosenCable.sizeSqMm} mm²
-                </strong>
-              </div>
-              <span style={{ fontSize: "0.82rem", color: "var(--navy)", fontWeight: 600 }}>
-                1.1 kV XLPE Insulated, Galvanized Steel Armoured ({conductor === "Al" ? "Aluminium" : "Copper"})
+              <strong style={{ display: "block", fontSize: "1.7rem", fontWeight: 800, color: "var(--brand)", fontFamily: "var(--font-heading)", margin: "0.15rem 0" }}>
+                {result.runsPerPhase} Run{result.runsPerPhase > 1 ? "s" : ""} &times; {cableConfig} &times; {result.cable.sizeSqMm} mm&sup2;
+              </strong>
+              <span style={{ fontSize: "0.8rem", color: "var(--navy)", fontWeight: 600 }}>
+                1.1 kV XLPE {conductor === "Al" ? "Aluminium" : "Copper"} ({result.totalCableCount} total cable{result.totalCableCount > 1 ? "s" : ""})
               </span>
             </div>
 
-            {/* Matrix */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "1.25rem" }}>
-              <div style={{ backgroundColor: "#ffffff", padding: "0.85rem", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                <span style={{ fontSize: "0.7rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>
-                  Voltage Drop Percentage
-                </span>
-                <strong style={{ fontSize: "1.1rem", color: isCompliant ? "var(--navy)" : "var(--brand)" }}>
-                  {calculatedVdPercent.toFixed(2)}%
+            {/* R, Y, B, N Phase Breakdown */}
+            {cableConfig === "1C" && (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.5rem", marginBottom: "1rem" }}>
+                {[
+                  { label: "R Phase", color: "#dc2626", runs: result.runsPerPhase },
+                  { label: "Y Phase", color: "#d97706", runs: result.runsPerPhase },
+                  { label: "B Phase", color: "#2563eb", runs: result.runsPerPhase },
+                  { label: "Neutral (N)", color: "#334155", runs: result.neutralRuns },
+                ].map((ph) => (
+                  <div key={ph.label} style={{ backgroundColor: "#ffffff", border: "1px solid var(--line)", borderTop: `3px solid ${ph.color}`, borderRadius: "8px", padding: "0.55rem" }}>
+                    <span style={{ fontSize: "0.68rem", fontWeight: 700, color: ph.color, display: "block" }}>{ph.label}</span>
+                    <strong style={{ fontSize: "0.84rem", color: "var(--navy)" }}>{ph.runs}R &times; {result.cable.sizeSqMm}mm&sup2;</strong>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Metrics Grid */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "1rem" }}>
+              <div style={{ backgroundColor: "#ffffff", padding: "0.8rem", borderRadius: "10px", border: "1px solid var(--line)" }}>
+                <span style={{ fontSize: "0.68rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>Voltage Drop</span>
+                <strong style={{ fontSize: "1.05rem", color: result.isCompliant ? "var(--navy)" : "var(--brand)" }}>
+                  {result.vdPercent.toFixed(2)}% ({result.vdVolts.toFixed(1)} V)
                 </strong>
-                <span style={{ display: "block", fontSize: "0.7rem", color: isCompliant ? "#16a34a" : "var(--brand)" }}>
-                  {isCompliant ? `Passes (≤ ${maxAllowedVdPercent}%)` : "Exceeds permissible limit"}
+                <span style={{ display: "block", fontSize: "0.68rem", color: result.isCompliant ? "#16a34a" : "var(--brand)" }}>
+                  {result.isCompliant ? `Compliant (≤ ${maxAllowedVdPercent}%)` : "Exceeds limit"}
                 </span>
               </div>
 
-              <div style={{ backgroundColor: "#ffffff", padding: "0.85rem", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                <span style={{ fontSize: "0.7rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>
-                  Absolute Voltage Loss
-                </span>
-                <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>
-                  {calculatedVdVolts.toFixed(1)} Volts
-                </strong>
-                <span style={{ display: "block", fontSize: "0.7rem", color: "var(--muted)" }}>
-                  Terminal: {(voltage - calculatedVdVolts).toFixed(1)} V
+              <div style={{ backgroundColor: "#ffffff", padding: "0.8rem", borderRadius: "10px", border: "1px solid var(--line)" }}>
+                <span style={{ fontSize: "0.68rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>Total Derated Capacity</span>
+                <strong style={{ fontSize: "1.05rem", color: "var(--navy)" }}>{result.totalDeratedAmps.toFixed(0)} Amps</strong>
+                <span style={{ display: "block", fontSize: "0.68rem", color: "var(--muted)" }}>
+                  Load: {fullLoadAmps.toFixed(0)} A (Factor: {result.deratingFactor.toFixed(2)})
                 </span>
               </div>
 
-              <div style={{ backgroundColor: "#ffffff", padding: "0.85rem", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                <span style={{ fontSize: "0.7rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>
-                  Total Derating Multiplier
-                </span>
-                <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>
-                  {totalDerating.toFixed(2)}
-                </strong>
-                <span style={{ display: "block", fontSize: "0.7rem", color: "var(--muted)" }}>
-                  At {ambientTempC}°C + grouping
-                </span>
+              <div style={{ backgroundColor: "#ffffff", padding: "0.8rem", borderRadius: "10px", border: "1px solid var(--line)" }}>
+                <span style={{ fontSize: "0.68rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>Short-Circuit Rating (1s)</span>
+                <strong style={{ fontSize: "1.05rem", color: "var(--navy)" }}>{result.shortCircuitKa1s.toFixed(1)} kA</strong>
+                <span style={{ display: "block", fontSize: "0.68rem", color: "var(--muted)" }}>Adiabatic XLPE check</span>
               </div>
 
-              <div style={{ backgroundColor: "#ffffff", padding: "0.85rem", borderRadius: "10px", border: "1px solid var(--line)" }}>
-                <span style={{ fontSize: "0.7rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>
-                  Per-Run Current Demand
-                </span>
-                <strong style={{ fontSize: "1.1rem", color: "var(--navy)" }}>
-                  {currentPerRun.toFixed(0)} Amps
-                </strong>
-                <span style={{ display: "block", fontSize: "0.7rem", color: "var(--muted)" }}>
-                  Of {fullLoadAmps.toFixed(0)} A total
-                </span>
+              <div style={{ backgroundColor: "#ffffff", padding: "0.8rem", borderRadius: "10px", border: "1px solid var(--line)" }}>
+                <span style={{ fontSize: "0.68rem", color: "var(--muted)", fontWeight: 600, display: "block" }}>Per-Run Current</span>
+                <strong style={{ fontSize: "1.05rem", color: "var(--navy)" }}>{result.currentPerRun.toFixed(0)} Amps</strong>
+                <span style={{ display: "block", fontSize: "0.68rem", color: "var(--muted)" }}>Max per run: {result.deratedAmpPerRun.toFixed(0)} A</span>
               </div>
             </div>
 
-            <div style={{ backgroundColor: "#ffffff", padding: "0.85rem", borderRadius: "10px", border: "1px solid var(--line)", fontSize: "0.74rem", color: "var(--muted)" }}>
-              <strong>Calculation Method (IS:7098):</strong>
-              <div style={{ fontFamily: "monospace", color: "var(--navy)", marginTop: "0.2rem" }}>
-                ΔV = √3 × {currentPerRun.toFixed(1)}A × {lengthM}m × ({conductor === "Al" ? chosenCable.rAlOhmKm : chosenCable.rCuOhmKm}×0.85 + {chosenCable.xOhmKm}×0.53)/1000 = {calculatedVdVolts.toFixed(1)} V
+            {result.busductRecommended && (
+              <div style={{ padding: "0.55rem 0.75rem", borderRadius: "8px", backgroundColor: "#eff6ff", border: "1px solid #bfdbfe", fontSize: "0.74rem", color: "#1e40af", display: "flex", alignItems: "center", gap: 6 }}>
+                <Layers size={14} style={{ flexShrink: 0 }} />
+                <span>
+                  <strong>Pro Tip:</strong> Above 800 A, consider a <strong>{result.busductAmps} A Sandwich Busduct</strong> between transformer &amp; main LT panel.
+                </span>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Action CTAs */}
-          <div style={{ marginTop: "1.5rem", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+          <div style={{ marginTop: "1.25rem", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
             <a
               href={waUrl}
               target="_blank"
@@ -501,10 +482,9 @@ Please quote for cable supply, laying on perforated tray, testing and terminatio
                 fontWeight: 700,
                 fontSize: "0.9rem",
                 textDecoration: "none",
-                boxShadow: "0 4px 12px rgba(37,211,102,0.3)",
               }}
             >
-              <Send size={15} /> Send Cable Sizing to WhatsApp →
+              <Send size={15} /> Send Cable Schedule on WhatsApp &rarr;
             </a>
 
             <button
@@ -527,7 +507,7 @@ Please quote for cable supply, laying on perforated tray, testing and terminatio
                 cursor: "pointer",
               }}
             >
-              <FileText size={14} /> Print Cable Sizing Calculation Sheet
+              <FileText size={14} /> Print Cable Sizing Sheet
             </button>
           </div>
         </div>

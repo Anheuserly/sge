@@ -180,94 +180,75 @@ export default function SmartToolsPage() {
         </div>
       </section>
 
-      {/* SPECIALIZED CALCULATION ENGINES DIRECTORY (NEW) */}
-      <section className="section" style={{ padding: "3rem 0", backgroundColor: "var(--surface-alt)", borderBottom: "1px solid var(--line)" }}>
+      {/* SPECIALIZED CALCULATION ENGINES — CLEAN ICON LAUNCHER BAR */}
+      <section className="section" style={{ padding: "2.5rem 0", backgroundColor: "#ffffff", borderBottom: "1px solid var(--line)" }}>
         <div className="container">
+          <style>{`
+            .sge-tool-icon-grid {
+              display: grid;
+              grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+              gap: 0.9rem;
+              margin-top: 1.5rem;
+            }
+            .sge-tool-icon-tile {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              text-align: center;
+              gap: 0.55rem;
+              padding: 1.1rem 0.65rem;
+              border-radius: 12px;
+              border: 1px solid var(--line);
+              background: #f8fafc;
+              text-decoration: none;
+              transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+            }
+            .sge-tool-icon-tile:hover {
+              transform: translateY(-2px);
+              border-color: var(--navy);
+              background: #ffffff;
+              box-shadow: 0 8px 20px rgba(11, 19, 43, 0.08);
+            }
+            .sge-tool-icon-badge {
+              width: 52px;
+              height: 52px;
+              border-radius: 14px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              background: #ffffff;
+              border: 1px solid #cbd5e1;
+              box-shadow: 0 2px 6px rgba(11, 19, 43, 0.05);
+            }
+            .sge-tool-icon-tile:hover .sge-tool-icon-badge {
+              background: var(--navy);
+              color: #ffffff !important;
+              border-color: var(--navy);
+            }
+          `}</style>
+
           <SectionHeading
-            eyebrow="Specialized Calculation Modules"
-            title="Dedicated Engineering Sizing Engines"
-            subtitle="Select a discipline below to launch dedicated formulas, interactive sliders, Indian Standards citations, and 1-click WhatsApp BOQ exports."
+            eyebrow="Engineering Calculators"
+            title="Select a Sizing Tool"
+            subtitle="Click any icon below to launch its dedicated Indian Standards calculation engine."
           />
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
-              gap: "1.25rem",
-              marginTop: "2rem",
-            }}
-          >
+          <div className="sge-tool-icon-grid">
             {calculationEngines.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  style={{
-                    backgroundColor: "#ffffff",
-                    borderRadius: "14px",
-                    border: "1px solid var(--line)",
-                    padding: "1.5rem",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    textDecoration: "none",
-                    boxShadow: "0 2px 8px rgba(11,19,43,0.03)",
-                    transition: "transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease",
-                  }}
+                  title={`${item.title} (${item.code})`}
+                  className="sge-tool-icon-tile"
                 >
-                  <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.85rem" }}>
-                      <div
-                        style={{
-                          width: "38px",
-                          height: "38px",
-                          borderRadius: "8px",
-                          backgroundColor: "var(--surface-alt)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: item.color,
-                        }}
-                      >
-                        <Icon size={20} />
-                      </div>
-
-                      <span
-                        style={{
-                          fontSize: "0.7rem",
-                          fontWeight: 700,
-                          textTransform: "uppercase",
-                          padding: "0.2rem 0.55rem",
-                          borderRadius: "4px",
-                          backgroundColor: "var(--surface-alt)",
-                          color: "var(--navy)",
-                          border: "1px solid var(--line)",
-                        }}
-                      >
-                        {item.badge}
-                      </span>
-                    </div>
-
-                    <h3 style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--navy)", margin: "0 0 0.35rem" }}>
-                      {item.title}
-                    </h3>
-
-                    <span style={{ fontSize: "0.74rem", fontWeight: 600, color: "var(--brand)", display: "block", marginBottom: "0.6rem" }}>
-                      {item.code}
-                    </span>
-
-                    <p style={{ fontSize: "0.82rem", color: "var(--muted)", margin: 0, lineHeight: 1.5 }}>
-                      {item.desc}
-                    </p>
+                  <div className="sge-tool-icon-badge" style={{ color: item.color }}>
+                    <Icon size={24} strokeWidth={2} />
                   </div>
-
-                  <div style={{ borderTop: "1px solid var(--line)", marginTop: "1.25rem", paddingTop: "0.85rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--navy)" }}>
-                      Launch Engine
-                    </span>
-                    <ArrowRight size={14} style={{ color: "var(--brand)" }} />
-                  </div>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--navy)", lineHeight: 1.25 }}>
+                    {item.title}
+                  </span>
                 </Link>
               );
             })}

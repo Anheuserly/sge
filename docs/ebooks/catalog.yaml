@@ -87,6 +87,90 @@ ebooks:
     level: Practitioner
     accent: "#0F766E"
     source_videos: ["Site Engineering Calculator App", "MS angle / pipe weight calculators on sge.org.in/tools"]
+  - slug: subconscious-mind-rewiring-10x
+    number: 13
+    title: "Subconscious Mind Rewiring 10x"
+    subtitle: "Conscious vs Subconscious Harmony, W = F × D Formula & Quantum Yoga Nidra"
+    level: Beginner
+    accent: "#4F46E5"
+    source_videos: ["अपने Subconscious Mind की Power को 10x कैसे करें?", "W = F × D Formula से Rewire करें अपना Subconscious Mind", "क्वांटम योग निद्रा"]
+  - slug: nlp-memory-ras-brain-training
+    number: 14
+    title: "NLP, Memory & RAS Brain Training"
+    subtitle: "How Good/Bad Memories Form, Reticular Activating System & Neuroplasticity"
+    level: Intermediate
+    accent: "#7C3AED"
+    source_videos: ["Bad Memory और Good Memory कैसे बनती है?", "दिमाग को ऐसे TRAIN करो! | RAS Technique", "काम को कल पर क्यों टालते हैं? | Neuroplasticity"]
+  - slug: beat-procrastination-five-minute-rule
+    number: 15
+    title: "Beat Procrastination Forever"
+    subtitle: "The 5-Minute Action Rule & Breaking the 'Sab Theek Hai' Comfort Trap"
+    level: Beginner
+    accent: "#EA580C"
+    source_videos: ["आज का काम आज ही करो!", "जब काम करने का मन न हो, तब यह करो! | The 5-Minute Rule", "सब ठीक है बोलने की आदत बंद करें!"]
+  - slug: five-ds-and-3c-growth-blueprint
+    number: 16
+    title: "The 5 D's & 3C Growth Blueprint"
+    subtitle: "Desire to Determination (D1–D5), Circle of Control/Influence/Concern & the 10% Law"
+    level: Intermediate
+    accent: "#0284C7"
+    source_videos: ["D1, D2, D3, D4, D5 आखिर क्या है?", "C1, C2, C3: सफलता का ऐसा फॉर्मूला", "How we can come in 10% from 90% Law of universe"]
+  - slug: positive-attitude-belief-behavior
+    number: 17
+    title: "Positive Attitude & Belief-Behavior Mastery"
+    subtitle: "5 Rules of Positive Attitude, Faith vs Action & Rewriting Limiting Beliefs"
+    level: Beginner
+    accent: "#059669"
+    source_videos: ["सकारात्मक दृष्टिकोण के 5 नियम", "Faith vs Action", "Series of believe or behavior"]
+  - slug: emotional-immunity-cortisol-fear-reset
+    number: 18
+    title: "Emotional Immunity & Cortisol Reset"
+    subtitle: "Scientific Cure for Overthinking, Cortisol Loops, Anger, Sadness & Fear"
+    level: Intermediate
+    accent: "#DC2626"
+    source_videos: ["क्यों 90% लोग इस चक्कर में बर्बाद हो रहे हैं? | Cortisol", "क्यों याद रहती हैं कड़वी बातें?", "Emotional Immunity", "क्या आपका डर सही है?"]
+  - slug: khud-se-milne-ka-samay-silence-osho
+    number: 19
+    title: "Khud Se Milne Ka Samay"
+    subtitle: "The Power of Silence, Present-Moment Awareness & Nature Communication"
+    level: Beginner
+    accent: "#0D9488"
+    source_videos: ["KHUD SE MILNE KA SAMAY Ep 1–9", "मौन की असली ताकत | Power of Silence", "मोबाइल की लत और Overthinking से छुटकारा | Osho की सीख"]
+  - slug: shine-goal-setting-napoleon-hill-g10
+    number: 20
+    title: "SHINE Goal Setting & 12 Success Laws"
+    subtitle: "G10 Target Execution, Career Clarity After 12th & Napoleon Hill Principles"
+    level: Practitioner
+    accent: "#D97706"
+    source_videos: ["Goal Setting Episode 1", "SHINE LPO GOAL SETING", "Napoleon Hill के 12 सफलता के नियम", "12वीं के बाद क्या?"]
+  - slug: natural-health-superfoods-60-trillion-cells
+    number: 21
+    title: "60 Trillion Cells & Natural Energy"
+    subtitle: "Magic Chair Exercise, 8-Min Lying Yoga, Bathing Trick & Everyday Superfoods"
+    level: Beginner
+    accent: "#16A34A"
+    source_videos: ["60 ट्रिलियन Cells से Energy कैसे बनाएं", "30 लाख लीटर खून और हमारा हृदय", "Magic Chair Exercise", "रोज सिर्फ ₹3 का खर्चा Best Superfood"]
+  - slug: online-business-ai-tools-monetization
+    number: 22
+    title: "Online Business & Digital Monetization"
+    subtitle: "SuperProfile Ecosystem, AI Workflows, Health + Wealth & Creator Income"
+    level: Practitioner
+    accent: "#2563EB"
+    source_videos: ["Duniya Ka Sabse Sasta और Health + Wealth", "2 PM LIVE Health & Wealth Q&A", "YouTube Monetization Update"]
+  - slug: relationships-parenting-generational-wisdom
+    number: 23
+    title: "Relationships, Parenting & Life Values"
+    subtitle: "Bridging the Generation Gap, Modern Education & 87 Years of Timeless Wisdom"
+    level: Beginner
+    accent: "#BE123C"
+    source_videos: ["मेरे पिता, मेरे आदर्श (87 साल का Experience)", "Relationship टूट क्यों रहे हैं?", "Generation Gap Or Generation Upgrade"]
+  - slug: business-coach-daily-execution-workbook
+    number: 24
+    title: "Business Coach Daily Execution Workbook"
+    subtitle: "90-Day Habit Trackers, RAS/NLP Worksheets, Checklists & Bilingual Glossary"
+    level: Practitioner
+    accent: "#0F766E"
+    source_videos: ["All @anilsainibusinesscoach Frameworks, 5-Minute Rule, C1/C2/C3, D1–D5 & SHINE Worksheets"]
 batch_2_ideas:
   - "AMC & Preventive Maintenance Playbook for MEP (AMC MEP 24x7 App)"
   - "Emergency Response Plan & Mock Drill Kit"

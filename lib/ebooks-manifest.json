@@ -523,5 +523,486 @@
     "sample": "/ebooks/samples/site-engineer-calculation-handbook-sample.pdf",
     "pdf": "/ebooks/pdf/site-engineer-calculation-handbook.pdf",
     "promptYaml": "docs/ebooks/site-engineer-calculation-handbook.yaml"
+  },
+  {
+    "slug": "subconscious-mind-rewiring-10x",
+    "number": 13,
+    "docCode": "SGE-EB-2026-13",
+    "title": "Subconscious Mind Rewiring 10x",
+    "subtitle": "Conscious vs Subconscious Harmony, W = F × D Formula & Quantum Yoga Nidra",
+    "level": "Beginner",
+    "accent": "#6366F1",
+    "coverBg": "#0B1026",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 7,
+    "chapters": [
+      "Chapter 1: Conscious vs Subconscious — Stopping the Inner War",
+      "Chapter 2: The W = F × D Quantum Psychology Formula",
+      "Chapter 3: Quantum Yoga Nidra & The 10x Meditation Protocol",
+      "Chapter 4: Healing Body & Mind — The Inner Doctor",
+      "Chapter 5: Daily Rewiring Checklist & 21-Day Tracker",
+      "Chapter 6: Frequently Asked Questions & Bilingual Glossary"
+    ],
+    "summary": "Subconscious Mind Rewiring 10x translates Anil Saini's 38,000-view mindset teaching, the W = F x D quantum psychology equation, and Quantum Yoga Nidra into a practical daily manual. It explains why the conscious and subconscious minds clash, how to align imagination with emotion, and how to rewire deep-rooted habits in 21 days.",
+    "audience": "Students, working professionals, business owners, contractors, and seekers who feel stuck in overthinking or self-sabotage and want a clear, Hindi-friendly method to unlock subconscious focus.",
+    "whatYouLearn": [
+      "Understand the 5% conscious vs 95% subconscious mind split and stop inner mental tug-of-war",
+      "Apply Anil Saini's W = F x D (Work = Force x Displacement / Thought x Emotion) rewiring formula",
+      "Practice the 10-minute Quantum Yoga Nidra protocol for deep alpha/theta mental healing",
+      "Use pre-sleep and waking 'Golden 5 Minutes' auto-suggestion scripts in Hindi and English",
+      "Audit and eliminate subconscious poverty, fear, and procrastination programming",
+      "Track daily meditation and visualization streaks with ready-to-use worksheets and bilingual glossary"
+    ],
+    "sourceVideos": [
+      "अपने Subconscious Mind की Power को 10x कैसे करें?",
+      "W = F × D Formula से Rewire करें अपना Subconscious Mind",
+      "क्वांटम योग निद्रा"
+    ],
+    "cover": "/ebooks/covers/subconscious-mind-rewiring-10x.png",
+    "sample": "/ebooks/samples/subconscious-mind-rewiring-10x-sample.pdf",
+    "pdf": "/ebooks/pdf/subconscious-mind-rewiring-10x.pdf",
+    "promptYaml": "docs/ebooks/subconscious-mind-rewiring-10x.yaml"
+  },
+  {
+    "slug": "nlp-memory-ras-brain-training",
+    "number": 14,
+    "docCode": "SGE-EB-2026-14",
+    "title": "NLP, Memory & RAS Brain Training",
+    "subtitle": "How Good/Bad Memories Form, Reticular Activating System & Neuroplasticity",
+    "level": "Intermediate",
+    "accent": "#8B5CF6",
+    "coverBg": "#130F26",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 7,
+    "chapters": [
+      "Chapter 1: How Bad Memory and Good Memory Are Formed",
+      "Chapter 2: The RAS Factor — Your Brain's Built-In Radar",
+      "Chapter 3: Neuroplasticity — Your Brain Never Stops Rewiring",
+      "Chapter 4: Anchoring High-Confidence States on Demand",
+      "Chapter 5: Daily RAS & NLP Training Checklist",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "NLP, Memory & RAS Brain Training unpacks Anil Saini's high-impact videos on how good and bad memories are coded, how the Reticular Activating System (RAS) filters reality, and how Neuroplasticity physically rewires neural circuits for sharper recall and fearless business execution.",
+    "audience": "Entrepreneurs, students, trainers, and professionals who want to stop replaying painful memories, remember names/concepts effortlessly, and train their brain to spot opportunities.",
+    "whatYouLearn": [
+      "Understand how Good Memory vs Bad Memory is encoded in the brain (NLP anchoring)",
+      "Program your Reticular Activating System (RAS) using the 'New Car Effect'",
+      "Use Neuroplasticity principles to replace delay loops with action circuits",
+      "Collapse painful emotional triggers using NLP Submodality shifts",
+      "Remember speeches, technical formulas, and client details using visual pegging",
+      "Apply daily brain-hygiene checklists with a Hinglish NLP reference glossary"
+    ],
+    "sourceVideos": [
+      "Bad Memory और Good Memory कैसे बनती है?",
+      "दिमाग को ऐसे TRAIN करो! | RAS Technique",
+      "काम को कल पर क्यों टालते हैं? | Neuroplasticity"
+    ],
+    "cover": "/ebooks/covers/nlp-memory-ras-brain-training.png",
+    "sample": "/ebooks/samples/nlp-memory-ras-brain-training-sample.pdf",
+    "pdf": "/ebooks/pdf/nlp-memory-ras-brain-training.pdf",
+    "promptYaml": "docs/ebooks/nlp-memory-ras-brain-training.yaml"
+  },
+  {
+    "slug": "beat-procrastination-five-minute-rule",
+    "number": 15,
+    "docCode": "SGE-EB-2026-15",
+    "title": "Beat Procrastination Forever",
+    "subtitle": "The 5-Minute Action Rule & Breaking the 'Sab Theek Hai' Comfort Trap",
+    "level": "Beginner",
+    "accent": "#F97316",
+    "coverBg": "#1F1209",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Stop Saying \"Sab Theek Hai\" When Things Need Fixing",
+      "Chapter 2: Aaj Ka Kaam Aaj Hi Karo — The 5-Minute Rule",
+      "Chapter 3: The Urgent vs Important Action Matrix",
+      "Chapter 4: Designing a Friction-Free Environment",
+      "Chapter 5: Daily Anti-Procrastination Checklist",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "Beat Procrastination Forever turns Anil Saini's 5,000-view action blueprint ('Aaj Ka Kaam Aaj Hi Karo'), The 5-Minute Rule, and his warning against the 'Sab Theek Hai' comfort illusion into an immediate anti-delay manual.",
+    "audience": "Business owners, sales teams, students, and builders who know what needs to be done yet lose weeks to delay, mood swings, and false comfort.",
+    "whatYouLearn": [
+      "Break the 'Sab Theek Hai' denial habit that silently stalls growth",
+      "Use the 5-Minute Rule to start any dreaded task even with zero motivation",
+      "Separate 'Mood' from 'Commitment' using the Do-It-Now execution grid",
+      "Spot the hidden cost of 'Kal Karenge' (tomorrow syndrome) on revenue and confidence",
+      "Run a 15-minute daily priority sprint that clears your top bottleneck before noon",
+      "Follow a practical anti-procrastination checklist and Hinglish action glossary"
+    ],
+    "sourceVideos": [
+      "आज का काम आज ही करो!",
+      "जब काम करने का मन न हो, तब यह करो! | The 5-Minute Rule",
+      "सब ठीक है बोलने की आदत बंद करें!"
+    ],
+    "cover": "/ebooks/covers/beat-procrastination-five-minute-rule.png",
+    "sample": "/ebooks/samples/beat-procrastination-five-minute-rule-sample.pdf",
+    "pdf": "/ebooks/pdf/beat-procrastination-five-minute-rule.pdf",
+    "promptYaml": "docs/ebooks/beat-procrastination-five-minute-rule.yaml"
+  },
+  {
+    "slug": "five-ds-and-3c-growth-blueprint",
+    "number": 16,
+    "docCode": "SGE-EB-2026-16",
+    "title": "The 5 D's & 3C Growth Blueprint",
+    "subtitle": "Desire to Determination (D1–D5), Circle of Control/Influence/Concern & the 10% Law",
+    "level": "Intermediate",
+    "accent": "#0EA5E9",
+    "coverBg": "#09192B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: The 3C Formula — Control, Influence & Concern",
+      "Chapter 2: The 5 D's of Unstoppable Success (D1 – D5)",
+      "Chapter 3: Moving from the 90% Crowd into the Top 10%",
+      "Chapter 4: Weekly C1–C3 Energy Audit",
+      "Chapter 5: Action Checklist",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "The 5 D's & 3C Growth Blueprint unifies Anil Saini's signature frameworks—D1 to D5 (Desire to Determination), C1/C2/C3 (Control, Influence, Concern), and Moving from the 90% Crowd into the Top 10%—into a single strategic decision playbook.",
+    "audience": "Contractors, entrepreneurs, team leaders, and ambitious learners who want a razor-sharp mental filter to decide where to spend their energy and how to turn desire into finished results.",
+    "whatYouLearn": [
+      "Master the 5 D's: Desire, Direction, Discipline, Dedication and Determination",
+      "Apply the C1 / C2 / C3 Concentric Circle framework to stop wasting energy on uncontrollable events",
+      "Understand why 90% stay stuck debating outside events while the 10% build assets",
+      "Run a weekly 'C1–C3 Energy Audit' on your business, news habits, and team discussions",
+      "Pair strong Desire (D1) with verified Direction (D2) so effort compounds instead of scattering",
+      "Use ready decision worksheets and a Hinglish strategy glossary"
+    ],
+    "sourceVideos": [
+      "D1, D2, D3, D4, D5 आखिर क्या है?",
+      "C1, C2, C3: सफलता का ऐसा फॉर्मूला",
+      "How we can come in 10% from 90% Law of universe"
+    ],
+    "cover": "/ebooks/covers/five-ds-and-3c-growth-blueprint.png",
+    "sample": "/ebooks/samples/five-ds-and-3c-growth-blueprint-sample.pdf",
+    "pdf": "/ebooks/pdf/five-ds-and-3c-growth-blueprint.pdf",
+    "promptYaml": "docs/ebooks/five-ds-and-3c-growth-blueprint.yaml"
+  },
+  {
+    "slug": "positive-attitude-belief-behavior",
+    "number": 17,
+    "docCode": "SGE-EB-2026-17",
+    "title": "Positive Attitude & Belief-Behavior Mastery",
+    "subtitle": "5 Rules of Positive Attitude, Faith vs Action & Rewriting Limiting Beliefs",
+    "level": "Beginner",
+    "accent": "#10B981",
+    "coverBg": "#071F19",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Real Positive Attitude vs Fake Positivity",
+      "Chapter 2: Faith vs Action — Both Wings of the Bird",
+      "Chapter 3: The 5 Rules of a Positive Attitude",
+      "Chapter 4: Rewriting the Belief → Behavior Loop",
+      "Chapter 5: Weekly Attitude & Belief Checklist",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "Positive Attitude & Belief-Behavior Mastery distills Anil Saini's 5 Rules of Positive Attitude, Faith vs Action, and his 'Believe or Behavior' series into a grounded mindset manual built around real problem-solving rather than fake cheerfulness.",
+    "audience": "Managers, contractors, teams, students, and families looking to shift from reactive pessimism to calm, solution-driven optimism.",
+    "whatYouLearn": [
+      "Understand Anil Saini's real definition of Positive Attitude: finding a solution during crisis",
+      "Balance Faith with Action—why blind hope without execution stalls",
+      "Apply the 5 Practical Rules of Positive Attitude under workplace and financial pressure",
+      "Audit your Belief -> Thought -> Behavior -> Result chain",
+      "Recognize Optimist vs Pessimist habits in daily team conversations",
+      "Practice 7-day belief-shift exercises with a Hinglish glossary"
+    ],
+    "sourceVideos": [
+      "सकारात्मक दृष्टिकोण के 5 नियम",
+      "Faith vs Action",
+      "Series of believe or behavior"
+    ],
+    "cover": "/ebooks/covers/positive-attitude-belief-behavior.png",
+    "sample": "/ebooks/samples/positive-attitude-belief-behavior-sample.pdf",
+    "pdf": "/ebooks/pdf/positive-attitude-belief-behavior.pdf",
+    "promptYaml": "docs/ebooks/positive-attitude-belief-behavior.yaml"
+  },
+  {
+    "slug": "emotional-immunity-cortisol-fear-reset",
+    "number": 18,
+    "docCode": "SGE-EB-2026-18",
+    "title": "Emotional Immunity & Cortisol Reset",
+    "subtitle": "Scientific Cure for Overthinking, Cortisol Loops, Anger, Sadness & Fear",
+    "level": "Intermediate",
+    "accent": "#EF4444",
+    "coverBg": "#1F0B10",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Cortisol & Cheap Dopamine — The Silent Trap",
+      "Chapter 2: Emotional Memory vs Body Memory",
+      "Chapter 3: Is Your Fear Real or Imaginary? (Kya Aapka Dar Sahi Hai?)",
+      "Chapter 4: Stopping Overthinking & Anger in 90 Seconds",
+      "Chapter 5: Daily Emotional Immunity Checklist",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "Emotional Immunity & Cortisol Reset unpacks the brain chemistry behind why 90% of people get trapped in cheap dopamine, chronic cortisol, overthinking, anger, and irrational fear—and shows how to build lasting emotional resilience.",
+    "audience": "Working professionals, students, business leaders, and anyone struggling with racing thoughts, sudden anger bursts, or fear of failure.",
+    "whatYouLearn": [
+      "Understand how Cortisol (stress chemical) and Cheap Dopamine hijack focus and honesty",
+      "Distinguish Emotional Memory from Body Memory so old grudges lose their sting",
+      "Test your fears using Anil Saini's two-part 'Kya Aapka Dar Sahi Hai?' filter",
+      "Stop overthinking loops with concrete scientific ground-reset drills",
+      "Build Emotional Immunity against workplace criticism, rejection, and family friction",
+      "Use a daily stress-reset checklist and bilingual Hinglish glossary"
+    ],
+    "sourceVideos": [
+      "क्यों 90% लोग इस चक्कर में बर्बाद हो रहे हैं? | Cortisol",
+      "क्यों याद रहती हैं कड़वी बातें?",
+      "Emotional Immunity",
+      "क्या आपका डर सही है?"
+    ],
+    "cover": "/ebooks/covers/emotional-immunity-cortisol-fear-reset.png",
+    "sample": "/ebooks/samples/emotional-immunity-cortisol-fear-reset-sample.pdf",
+    "pdf": "/ebooks/pdf/emotional-immunity-cortisol-fear-reset.pdf",
+    "promptYaml": "docs/ebooks/emotional-immunity-cortisol-fear-reset.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-silence-osho",
+    "number": 19,
+    "docCode": "SGE-EB-2026-19",
+    "title": "Khud Se Milne Ka Samay",
+    "subtitle": "The Power of Silence, Present-Moment Awareness & Nature Communication",
+    "level": "Beginner",
+    "accent": "#14B8A6",
+    "coverBg": "#081C1C",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Why You Meet Everyone Except Yourself",
+      "Chapter 2: The Power of Silence (Maun Ki Asli Taqat)",
+      "Chapter 3: Present Moment Awareness & Breaking Phone Addiction",
+      "Chapter 4: Communicating with Nature & End vs Means Values",
+      "Chapter 5: Daily Solitude Checklist",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "Khud Se Milne Ka Samay transforms Anil Saini's beloved 9-episode self-reflection series, Power of Silence, Osho's Present Moment wisdom, and Nature Communication teachings into a peaceful daily solitude guide.",
+    "audience": "Busy founders, students, and professionals suffering from constant mobile noise, mental exhaustion, and disconnection from their own inner purpose.",
+    "whatYouLearn": [
+      "Practice the 9-part 'Khud Se Milne Ka Samay' daily self-meeting ritual",
+      "Harness Maun (Intentional Silence) to let clarity surface naturally without forcing thoughts",
+      "Break mobile addiction and overthinking using Osho's Present Moment anchor",
+      "Reconnect with nature (morning sunlight, trees, water, bare-earth grounding) for calm focus",
+      "Distinguish End Values (peace, fulfillment) from Means Values (status, objects)",
+      "Follow a 15-minute daily solitude checklist and bilingual Hinglish reflection glossary"
+    ],
+    "sourceVideos": [
+      "KHUD SE MILNE KA SAMAY Ep 1–9",
+      "मौन की असली ताकत | Power of Silence",
+      "मोबाइल की लत और Overthinking से छुटकारा | Osho की सीख"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-silence-osho.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-silence-osho-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-silence-osho.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-silence-osho.yaml"
+  },
+  {
+    "slug": "shine-goal-setting-napoleon-hill-g10",
+    "number": 20,
+    "docCode": "SGE-EB-2026-20",
+    "title": "SHINE Goal Setting & 12 Success Laws",
+    "subtitle": "G10 Target Execution, Career Clarity After 12th & Napoleon Hill Principles",
+    "level": "Practitioner",
+    "accent": "#F59E0B",
+    "coverBg": "#1C1406",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Why Most Goals Disappear by February",
+      "Chapter 2: SHINE Goal Setting & The G10 Execution Method",
+      "Chapter 3: Napoleon Hill's Timeless Success Laws",
+      "Chapter 4: Career Clarity (12वीं के बाद क्या?) & Failure Recovery",
+      "Chapter 5: Weekly Goal Review Checklist",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "SHINE Goal Setting & 12 Success Laws translates Anil Saini's SHINE LPO Goal Setting playlist, G10 framework, Napoleon Hill's 12 Success Principles, and career clarity ('12vi Ke Baad Kya?') into a structured target-achievement handbook.",
+    "audience": "Entrepreneurs, college students, young engineers, and professionals ready to turn vague wishes into written 90-day and annual milestones.",
+    "whatYouLearn": [
+      "Structure crystal-clear goals using the SHINE LPO and G10 Target methods",
+      "Apply Napoleon Hill's 12 timeless laws of wealth, mastermind alliances, and definite purpose",
+      "Navigate career crossroads after 12th grade or early job years without herd mentality",
+      "Recover rapidly after exam or business setbacks ('Failure Is Not Final')",
+      "Break a 1-year target into weekly measurable scorecards",
+      "Use ready goal-setting sheets and a bilingual Hinglish glossary"
+    ],
+    "sourceVideos": [
+      "Goal Setting Episode 1",
+      "SHINE LPO GOAL SETING",
+      "Napoleon Hill के 12 सफलता के नियम",
+      "12वीं के बाद क्या?"
+    ],
+    "cover": "/ebooks/covers/shine-goal-setting-napoleon-hill-g10.png",
+    "sample": "/ebooks/samples/shine-goal-setting-napoleon-hill-g10-sample.pdf",
+    "pdf": "/ebooks/pdf/shine-goal-setting-napoleon-hill-g10.pdf",
+    "promptYaml": "docs/ebooks/shine-goal-setting-napoleon-hill-g10.yaml"
+  },
+  {
+    "slug": "natural-health-superfoods-60-trillion-cells",
+    "number": 21,
+    "docCode": "SGE-EB-2026-21",
+    "title": "60 Trillion Cells & Natural Energy",
+    "subtitle": "Magic Chair Exercise, 8-Min Lying Yoga, Bathing Trick & Everyday Superfoods",
+    "level": "Beginner",
+    "accent": "#22C55E",
+    "coverBg": "#091D0E",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Your 60-Trillion-Cell Powerhouse",
+      "Chapter 2: Zero-Equipment Desk & Morning Movement",
+      "Chapter 3: Everyday Affordable Superfoods (₹3 / 20 Paisa Philosophy)",
+      "Chapter 4: Daily Energy Checklist",
+      "Chapter 5: Chapter Summary & Daily Rhythm",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "60 Trillion Cells & Natural Energy compiles Anil Saini's popular health & vitality sessions—60 Trillion Cells Cellular Energy, Heart (30 Lakh Liters Blood), Magic Chair Exercise, Bathing Trick, 8-Min Lying Yoga, and Rs. 3 / 20-Paisa Everyday Superfoods—into a zero-cost daily wellness guide.",
+    "audience": "Desk workers, business owners, parents, and seniors seeking high natural energy without expensive supplements or complicated gym routines.",
+    "whatYouLearn": [
+      "Understand the staggering power of your 60 trillion cells and your heart's 365-day work",
+      "Break desk stiffness every 2 hours with the 5-minute 'Magic Chair Exercise'",
+      "Practice the 8-minute Lying Yoga sequence for weak-body strength recovery",
+      "Apply Anil Saini's 15-minute 'Bathing Trick' and natural superfood habits (Rs. 3 / day)",
+      "Build sustainable hydration, sunlight, and breathing habits alongside busy workdays",
+      "Use a printable daily energy checklist and bilingual Hinglish wellness glossary"
+    ],
+    "sourceVideos": [
+      "60 ट्रिलियन Cells से Energy कैसे बनाएं",
+      "30 लाख लीटर खून और हमारा हृदय",
+      "Magic Chair Exercise",
+      "रोज सिर्फ ₹3 का खर्चा Best Superfood"
+    ],
+    "cover": "/ebooks/covers/natural-health-superfoods-60-trillion-cells.png",
+    "sample": "/ebooks/samples/natural-health-superfoods-60-trillion-cells-sample.pdf",
+    "pdf": "/ebooks/pdf/natural-health-superfoods-60-trillion-cells.pdf",
+    "promptYaml": "docs/ebooks/natural-health-superfoods-60-trillion-cells.yaml"
+  },
+  {
+    "slug": "online-business-ai-tools-monetization",
+    "number": 22,
+    "docCode": "SGE-EB-2026-22",
+    "title": "Online Business & Digital Monetization",
+    "subtitle": "SuperProfile Ecosystem, AI Workflows, Health + Wealth & Creator Income",
+    "level": "Practitioner",
+    "accent": "#3B82F6",
+    "coverBg": "#09142C",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Turning Expertise into Digital Assets",
+      "Chapter 2: The SuperProfile A-to-Z Stack",
+      "Chapter 3: The Smart Launch Funnel (Free Value → ₹1/Low-Ticket → Core Offer)",
+      "Chapter 4: Content Consistency & AI Leverage",
+      "Chapter 5: Digital Launch Checklist",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "Online Business & Digital Monetization translates Anil Saini's practical digital-growth walkthroughs—building a creator storefront, automating Instagram/WhatsApp leads with AutoDM, running Courses & Bookings on SuperProfile, and scaling 'Health + Wealth' digital businesses—into an actionable roadmap.",
+    "audience": "Coaches, teachers, consultants, MEP contractors, and creators who want to turn their real-world expertise into digital products, automated leads, and recurring income.",
+    "whatYouLearn": [
+      "Understand the 'Duniya Ka Sabse Sasta' + Health & Wealth creator business model",
+      "Package your knowledge into Courses, 1:1 Bookings, Webinars, and Digital Downloads",
+      "Set up SuperProfile step-by-step: KYC, Payment Pages, AutoDM & SuperAds",
+      "Automate Instagram comment-to-DM lead capture without hiring a big team",
+      "Use ethical referral offers and clear value ladders (free -> ₹1 trial -> full program)",
+      "Follow a launch-week checklist and bilingual digital-business glossary"
+    ],
+    "sourceVideos": [
+      "Duniya Ka Sabse Sasta और Health + Wealth",
+      "2 PM LIVE Health & Wealth Q&A",
+      "YouTube Monetization Update"
+    ],
+    "cover": "/ebooks/covers/online-business-ai-tools-monetization.png",
+    "sample": "/ebooks/samples/online-business-ai-tools-monetization-sample.pdf",
+    "pdf": "/ebooks/pdf/online-business-ai-tools-monetization.pdf",
+    "promptYaml": "docs/ebooks/online-business-ai-tools-monetization.yaml"
+  },
+  {
+    "slug": "relationships-parenting-generational-wisdom",
+    "number": 23,
+    "docCode": "SGE-EB-2026-23",
+    "title": "Relationships, Parenting & Life Values",
+    "subtitle": "Bridging the Generation Gap, Modern Education & 87 Years of Timeless Wisdom",
+    "level": "Beginner",
+    "accent": "#F43F5E",
+    "coverBg": "#210A15",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: 87 Years of Experience in One Timeless Lesson",
+      "Chapter 2: Why Modern Relationships Break (Asli Kaaran)",
+      "Chapter 3: Generation Gap → Generation Upgrade",
+      "Chapter 4: Rebuilding Warmth at Home",
+      "Chapter 5: Family & Relationship Checklist",
+      "Chapter 6: FAQ & Bilingual Glossary"
+    ],
+    "summary": "Relationships, Parenting & Life Values preserves Anil Saini's heartfelt conversations with his 87-year-old father, his honest diagnosis of why modern relationships fracture, and how to turn 'Generation Gap' into a 'Generation Upgrade' without losing roots.",
+    "audience": "Parents, young professionals, founders balancing family life, and anyone seeking stronger bonds across generations.",
+    "whatYouLearn": [
+      "Absorb timeless lessons from 'Mere Kitaab / Mere Pita, Mere Adarsh' (87 years of lived experience)",
+      "Diagnose why modern education creates ego friction and relationship breakdowns",
+      "Turn 'Generation Gap' into 'Generation Upgrade' through active listening",
+      "Avoid living an 'Artificial Life' driven purely by social media comparison",
+      "Practice weekly family rituals that build respect, gratitude, and emotional safety",
+      "Use a practical relationship check-in checklist and Hinglish values glossary"
+    ],
+    "sourceVideos": [
+      "मेरे पिता, मेरे आदर्श (87 साल का Experience)",
+      "Relationship टूट क्यों रहे हैं?",
+      "Generation Gap Or Generation Upgrade"
+    ],
+    "cover": "/ebooks/covers/relationships-parenting-generational-wisdom.png",
+    "sample": "/ebooks/samples/relationships-parenting-generational-wisdom-sample.pdf",
+    "pdf": "/ebooks/pdf/relationships-parenting-generational-wisdom.pdf",
+    "promptYaml": "docs/ebooks/relationships-parenting-generational-wisdom.yaml"
+  },
+  {
+    "slug": "business-coach-daily-execution-workbook",
+    "number": 24,
+    "docCode": "SGE-EB-2026-24",
+    "title": "Business Coach Daily Execution Workbook",
+    "subtitle": "90-Day Habit Trackers, RAS/NLP Worksheets, Checklists & Bilingual Glossary",
+    "level": "Practitioner",
+    "accent": "#0F766E",
+    "coverBg": "#F8FAFC",
+    "coverInk": "#0F172A",
+    "isLightCover": true,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Morning & Evening Daily Routine Sheet",
+      "Chapter 2: Printable C1 / C2 / C3 & 5 D's Diagnostic Worksheet",
+      "Chapter 3: The 90-Day Habit & Revenue Scorecard",
+      "Chapter 4: Anti-Overthinking Emergency Protocol (90-Second Reset)",
+      "Chapter 5: Sunday Review Checklist",
+      "Chapter 6: Master Bilingual Hinglish Coaching Glossary"
+    ],
+    "summary": "The Business Coach Daily Execution Workbook bundles all core @anilsainibusinesscoach frameworks—Subconscious Rewiring, RAS Programming, 5-Minute Rule, C1/C2/C3 Audit, D1–D5 Tracker, Cortisol Reset, SHINE Goal Cards, and Natural Energy Habits—into printable daily and 90-day templates.",
+    "audience": "Readers of Volumes 13–23, coaching students, business owners, and teams who want ready-to-print worksheets, scorecards, and a unified Hinglish master glossary.",
+    "whatYouLearn": [
+      "Run a complete 15-minute morning and 5-minute evening self-coaching routine",
+      "Track your 90-day streaks across Mind, Health, Business/Study, and Relationships",
+      "Fill out weekly C1/C2/C3 energy audits and D1–D5 bottleneck diagnostics",
+      "Use the 5-Minute Rule sprint log to crush procrastination daily",
+      "Review your SHINE & G10 target scorecard every Sunday",
+      "Look up every Hindi-English coaching term in the Master Bilingual Glossary"
+    ],
+    "sourceVideos": [
+      "All @anilsainibusinesscoach Frameworks, 5-Minute Rule, C1/C2/C3, D1–D5 & SHINE Worksheets"
+    ],
+    "cover": "/ebooks/covers/business-coach-daily-execution-workbook.png",
+    "sample": "/ebooks/samples/business-coach-daily-execution-workbook-sample.pdf",
+    "pdf": "/ebooks/pdf/business-coach-daily-execution-workbook.pdf",
+    "promptYaml": "docs/ebooks/business-coach-daily-execution-workbook.yaml"
   }
 ]
