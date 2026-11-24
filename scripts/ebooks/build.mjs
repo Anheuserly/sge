@@ -486,12 +486,12 @@ function coverHtml(book, theme, chaptersCount) {
 
     <div class="highlights">
       <div class="hl"><span>SYLLABUS</span><b>${chaptersCount || 10} Structured Chapters</b></div>
-      <div class="hl"><span>CALCULATIONS</span><b>Worked SI Examples &amp; Tables</b></div>
-      <div class="hl"><span>SITE READY</span><b>Forms &amp; Hinglish Glossary</b></div>
+      <div class="hl"><span>${book.number >= 13 ? "FRAMEWORKS" : "CALCULATIONS"}</span><b>${book.number >= 13 ? "Stories, Formulas &amp; Tables" : "Worked SI Examples &amp; Tables"}</b></div>
+      <div class="hl"><span>${book.number >= 13 ? "ACTION READY" : "SITE READY"}</span><b>${book.number >= 13 ? "Checklists &amp; Hinglish Glossary" : "Forms &amp; Hinglish Glossary"}</b></div>
     </div>
 
     <div class="foot">
-      <div><strong>${esc(catalog.publisher)}</strong><br>Fire Fighting &middot; Fire Alarm &middot; Electrical &middot; Plumbing &middot; HVAC &middot; IBMS &middot; AMC</div>
+      <div><strong>${esc(book.number >= 13 ? "Anil Saini — Business Coach (SGE)" : catalog.publisher)}</strong><br>${book.number >= 13 ? "Mindset &middot; NLP &middot; Goal Setting &middot; Health &middot; Digital Growth &middot; @anilsainibusinesscoach" : "Fire Fighting &middot; Fire Alarm &middot; Electrical &middot; Plumbing &middot; HVAC &middot; IBMS &middot; AMC"}</div>
       <div style="text-align:right"><strong>${esc(catalog.edition)}</strong><br>sge.org.in/ebooks/${esc(book.slug)}</div>
     </div>
   </div></section>`;

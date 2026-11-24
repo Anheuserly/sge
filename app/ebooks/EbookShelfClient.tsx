@@ -8,19 +8,29 @@ import type { EbookEntry } from "./page";
 
 type DisciplineKey =
   | "all"
+  | "fire-academy"
+  | "business-coach"
   | "fire-design"
   | "pumps-controls"
   | "alarm-suppression"
   | "noc-compliance"
-  | "electrical-calc";
+  | "electrical-calc"
+  | "mindset-nlp"
+  | "success-goals"
+  | "health-wealth";
 
 const DISCIPLINES: { key: DisciplineKey; label: string }[] = [
-  { key: "all", label: "All Volumes" },
+  { key: "all", label: "All 24 Volumes" },
+  { key: "fire-academy", label: "Fire Academy (1–12)" },
+  { key: "business-coach", label: "Business Coach (13–24)" },
   { key: "fire-design", label: "Fire & Hydraulics" },
   { key: "pumps-controls", label: "Pumps & Controls" },
   { key: "alarm-suppression", label: "Alarm & Suppression" },
   { key: "noc-compliance", label: "NBC & Fire NOC" },
   { key: "electrical-calc", label: "Electrical & Site Math" },
+  { key: "mindset-nlp", label: "Mindset & NLP" },
+  { key: "success-goals", label: "Success & Goals" },
+  { key: "health-wealth", label: "Health, Business & Life" },
 ];
 
 const SLUG_TO_DISCIPLINE: Record<string, DisciplineKey> = {
@@ -36,6 +46,18 @@ const SLUG_TO_DISCIPLINE: Record<string, DisciplineKey> = {
   "cable-sizing-lt-panel-short-circuit-guide": "electrical-calc",
   "ht-cable-hipot-testing-fault-location": "electrical-calc",
   "site-engineer-calculation-handbook": "electrical-calc",
+  "subconscious-mind-rewiring-10x": "mindset-nlp",
+  "nlp-memory-ras-brain-training": "mindset-nlp",
+  "positive-attitude-belief-behavior": "mindset-nlp",
+  "emotional-immunity-cortisol-fear-reset": "mindset-nlp",
+  "beat-procrastination-five-minute-rule": "success-goals",
+  "five-ds-and-3c-growth-blueprint": "success-goals",
+  "khud-se-milne-ka-samay-silence-osho": "success-goals",
+  "shine-goal-setting-napoleon-hill-g10": "success-goals",
+  "natural-health-superfoods-60-trillion-cells": "health-wealth",
+  "online-business-ai-tools-monetization": "health-wealth",
+  "relationships-parenting-generational-wisdom": "health-wealth",
+  "business-coach-daily-execution-workbook": "health-wealth",
 };
 
 export default function EbookShelfClient({ ebooks }: { ebooks: EbookEntry[] }) {
@@ -46,7 +68,12 @@ export default function EbookShelfClient({ ebooks }: { ebooks: EbookEntry[] }) {
     const q = query.trim().toLowerCase();
     return ebooks.filter((book) => {
       const cat = SLUG_TO_DISCIPLINE[book.slug] || "fire-design";
-      if (discipline !== "all" && cat !== discipline) return false;
+      const isBusiness = book.number >= 13;
+      if (discipline === "fire-academy" && isBusiness) return false;
+      if (discipline === "business-coach" && !isBusiness) return false;
+      if (discipline !== "all" && discipline !== "fire-academy" && discipline !== "business-coach" && cat !== discipline) {
+        return false;
+      }
       if (!q) return true;
       return (
         book.title.toLowerCase().includes(q) ||

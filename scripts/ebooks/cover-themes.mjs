@@ -425,6 +425,69 @@ export function renderTopicSvg(slug, theme) {
         <line x1="90" y1="352" x2="630" y2="352" stroke="#0F172A" stroke-width="2.5"/>
       </svg>`;
 
+    case "subconscious-mind-rewiring-10x":
+    case "nlp-memory-ras-brain-training":
+    case "positive-attitude-belief-behavior":
+    case "emotional-immunity-cortisol-fear-reset":
+      return `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">${gridBg}
+        <!-- Neural RAS Nodes + Exponential Mindset Curve -->
+        <circle cx="215" cy="210" r="118" fill="${a}" fill-opacity="0.10" stroke="${a}" stroke-width="2.2" stroke-dasharray="6 5"/>
+        <circle cx="215" cy="210" r="76" fill="${a}" fill-opacity="0.16" stroke="${lineMain}" stroke-width="2.2"/>
+        <circle cx="215" cy="210" r="32" fill="${a}" fill-opacity="0.35" stroke="${lineMain}" stroke-width="2.5"/>
+        ${[0, 60, 120, 180, 240, 300].map((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const x1 = 215 + Math.cos(rad) * 32, y1 = 210 + Math.sin(rad) * 32;
+          const x2 = 215 + Math.cos(rad) * 112, y2 = 210 + Math.sin(rad) * 112;
+          return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${lineSoft}" stroke-width="1.6"/>
+                  <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="7" fill="${a}" stroke="${lineMain}" stroke-width="1.6"/>`;
+        }).join("")}
+        <line x1="395" y1="320" x2="655" y2="320" stroke="${lineMain}" stroke-width="2.5"/>
+        <line x1="395" y1="90" x2="395" y2="320" stroke="${lineMain}" stroke-width="2.5"/>
+        <path d="M402 308 Q500 285 560 205 T645 105" fill="none" stroke="${a}" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="645" cy="105" r="8" fill="${a}"/>
+      </svg>`;
+
+    case "five-ds-and-3c-growth-blueprint":
+    case "beat-procrastination-five-minute-rule":
+    case "khud-se-milne-ka-samay-silence-osho":
+    case "shine-goal-setting-napoleon-hill-g10":
+      return `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">${gridBg}
+        <!-- 3C Concentric Circles (Control, Influence, Concern) + 5D Ascending Steps -->
+        <circle cx="215" cy="210" r="126" fill="${a}" fill-opacity="0.06" stroke="${lineSoft}" stroke-width="2" stroke-dasharray="7 5"/>
+        <circle cx="215" cy="210" r="84" fill="${a}" fill-opacity="0.14" stroke="${lineMain}" stroke-width="2.2"/>
+        <circle cx="215" cy="210" r="42" fill="${a}" fill-opacity="0.32" stroke="${a}" stroke-width="3"/>
+        ${[0, 1, 2, 3, 4].map((i) => {
+          const x = 395 + i * 50, h = 48 + i * 44, y = 328 - h;
+          return `<rect x="${x}" y="${y}" width="38" height="${h}" rx="5" fill="${a}" fill-opacity="${(0.25 + i * 0.16).toFixed(2)}" stroke="${lineMain}" stroke-width="1.8"/>`;
+        }).join("")}
+        <path d="M405 268 L615 92" fill="none" stroke="${a}" stroke-width="3" stroke-dasharray="6 5"/>
+        <circle cx="615" cy="92" r="8" fill="${a}"/>
+      </svg>`;
+
+    case "natural-health-superfoods-60-trillion-cells":
+    case "relationships-parenting-generational-wisdom":
+      return `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">${gridBg}
+        <!-- 60 Trillion Cells Vitality Matrix + Balanced Rhythm Wave -->
+        ${[[165, 165], [235, 125], [235, 205], [165, 245], [305, 165], [305, 245]].map(([cx, cy]) =>
+          `<circle cx="${cx}" cy="${cy}" r="34" fill="${a}" fill-opacity="0.16" stroke="${a}" stroke-width="2.2"/>
+           <circle cx="${cx}" cy="${cy}" r="11" fill="${lineMain}" fill-opacity="0.7"/>`
+        ).join("")}
+        <path d="M385 220 L435 220 L460 155 L490 285 L522 115 L555 260 L582 220 L660 220" fill="none" stroke="${a}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+
+    case "online-business-ai-tools-monetization":
+    case "business-coach-daily-execution-workbook":
+      return `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">${gridBg}
+        <!-- Creator Funnel (Content -> AutoDM -> Conversion) + Growth Bars -->
+        <polygon points="110,95 340,95 290,170 160,170" fill="${a}" fill-opacity="0.22" stroke="${lineMain}" stroke-width="2"/>
+        <polygon points="165,184 285,184 252,254 198,254" fill="${a}" fill-opacity="0.40" stroke="${lineMain}" stroke-width="2"/>
+        <rect x="200" y="268" width="50" height="58" rx="6" fill="${a}" fill-opacity="0.75" stroke="${lineMain}" stroke-width="2"/>
+        ${[0, 1, 2, 3].map((i) => {
+          const x = 420 + i * 58, h = 70 + i * 52, y = 326 - h;
+          return `<rect x="${x}" y="${y}" width="40" height="${h}" rx="6" fill="${a}" fill-opacity="${(0.30 + i * 0.20).toFixed(2)}" stroke="${lineMain}" stroke-width="1.8"/>`;
+        }).join("")}
+      </svg>`;
+
     case "site-engineer-calculation-handbook":
     default:
       return `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">${gridBg}
