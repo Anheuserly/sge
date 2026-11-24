@@ -868,6 +868,27 @@ export default function PurchaseOrderStudio({
                   onChange={(e) => setDoc({ ...doc, cashNote: e.target.value })}
                 />
               </div>
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "#334155",
+                  marginTop: 6,
+                  cursor: "pointer",
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={doc.freightExtra}
+                  onChange={(e) =>
+                    setDoc({ ...doc, freightExtra: e.target.checked })
+                  }
+                />
+                Show Total as &quot;TOTAL (EXCL. FREIGHT)&quot;
+              </label>
             </div>
 
             <div className="po-editor-section">
