@@ -802,6 +802,75 @@ export default function PurchaseOrderStudio({
             </div>
 
             <div className="po-editor-section">
+              <div className="po-editor-title">
+                <span>Commercial Terms</span>
+                <button
+                  type="button"
+                  className="po-btn"
+                  style={{ height: 26, padding: "0 8px", fontSize: 11 }}
+                  onClick={() =>
+                    setDoc({
+                      ...doc,
+                      terms: [...doc.terms, { label: "Term", value: "Value" }],
+                    })
+                  }
+                >
+                  <Plus size={13} /> Add Term
+                </button>
+              </div>
+              {doc.terms.map((term, idx) => (
+                <div
+                  key={idx}
+                  className="po-field-grid"
+                  style={{ gridTemplateColumns: "1fr 1fr auto", marginBottom: 6 }}
+                >
+                  <div className="po-field" style={{ marginBottom: 0 }}>
+                    <input
+                      aria-label={`Term ${idx + 1} label`}
+                      value={term.label}
+                      onChange={(e) => {
+                        const next = [...doc.terms];
+                        next[idx] = { ...term, label: e.target.value };
+                        setDoc({ ...doc, terms: next });
+                      }}
+                    />
+                  </div>
+                  <div className="po-field" style={{ marginBottom: 0 }}>
+                    <input
+                      aria-label={`Term ${idx + 1} value`}
+                      value={term.value}
+                      onChange={(e) => {
+                        const next = [...doc.terms];
+                        next[idx] = { ...term, value: e.target.value };
+                        setDoc({ ...doc, terms: next });
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className="po-btn po-btn-danger"
+                    style={{ height: 30, padding: "0 8px" }}
+                    onClick={() =>
+                      setDoc({
+                        ...doc,
+                        terms: doc.terms.filter((_, i) => i !== idx),
+                      })
+                    }
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              ))}
+              <div className="po-field" style={{ marginTop: 8 }}>
+                <label>Terms Footnote</label>
+                <input
+                  value={doc.cashNote}
+                  onChange={(e) => setDoc({ ...doc, cashNote: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="po-editor-section">
               <div className="po-editor-title">PO Notes (1 per line)</div>
               <div className="po-field">
                 <textarea
