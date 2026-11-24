@@ -490,6 +490,67 @@ export default function PurchaseOrderStudio({
             </div>
 
             <div className="po-editor-section">
+              <div className="po-editor-title">Purchased By (Buyer Details)</div>
+              <div className="po-field">
+                <label>Company Name</label>
+                <input
+                  value={doc.buyer.name}
+                  onChange={(e) =>
+                    setDoc({ ...doc, buyer: { ...doc.buyer, name: e.target.value } })
+                  }
+                />
+              </div>
+              <div className="po-field">
+                <label>Tagline</label>
+                <input
+                  value={doc.buyer.tagline}
+                  onChange={(e) =>
+                    setDoc({ ...doc, buyer: { ...doc.buyer, tagline: e.target.value } })
+                  }
+                />
+              </div>
+              <div className="po-field-grid">
+                <div className="po-field">
+                  <label>Buyer GSTIN</label>
+                  <input
+                    value={doc.buyer.gstin}
+                    onChange={(e) =>
+                      setDoc({ ...doc, buyer: { ...doc.buyer, gstin: e.target.value } })
+                    }
+                  />
+                </div>
+                <div className="po-field">
+                  <label>Phone</label>
+                  <input
+                    value={doc.buyer.phone}
+                    onChange={(e) =>
+                      setDoc({ ...doc, buyer: { ...doc.buyer, phone: e.target.value } })
+                    }
+                  />
+                </div>
+              </div>
+              <div className="po-field">
+                <label>Email</label>
+                <input
+                  value={doc.buyer.email}
+                  onChange={(e) =>
+                    setDoc({ ...doc, buyer: { ...doc.buyer, email: e.target.value } })
+                  }
+                />
+              </div>
+              <div className="po-field">
+                <label>Purchased By Address</label>
+                <textarea
+                  rows={2}
+                  value={doc.buyer.address}
+                  onChange={(e) =>
+                    setDoc({ ...doc, buyer: { ...doc.buyer, address: e.target.value } })
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="po-editor-section">
               <div className="po-editor-title">Vendor Details</div>
               <div className="po-field">
                 <label>Vendor Name</label>

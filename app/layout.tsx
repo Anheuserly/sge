@@ -3,6 +3,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
+import LayoutChrome from "@/components/LayoutChrome";
 import { company, socialLinks } from "@/lib/content";
 
 export { metadata } from "./metadata";
@@ -23,15 +24,13 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={bodyFont.variable} suppressHydrationWarning>
-        <a href="#main-content" className="skip-link">
-          Skip to main content
-        </a>
-        <div className="page" suppressHydrationWarning>
-          <Header />
+        <LayoutChrome
+          header={<Header />}
+          footer={<Footer />}
+          chatWidget={<ChatWidget />}
+        >
           {children}
-          <Footer />
-        </div>
-        <ChatWidget />
+        </LayoutChrome>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
