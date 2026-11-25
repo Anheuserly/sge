@@ -17,7 +17,8 @@ export default function LayoutChrome({
   const pathname = usePathname();
   const hideChrome =
     pathname?.startsWith("/purchase-order") ||
-    pathname?.startsWith("/workspace/bills");
+    pathname?.startsWith("/workspace/bills") ||
+    pathname?.startsWith("/login");
 
   if (hideChrome) {
     return <>{children}</>;
