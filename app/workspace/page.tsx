@@ -1,14 +1,76 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getWorkspaceSession } from "@/lib/workspace-auth";
+import WorkspaceDashboard from "@/components/WorkspaceDashboard";
+import { getBillsDatabase } from "@/lib/bills-store";
+import { computeTaxInvoiceTotals } from "@/lib/bills-types";
+import { listPurchaseOrders } from "@/lib/purchase-order-store";
 import { getWorkspaceBusinesses } from "@/lib/workspace-access";
-import type { WorkspaceBusiness } from "@/lib/workspace-access";
+import { getWorkspaceSession } from "@/lib/workspace-auth";
+import { getTeamMembers, resolveUserAccess } from "@/lib/workspace-rbac";
+
+export const dynamic = "force-dynamic";
 
 export default async function WorkspacePage() {
   const session = await getWorkspaceSession();
   if (!session) redirect("/login");
-  let businesses: WorkspaceBusiness[] = [];
+
+  let businessName = "Shree Ganesh Enterprises";
+  let remoteRole = "";
   let unavailable = false;
-  try { businesses = await getWorkspaceBusinesses(session); } catch { unavailable = true; }
-  return <main className="workspace-page"><header><div><p className="workspace-eyebrow">Private workspace</p><h1>Welcome, {session.name}</h1><p>Manage Shree Ganesh Enterprises workforce operations.</p></div><form action="/api/auth/logout" method="post"><button type="submit">Sign out</button></form></header><section className="workspace-panel" style={{ marginBottom: "1.25rem" }}><h2>Accounts &amp; Procurement Modules</h2><div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.75rem" }}><Link href="/workspace/bills" style={{ padding: "0.65rem 1rem", borderRadius: "8px", background: "#9f2d20", color: "#fff", fontWeight: 600, textDecoration: "none" }}>Purchase Bills, Tax Invoices &amp; Payments</Link><Link href="/purchase-order" style={{ padding: "0.65rem 1rem", borderRadius: "8px", background: "#142234", color: "#fff", fontWeight: 600, textDecoration: "none" }}>Purchase Order Studio</Link></div></section>{unavailable ? <section className="workspace-panel"><h2>Workspace access is temporarily unavailable</h2><p>The central account service is not responding. Your SGE session remains protected; try again shortly.</p></section> : businesses.length === 0 ? <section className="workspace-panel"><h2>SGE workspace access is not assigned</h2><p>Your account is signed in, but it does not have an active membership for Shree Ganesh Enterprises. Ask an SGE owner to add your access.</p></section> : <section className="workspace-panel"><h2>Shree Ganesh Enterprises</h2><div className="workspace-businesses">{businesses.map((business) => <article key={business.id}><p className="workspace-eyebrow">{business.role}</p><h3>{business.name}</h3><p>Attendance, workforce, vendors, and payroll will be shown here as each private operations module is released.</p></article>)}</div></section>}</main>;
+
+  try {
+    const businesses = await getWorkspaceBusinesses(session);
+    if (businesses.length > 0) {
+      businessName = businesses[0].name;
+      remoteRole = businesses[0].role;
+    }
+  } catch {
+    unavailable = true;
+  }
+
+  const [access, team, billsDb, pos] = await Promise.all([
+    resolveUserAccess(session, remoteRole),
+    getTeamMembers(),
+    getBillsDatabase(),
+    listPurchaseOrders(),
+  ]);
+
+  const purchaseTotal = billsDb.purchaseBills.reduce(
+    (s, b) => s + (b.totalAmount || 0),
+    0
+  );
+  const purchasePaid = billsDb.purchaseBills.reduce(
+    (s, b) =>
+      s + (b.payment?.status === "paid" ? b.totalAmount : b.payment?.paidAmount || 0),
+    0
+  );
+
+  let invoiceTotal = 0;
+  let invoicePaid = 0;
+  for (const inv of billsDb.taxInvoices) {
+    const t = computeTaxInvoiceTotals(inv);
+    invoiceTotal += t.grandTotal;
+    invoicePaid +=
+      inv.payment?.status === "paid" ? t.grandTotal : inv.payment?.paidAmount || 0;
+  }
+
+  return (
+    <main id="main-content">
+      <WorkspaceDashboard
+        user={{ name: session.name, email: session.email }}
+        access={access}
+        stats={{
+          purchaseCount: billsDb.purchaseBills.length,
+          purchaseTotal,
+          purchasePending: Math.max(0, purchaseTotal - purchasePaid),
+          invoiceCount: billsDb.taxInvoices.length,
+          invoiceTotal,
+          invoicePending: Math.max(0, invoiceTotal - invoicePaid),
+          poCount: pos.length,
+        }}
+        initialTeam={team}
+        businessName={businessName}
+        businessUnavailable={unavailable}
+      />
+    </main>
+  );
 }
