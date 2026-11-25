@@ -15,7 +15,9 @@ export default function LayoutChrome({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const hideChrome = pathname?.startsWith("/purchase-order");
+  const hideChrome =
+    pathname?.startsWith("/purchase-order") ||
+    pathname?.startsWith("/workspace/bills");
 
   if (hideChrome) {
     return <>{children}</>;
