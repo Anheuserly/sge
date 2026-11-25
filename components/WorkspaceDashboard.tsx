@@ -24,7 +24,7 @@ import {
   type SgeModulePermission,
   type SgeRole,
   type TeamMemberAccess,
-} from "@/lib/workspace-rbac";
+} from "@/lib/workspace-rbac-types";
 
 interface WorkspaceDashboardProps {
   user: {
