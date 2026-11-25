@@ -32,6 +32,7 @@ const routes: RouteConfig[] = [
   { path: "/about", priority: 0.95, changeFrequency: "weekly" },
   { path: "/services", priority: 0.9, changeFrequency: "weekly" },
   { path: "/pricing", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/offer", priority: 0.9, changeFrequency: "weekly" },
   { path: "/about-platform", priority: 0.9, changeFrequency: "weekly" },
   { path: "/academy", priority: 0.9, changeFrequency: "weekly" },
   { path: "/capabilities", priority: 0.9, changeFrequency: "weekly" },
