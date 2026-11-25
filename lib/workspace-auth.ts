@@ -2,13 +2,17 @@ import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { cookies } from "next/headers";
 
 const cookieName = "sge_workspace_session";
-const secret = process.env.SGE_SESSION_SECRET;
 
 function signingKey() {
+  const secret =
+    process.env.SGE_SESSION_SECRET?.trim() ||
+    process.env.DATA_HUB_INTERNAL_API_KEY?.trim();
   if (!secret && process.env.NODE_ENV === "production") {
     throw new Error("SGE_SESSION_SECRET must be configured in production.");
   }
-  return new TextEncoder().encode(secret || "sge-local-development-session-secret-change-me");
+  return new TextEncoder().encode(
+    secret || "sge-local-development-session-secret-change-me"
+  );
 }
 
 export type WorkspaceSession = JWTPayload & {
