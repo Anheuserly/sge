@@ -5,6 +5,7 @@ import WaterSumpPumpingCalculator from "@/components/tools/WaterSumpPumpingCalcu
 import { ArrowLeft, Droplets } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools/water-sump-pumping" },
   title: "Water Sump, Domestic Demand & Booster Pump Sizing Calculator (NBC 2016 Part 9)",
   description:
     "Size domestic and flushing water sumps, overhead tanks, and hydro-pneumatic booster pumping flow (LPM) and head (TDH) as per National Building Code (NBC 2016) plumbing guidelines.",

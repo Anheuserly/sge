@@ -5,6 +5,7 @@ import CableVoltageDropCalculator from "@/components/tools/CableVoltageDropCalcu
 import { ArrowLeft, Cable } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools/cable-voltage-drop" },
   title: "LT Power Cable Sizing, Derating & Voltage Drop Calculator (IS:7098 / BS:7671)",
   description:
     "Calculate cable ampacity derating, route voltage drop percentages, and cross-section requirements for 1.1kV XLPE/PVC Aluminium and Copper armoured cables.",

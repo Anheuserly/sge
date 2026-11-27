@@ -5,6 +5,7 @@ import GasSuppressionCalculator from "@/components/tools/GasSuppressionCalculato
 import { ArrowLeft, ShieldAlert, Server } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools/gas-suppression" },
   title: "Clean Agent Gas Flooding Sizing Calculator (FM-200 / Novec 1230 - NFPA 2001)",
   description:
     "Size clean agent gas suppression extinguishing mass, cylinders, and pressure relief dampers (PRD) for server rooms, data centers, and electrical substations as per NFPA 2001.",

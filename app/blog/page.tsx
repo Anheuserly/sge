@@ -2,6 +2,7 @@ import Link from "next/link";
 import { blogContent } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/blog" },
   title: "Industry Insights & Technical Engineering Blog | SGE Platform",
   description: "Technical articles, fire safety regulatory guides, MEP engineering best practices, and facility maintenance insights from Shree Ganesh Enterprises.",
 };

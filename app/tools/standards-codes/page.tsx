@@ -5,6 +5,7 @@ import StandardsCodesDirectory from "@/components/tools/StandardsCodesDirectory"
 import { ArrowLeft, BookOpen } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools/standards-codes" },
   title: "Interactive Indian Standards (IS), NBC 2016 & NFPA Code Matrix",
   description:
     "Comprehensive searchable engineering directory covering BIS Indian Standards, NBC 2016 clauses, CEA regulations, and NFPA codes for Fire Fighting, Substations, Plumbing, and HVAC.",

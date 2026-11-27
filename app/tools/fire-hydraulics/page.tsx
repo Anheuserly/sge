@@ -5,6 +5,7 @@ import FireHydraulicsCalculator from "@/components/tools/FireHydraulicsCalculato
 import { ArrowLeft, Flame, ShieldCheck, Download } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools/fire-hydraulics" },
   title: "Fire Hydrant Pipe Friction Loss & Sprinkler Sizing Calculator (NBC 2016)",
   description:
     "Hazen-Williams pressure loss calculator for fire hydrant networks, automatic sprinkler water demand, and fire pump kW ratings conforming to NBC 2016 Part 4 and IS:3844.",

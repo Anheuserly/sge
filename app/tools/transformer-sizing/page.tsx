@@ -5,6 +5,7 @@ import TransformerSizingCalculator from "@/components/tools/TransformerSizingCal
 import { ArrowLeft, Zap, Building2 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools/transformer-sizing" },
   title: "HT/LT Transformer Sizing & Substation Connected Load Calculator (IS:2026 / CEA)",
   description:
     "Calculate diversity-adjusted maximum demand, step-down transformer kVA ratings, secondary full-load amps, and standby DG set capacity for commercial and industrial facilities.",

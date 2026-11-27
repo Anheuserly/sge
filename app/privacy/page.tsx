@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy | SGE Platform & AMC MEP 24x7 Mobile App",
   description: "Comprehensive Privacy Policy for Shree Ganesh Enterprises (SGE) web platform and AMC MEP 24x7 mobile applications on Google Play Store and Apple App Store.",
 };

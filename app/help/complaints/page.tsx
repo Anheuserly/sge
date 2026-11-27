@@ -1,6 +1,7 @@
 import { helpContent } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/help/complaints" },
   title: "File a Complaint | SGE Platform Support",
   description: "File a grievance or service complaint for SGE services.",
 };

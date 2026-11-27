@@ -3,6 +3,7 @@ import ActivityVideoGallery from "@/components/ActivityVideoGallery";
 import SmartActivityHub from "@/components/SmartActivityHub";
 
 export const metadata = {
+  alternates: { canonical: "/activity" },
   title: "Engineering Activity, App Platform & Video Hub | Shree Ganesh Enterprises (SGE)",
   description: "Explore on-site MEP execution activities, AMC MEP One App integration, NBC 2016 compliance standards, and technical masterclasses by Anil Saini Fire Academy.",
 };

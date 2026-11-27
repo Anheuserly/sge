@@ -103,6 +103,7 @@ export async function generateMetadata({
   return {
     title: `${book.title} — ${book.subtitle} | SGE E-Books`,
     description: book.summary,
+    alternates: { canonical: `/ebooks/${book.slug}` },
     keywords: [
       book.title,
       book.level,

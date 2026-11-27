@@ -2,6 +2,7 @@ import Link from "next/link";
 import { company } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/accessibility" },
   title: "Accessibility Statement | Shree Ganesh Enterprises (SGE)",
   description:
     "Accessibility statement and conformance details for sge.org.in in accordance with WCAG 2.1 Level AA and GIGW 3.0 guidelines.",

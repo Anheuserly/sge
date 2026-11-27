@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { complianceContent } from "@/lib/content";
 
-export const metadata = { 
+export const metadata = {
+  alternates: { canonical: "/compliance" }, 
   title: "Statutory & Digital Compliance | SGE Platform",
   description: "Statutory MEP engineering, NBC 2016 fire safety codes, GIGW 3.0, and WCAG 2.1 AA compliance frameworks adhered to by Shree Ganesh Enterprises.",
 };

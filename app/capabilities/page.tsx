@@ -4,6 +4,7 @@ import SectionHeading from "@/components/SectionHeading";
 import { appLinks, company } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/capabilities" },
   title: "Platform Capabilities | AMC MEP 24x7 & SGE",
   description:
     "Explore the technological capabilities of the AMC MEP 24x7 One App platform: real-time technician dispatch, QR asset tagging, offline mode, and telemetry logs.",

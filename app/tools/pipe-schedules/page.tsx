@@ -4,6 +4,7 @@ import PipeSchedulesMatrix from "@/components/tools/PipeSchedulesMatrix";
 import { ArrowLeft, Ruler, Scale, Layers, Box, FileText } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools/pipe-schedules" },
   title: "Universal Metal Weight & Structural Steel Calculator (Pipes, Angles, I-Beams, Z-Purlins, Sheets & Channels)",
   description:
     "Comprehensive metal and structural steel weight calculator covering circular pipes, MS angles (IS:808), I-sections (ISMB), Z-purlins, sheets/plates, checkered plates, and channels with real-time 3D CAD parametric visualization.",

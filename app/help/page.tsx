@@ -2,6 +2,7 @@ import Link from "next/link";
 import { helpContent } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/help" },
   title: "Help Center | SGE Platform",
   description: "Get support for the SGE MEP Platform.",
 };

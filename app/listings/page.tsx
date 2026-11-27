@@ -4,6 +4,7 @@ import { listingsContent } from "@/lib/content";
 import { createProductJsonLd } from "@/lib/merchant-schema";
 
 export const metadata = {
+  alternates: { canonical: "/listings" },
   title: "Service Listings | SGE",
   description: "Browse our comprehensive list of integrated MEP services and annual maintenance contracts.",
 };

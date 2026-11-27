@@ -23,6 +23,7 @@ import {
 import { company } from "@/lib/content";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools" },
   title: "Engineering Calculators, Sizing Engines & Fire NOC Diagnostics Suite",
   description:
     "Master engineering tools suite covering Hazen-Williams fire hydraulics, clean agent gas suppression, transformer sizing, LT cable voltage drop, earthing pit resistance, plumbing booster pumps, and basement smoke exhaust.",
@@ -39,6 +40,15 @@ export const metadata: Metadata = {
 };
 
 const calculationEngines = [
+  {
+    title: "3D Fire Fighting & Alarm Simulator",
+    code: "3D Interactive • NBC Part 4 • IS 2189",
+    desc: "Orbit 360° across Commercial, Hospital, Industrial & Mall buildings: inspect Pumps, Wet Risers, Sprinklers, FACP, FM-200, place equipment & run live Fire Drills.",
+    href: "/tools/fire-3d-simulator",
+    icon: Flame,
+    badge: "3D Simulator",
+    color: "#9f2d20",
+  },
   {
     title: "Fire Hydrant & Sprinkler Hydraulics",
     code: "IS:3844 • IS:15105 • NBC Part 4",

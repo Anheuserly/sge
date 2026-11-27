@@ -65,6 +65,77 @@ const OFFER_PACKAGES = [
   },
 ];
 
+const BRAND_CATEGORIES = [
+  {
+    category: "Fire Pumps, Valves & Hydrants",
+    brands: [
+      "Kirloskar",
+      "Grundfos",
+      "Wilo",
+      "KSB",
+      "HD Fire",
+      "Newage",
+      "Tyco",
+      "L&T Valves",
+      "Zoloto",
+      "Audco",
+    ],
+  },
+  {
+    category: "Fire Alarm & Gas Suppression",
+    brands: [
+      "Honeywell / Notifier",
+      "Siemens",
+      "Ravel",
+      "Agni",
+      "Kidde",
+      "Viking",
+      "System Sensor",
+      "Apollo",
+    ],
+  },
+  {
+    category: "Switchgear, Panels & Cables",
+    brands: [
+      "Schneider Electric",
+      "L&T Switchgear",
+      "ABB",
+      "Havells",
+      "Polycab",
+      "KEI",
+      "Finolex",
+      "Multispan",
+      "Salzer",
+    ],
+  },
+  {
+    category: "PHE, Sanitaryware & Piping",
+    brands: [
+      "Kohler",
+      "Jaquar",
+      "Hindware",
+      "Euronics",
+      "Schell",
+      "Jayna",
+      "A.O. Smith",
+      "Astral Pipes",
+      "Supreme",
+      "Jindal Hissar",
+    ],
+  },
+  {
+    category: "Water Treatment (RO / WTP / STP / ETP)",
+    brands: [
+      "Ion Exchange (ZeroB)",
+      "Pentair",
+      "Dow Filmtec",
+      "Sintex",
+      "Aster",
+      "UKL",
+    ],
+  },
+];
+
 export default function OfferLandingClient() {
   const [selectedOffer, setSelectedOffer] = useState(OFFER_PACKAGES[0].id);
   const [name, setName] = useState("");
@@ -459,6 +530,96 @@ export default function OfferLandingClient() {
               </div>
             );
           })}
+        </div>
+
+        {/* Brands & OEM Partners We Supply */}
+        <div
+          style={{
+            marginTop: "3rem",
+            background: "#ffffff",
+            border: "1px solid #dbe2ea",
+            borderRadius: 16,
+            padding: "2rem 1.5rem",
+            boxShadow: "0 4px 16px rgba(15, 23, 42, 0.04)",
+          }}
+        >
+          <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
+            <span
+              style={{
+                fontSize: "0.72rem",
+                fontWeight: 800,
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+                color: "#9f2d20",
+              }}
+            >
+              Approved OEM Makes &amp; Supply Network
+            </span>
+            <h2
+              style={{
+                fontSize: "1.5rem",
+                fontWeight: 800,
+                margin: "0.25rem 0 0.4rem",
+                color: "#142234",
+              }}
+            >
+              Brands We Supply, Install &amp; Commission
+            </h2>
+            <p style={{ margin: 0, color: "#64748b", fontSize: "0.9rem" }}>
+              100% genuine OEM-sourced equipment with Manufacturer Test Certificates (MTC) &amp; warranty.
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gap: "1rem",
+            }}
+          >
+            {BRAND_CATEGORIES.map((group) => (
+              <div
+                key={group.category}
+                style={{
+                  background: "#f8fafc",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: 12,
+                  padding: "1rem",
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: "0.78rem",
+                    fontWeight: 800,
+                    color: "#142234",
+                    marginBottom: "0.65rem",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.04em",
+                  }}
+                >
+                  {group.category}
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                  {group.brands.map((brand) => (
+                    <span
+                      key={brand}
+                      style={{
+                        fontSize: "0.78rem",
+                        fontWeight: 600,
+                        padding: "0.25rem 0.6rem",
+                        borderRadius: 999,
+                        background: "#ffffff",
+                        border: "1px solid #cbd5e1",
+                        color: "#334155",
+                      }}
+                    >
+                      {brand}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div style={{ textAlign: "center", marginTop: "2rem" }}>

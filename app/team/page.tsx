@@ -2,6 +2,7 @@ import Image from "next/image";
 import { teamMembers } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/team" },
   title: "Our Team & Key Personnel | Shree Ganesh Enterprises (SGE)",
   description: "Meet the leadership, architectural, engineering, and digital media team driving Shree Ganesh Enterprises.",
 };

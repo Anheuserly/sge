@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service | SGE Platform & AMC MEP 24x7 Mobile App",
   description: "Official Terms of Service governing the use of Shree Ganesh Enterprises (SGE) web platform and AMC MEP 24x7 iOS and Android applications.",
 };

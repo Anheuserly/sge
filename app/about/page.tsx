@@ -3,6 +3,7 @@ import { aboutContent } from "@/lib/content";
 import AboutProjectsCredentialsHub from "@/components/AboutProjectsCredentialsHub";
 
 export const metadata = {
+  alternates: { canonical: "/about" },
   title: "About SGE | Projects, Credentials & Contact Hub",
   description:
     "Comprehensive corporate hub for Shree Ganesh Enterprises (SGE) — three decades of turnkey MEP contracting, audited completed projects, statutory credentials, and direct engineering helplines.",

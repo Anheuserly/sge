@@ -1,6 +1,7 @@
 import { academyContent } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/academy" },
   title: "Anil Saini Fire Academy & Business Coach | Official YouTube Hub",
   description: "Official educational & business coaching hub of Anil Saini. Practical fire safety demonstrations, MEP engineering, and contractor entrepreneurship masterclasses.",
 };

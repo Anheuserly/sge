@@ -3,6 +3,7 @@ import Image from "next/image";
 import { appLinks, company } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/about-platform" },
   title: "About AMC MEP Platform | Shree Ganesh Enterprises (SGE)",
   description:
     "Learn how Shree Ganesh Enterprises (SGE) engineered and operates the AMC MEP 24x7 platform — bringing 28+ years of field engineering expertise into a modern digital operations engine.",

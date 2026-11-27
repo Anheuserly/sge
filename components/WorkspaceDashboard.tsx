@@ -418,6 +418,19 @@ export default function WorkspaceDashboard({
             </Link>
           )}
 
+          {hasPerm("projects") && (
+            <Link href="/workspace/ssengineers" style={moduleCardStyle}>
+              <div style={iconBoxStyle("#7c3aed")}>
+                <Building2 size={20} />
+              </div>
+              <h3 style={moduleTitleStyle}>S S Engineers (SSE) Workspace</h3>
+              <p style={moduleDescStyle}>
+                Manage SSE Work Orders (IKEA Store Saket WO 3400001192), BOQ execution &amp; RA billing.
+              </p>
+              <span style={moduleCtaStyle("#7c3aed")}>Open SSE Workspace →</span>
+            </Link>
+          )}
+
           <Link href="/tools" style={moduleCardStyle}>
             <div style={iconBoxStyle("#1d4ed8")}>
               <Calculator size={20} />

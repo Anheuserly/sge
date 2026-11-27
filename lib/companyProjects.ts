@@ -716,6 +716,55 @@ export const companyProjectsData: ProjectRecord[] = [
       { label: "Current Status", value: "Active On-Site Execution" },
     ],
   },
+  {
+    id: 14,
+    slug: "ikea-store-dlf-avenue-saket",
+    name: "IKEA Store at DLF Avenue Mall, Saket",
+    location: "DLF Avenue - MCS, A-4, District Centre, Saket, New Delhi - 110017",
+    client: "Nambi Buildwell Limited (DLF Avenue)",
+    clientAddress:
+      "Lower Ground, A-4, District Centre, Press Enclave Road, Saket, New Delhi - 110017",
+    costInLacs: 10.43,
+    commencementDate: "12-Feb-2026",
+    duration: "6 Months",
+    actualCompletionDate: "Active Execution",
+    status: "In Progress",
+    litigation: "Nil / Clear",
+    contractorEntity: "SSE",
+    disciplines: [
+      "Commercial PHE",
+      "Cast Iron SWV Piping",
+      "CPVC Water Supply & Valves",
+    ],
+    sector: "Commercial",
+    description:
+      "Additional MEP & PHE piping works for IKEA Store at DLF Avenue Mall, Saket — including IS:3989 centrifugally cast iron SWV piping, GI waste lines, CPVC SDR-11/Sch-80 water supply, and 20-bar brass isolation valves.",
+    executiveSummary:
+      "Active commercial retail MEP execution for IKEA Store at DLF Avenue Mall, Saket, New Delhi under Work Order No. 3400001192 (Nambi Buildwell Limited). Scope covers 24 itemized PHE & piping packages totaling ₹10.43 Lacs (incl. 18% IGST).",
+    heroImage: "/banners/slide-sge-turnkey-mep.jpg",
+    gallery: [
+      {
+        url: "/banners/slide-sge-turnkey-mep.jpg",
+        caption: "IKEA Store Saket — Commercial MEP & PHE Piping Execution",
+      },
+      {
+        url: "/hero-mep-plant.jpg",
+        caption: "High-Pressure CPVC Water Supply & Isolation Valve Assembly",
+      },
+    ],
+    scopeOfWork: [
+      "IS:3989-1970 Centrifugally Cast (Spun) Iron SWV piping (100mm & 150mm, Neco/Pam) with Dripseal epoxy joints & MS U-clamp supports.",
+      "G.I. medium-class waste piping (32/40/50mm, Jindal Hissar/Tata/Prakash Surya) with CI P-traps, extension pieces & nickel-bronze cleanouts.",
+      "CPVC SDR-11 & Schedule 80 water supply piping (1/2\" to 2-1/2\", Astral/Ashirwad/Supreme) & 20-bar nickel-plated brass ball valves (Sant/Zoloto/Cim).",
+      "Wall chasing, core/sleeve sealing, pressure testing, and commissioning.",
+    ],
+    technicalSpecs: [
+      { label: "Work Order No.", value: "3400001192 (Dated 12.02.2026)" },
+      { label: "Client / Entity", value: "Nambi Buildwell Limited (DLF Avenue)" },
+      { label: "Contract Value", value: "₹10,42,624.40 (Incl. 18% IGST)" },
+      { label: "Target Delivery", value: "16-Jul-2026 (Active Execution)" },
+    ],
+  },
 ];
 
 export const credentialDocumentsData: CredentialDocument[] = [

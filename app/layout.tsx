@@ -14,7 +14,7 @@ const bodyFont = Inter({
   variable: "--font-body",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_MAIN_WEB_BASE_URL || "https://sge.org.in";
+const siteUrl = process.env.NEXT_PUBLIC_MAIN_WEB_BASE_URL || "https://www.sge.org.in";
 
 export default function RootLayout({
   children,

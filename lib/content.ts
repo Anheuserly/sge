@@ -25,7 +25,7 @@ export const socialLinks = {
   businessCoachYoutube: "https://www.youtube.com/@anilsainibusinesscoach",
   facebook: "https://facebook.com",
   twitter: "https://twitter.com",
-  instagram: "https://instagram.com",
+  instagram: "https://www.instagram.com/coachanilsaininlp/",
 };
 
 export const appLinks = {

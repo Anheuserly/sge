@@ -30,6 +30,7 @@ export type EbookEntry = {
 const ebooks = manifest as EbookEntry[];
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/ebooks" },
   title: "Fire Safety, MEP & Business Growth E-Books Library | Shree Ganesh Enterprises",
   description:
     "Explore SGE's 24-volume e-book library: Fire Fighting & MEP Engineering manuals (NBC 2016, pumps, sprinklers, cables, Fire NOC) plus Business Coaching, Mindset, NLP, and Digital Growth playbooks.",

@@ -1,6 +1,7 @@
 import { careersContent } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/careers" },
   title: "Careers | Join the SGE Engineering & Technology Platform",
   description: "Explore career opportunities in MEP engineering, software development, fire safety systems, and facility management at Shree Ganesh Enterprises.",
 };

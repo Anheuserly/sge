@@ -1,6 +1,7 @@
 import { helpContent } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/help/password-reset" },
   title: "Password Reset | SGE Platform Support",
 };
 

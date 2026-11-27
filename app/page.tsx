@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
@@ -7,6 +8,12 @@ import HeroSection from "@/components/HeroSection";
 
 import { appLinks } from "@/lib/content";
 import { createProductJsonLd } from "@/lib/merchant-schema";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 async function getListings() {
   try {

@@ -22,6 +22,7 @@ export async function generateMetadata({
   return {
     title: `${project.name} | SGE Project Case Study`,
     description: project.description,
+    alternates: { canonical: `/about/projects/${project.slug}` },
   };
 }
 

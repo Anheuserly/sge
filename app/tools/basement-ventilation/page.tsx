@@ -5,6 +5,7 @@ import BasementVentilationCalculator from "@/components/tools/BasementVentilatio
 import { ArrowLeft, Wind } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools/basement-ventilation" },
   title: "Basement Ventilation & Smoke Exhaust CFM Calculator (NBC 2016 Part 4)",
   description:
     "Calculate 6 ACH normal carbon monoxide ventilation, 12 ACH emergency fire smoke clearance CFM, and induction jet fan quantities for basement parking lots as per NBC 2016 and ASHRAE.",

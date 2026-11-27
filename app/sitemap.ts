@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import ebooksManifest from "@/lib/ebooks-manifest.json";
 
-const baseUrl = process.env.NEXT_PUBLIC_MAIN_WEB_BASE_URL || "https://sge.org.in";
+const baseUrl = process.env.NEXT_PUBLIC_MAIN_WEB_BASE_URL || "https://www.sge.org.in";
 
 interface RouteConfig {
   path: string;

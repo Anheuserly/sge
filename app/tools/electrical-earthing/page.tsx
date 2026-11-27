@@ -5,6 +5,7 @@ import ElectricalEarthingCalculator from "@/components/tools/ElectricalEarthingC
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools/electrical-earthing" },
   title: "Electrical Earthing Pit & Strip Sizing Calculator (IS:3043 / IEEE 80)",
   description:
     "Calculate earthing electrode resistance, number of chemical maintenance-free earth pits, fault current dissipation, and GI/Copper earthing strip sizing as per IS:3043.",

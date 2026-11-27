@@ -1,6 +1,7 @@
 import { helpContent } from "@/lib/content";
 
 export const metadata = {
+  alternates: { canonical: "/help/account-recovery" },
   title: "Account Recovery | SGE Platform Support",
 };
 

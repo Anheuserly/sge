@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const baseUrl = process.env.NEXT_PUBLIC_MAIN_WEB_BASE_URL || "https://sge.org.in";
+const baseUrl = process.env.NEXT_PUBLIC_MAIN_WEB_BASE_URL || "https://www.sge.org.in";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/"],
+        disallow: ["/api/", "/workspace/", "/login", "/purchase-order"],
       },
       {
         // Explicitly enable modern AI search crawlers & answer engines
@@ -24,7 +24,7 @@ export default function robots(): MetadataRoute.Robots {
           "Bingbot",
         ],
         allow: "/",
-        disallow: ["/api/"],
+        disallow: ["/api/", "/workspace/", "/login", "/purchase-order"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
