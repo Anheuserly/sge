@@ -114,6 +114,11 @@ export default function Fire3DSimulator() {
   const [showCharacters, setShowCharacters] = useState<boolean>(true);
   const [soundMuted, setSoundMuted] = useState<boolean>(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [walkMode, setWalkMode] = useState<boolean>(false);
+  const [isPointerLocked, setIsPointerLocked] = useState<boolean>(false);
+  const walkModeRef = useRef<boolean>(false);
+  const walkKeysRef = useRef<Set<string>>(new Set());
+  const walkEulerRef = useRef<{ yaw: number; pitch: number }>({ yaw: 0, pitch: -0.05 });
 
   // Builder State
   const [rightTab, setRightTab] = useState<RightTab>("simulate");
@@ -210,6 +215,76 @@ export default function Fire3DSimulator() {
     isEvacuatingRef.current = isFireDrill;
   }, [isFireDrill]);
 
+  // First-Person Walkthrough (Pointer Lock + WASD)
+  useEffect(() => {
+    walkModeRef.current = walkMode;
+    if (controlsRef.current) {
+      controlsRef.current.enabled = !walkMode;
+    }
+    if (!walkMode) {
+      walkKeysRef.current.clear();
+      if (document.pointerLockElement) {
+        document.exitPointerLock();
+      }
+    }
+  }, [walkMode]);
+
+  useEffect(() => {
+    const onPointerLockChange = () => {
+      setIsPointerLocked(Boolean(document.pointerLockElement));
+    };
+    const onMouseMove = (e: MouseEvent) => {
+      if (!walkModeRef.current || !document.pointerLockElement) return;
+      const sensitivity = 0.0022;
+      walkEulerRef.current.yaw -= e.movementX * sensitivity;
+      walkEulerRef.current.pitch = Math.max(
+        -Math.PI / 2.2,
+        Math.min(Math.PI / 2.2, walkEulerRef.current.pitch - e.movementY * sensitivity)
+      );
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!walkModeRef.current) return;
+      if (e.code === "Space" || e.code.startsWith("Arrow")) {
+        e.preventDefault();
+      }
+      walkKeysRef.current.add(e.code);
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      walkKeysRef.current.delete(e.code);
+    };
+
+    document.addEventListener("pointerlockchange", onPointerLockChange);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      document.removeEventListener("pointerlockchange", onPointerLockChange);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, []);
+
+  const toggleWalkMode = () => {
+    const cam = cameraRef.current;
+    const ctrls = controlsRef.current;
+    if (!walkMode && cam) {
+      // Place camera at Ground floor entrance eye level looking inside
+      const startFloorY = isolateFloor === -1 ? -floorHeight : 0;
+      cam.position.set(0, startFloorY + 12, depth / 2 + 28);
+      walkEulerRef.current = { yaw: 0, pitch: -0.04 };
+      setWalkMode(true);
+      setBuildAction("select");
+    } else {
+      if (cam && ctrls) {
+        const dir = new THREE.Vector3(0, 0, -45).applyEuler(cam.rotation);
+        ctrls.target.copy(cam.position).add(dir);
+        ctrls.update();
+      }
+      setWalkMode(false);
+    }
+  };
+
   const pushUndo = useCallback(() => {
     setUndoStack((prev) => [
       ...prev.slice(-19),
@@ -237,6 +312,7 @@ export default function Fire3DSimulator() {
     setZones(preset.zones);
     setHydrantValves({});
     setSprinklerValves({});
+    setSimMode("standby");
     setSelectedNodeId(null);
     setPipeStartPt(null);
     setUndoStack([]);
@@ -264,6 +340,9 @@ export default function Fire3DSimulator() {
         kind: "pump-room",
       },
     ]);
+    setHydrantValves({});
+    setSprinklerValves({});
+    setSimMode("standby");
     setRightTab("build");
     setBuildAction("place-equipment");
     setSelectedNodeId(null);
@@ -352,9 +431,12 @@ export default function Fire3DSimulator() {
 
     let animId = 0;
     const clock = new THREE.Clock();
+    const forward = new THREE.Vector3();
+    const right = new THREE.Vector3();
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const dt = Math.min(0.08, clock.getDelta());
+      const t = clock.elapsedTime;
 
       for (const dot of flowDotsRef.current) {
         const progress = (t * 0.48 + dot.offset) % 1;
@@ -389,7 +471,26 @@ export default function Fire3DSimulator() {
         }
       }
 
-      controls.update();
+      if (walkModeRef.current) {
+        camera.rotation.order = "YXZ";
+        camera.rotation.y = walkEulerRef.current.yaw;
+        camera.rotation.x = walkEulerRef.current.pitch;
+        camera.rotation.z = 0;
+
+        const keys = walkKeysRef.current;
+        const speed = 70 * dt;
+        forward.set(-Math.sin(walkEulerRef.current.yaw), 0, -Math.cos(walkEulerRef.current.yaw)).normalize();
+        right.set(Math.cos(walkEulerRef.current.yaw), 0, -Math.sin(walkEulerRef.current.yaw)).normalize();
+
+        if (keys.has("KeyW") || keys.has("ArrowUp")) camera.position.addScaledVector(forward, speed);
+        if (keys.has("KeyS") || keys.has("ArrowDown")) camera.position.addScaledVector(forward, -speed);
+        if (keys.has("KeyD") || keys.has("ArrowRight")) camera.position.addScaledVector(right, speed);
+        if (keys.has("KeyA") || keys.has("ArrowLeft")) camera.position.addScaledVector(right, -speed);
+        if (keys.has("KeyE") || keys.has("Space")) camera.position.y += speed * 0.7;
+        if (keys.has("KeyQ") || keys.has("ShiftLeft") || keys.has("ShiftRight")) camera.position.y -= speed * 0.7;
+      } else {
+        controls.update();
+      }
       renderer.render(scene, camera);
     };
     animate();
@@ -652,6 +753,13 @@ export default function Fire3DSimulator() {
     const camera = cameraRef.current;
     const group = dynamicGroupRef.current;
     if (!renderer || !camera || !group) return;
+
+    if (walkModeRef.current) {
+      if (!document.pointerLockElement) {
+        renderer.domElement.requestPointerLock?.();
+      }
+      return;
+    }
 
     const rect = renderer.domElement.getBoundingClientRect();
     const mouse = new THREE.Vector2(
@@ -921,7 +1029,7 @@ export default function Fire3DSimulator() {
           }}
         />
 
-        {/* Top HUD */}
+        {/* Top HUD + FACP Banner stacked cleanly in one flex-column */}
         <div
           style={{
             position: "absolute",
@@ -929,13 +1037,22 @@ export default function Fire3DSimulator() {
             left: 12,
             right: 12,
             display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
+            flexDirection: "column",
+            alignItems: "stretch",
             gap: 8,
             pointerEvents: "none",
           }}
         >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              pointerEvents: "none",
+            }}
+          >
           <div
             style={{
               display: "flex",
@@ -1018,6 +1135,7 @@ export default function Fire3DSimulator() {
           <div
             style={{
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
               gap: 5,
               padding: "6px 8px",
@@ -1028,6 +1146,24 @@ export default function Fire3DSimulator() {
               pointerEvents: "auto",
             }}
           >
+            <button
+              type="button"
+              onClick={toggleWalkMode}
+              title="Toggle First-Person Walkthrough (Mouse Look + WASD)"
+              style={{
+                padding: "4px 9px",
+                borderRadius: 6,
+                border: walkMode ? "1px solid #38bdf8" : "none",
+                backgroundColor: walkMode ? "#0284c7" : "rgba(255,255,255,0.12)",
+                color: "#ffffff",
+                fontSize: "0.72rem",
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              {walkMode ? "Exit Walk" : "Walk (WASD)"}
+            </button>
+
             {(
               [
                 { id: "iso", label: "3D Iso" },
@@ -1039,7 +1175,10 @@ export default function Fire3DSimulator() {
               <button
                 key={v.id}
                 type="button"
-                onClick={() => setCameraPreset(v.id)}
+                onClick={() => {
+                  if (walkMode) setWalkMode(false);
+                  setCameraPreset(v.id);
+                }}
                 style={{
                   padding: "4px 8px",
                   borderRadius: 6,
@@ -1136,46 +1275,51 @@ export default function Fire3DSimulator() {
               {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
             </button>
           </div>
-        </div>
-
-        {/* Live Addressable FACP & Annunciation Status Banner */}
-        <div
-          style={{
-            position: "absolute",
-            top: 62,
-            left: 12,
-            padding: "7px 12px",
-            borderRadius: 9,
-            backgroundColor: isFireDrill
-              ? "rgba(153, 27, 27, 0.92)"
-              : closedValveCount > 0
-                ? "rgba(146, 64, 14, 0.9)"
-                : "rgba(15, 23, 42, 0.82)",
-            border: `1px solid ${
-              isFireDrill
-                ? "#f87171"
-                : closedValveCount > 0
-                  ? "#fbbf24"
-                  : "rgba(148,163,184,0.22)"
-            }`,
-            fontSize: "0.74rem",
-            color: "#f8fafc",
-            maxWidth: 480,
-            pointerEvents: "none",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800 }}>
-            <Bell size={13} color={isFireDrill ? "#fde047" : "#38bdf8"} />
-            {isFireDrill
-              ? `FACP & ANNUNCIATION: ZONE-${String(fireFloor + 1).padStart(2, "0")} (${
-                  fireFloor === 0 ? "Ground" : `Floor ${fireFloor}`
-                }) ${activeSprinklerFlow ? "• FLOW SWITCH + ALARM VALVE ACTIVE" : "• SPRINKLER VALVE CLOSED!"}`
-              : closedValveCount > 0
-                ? `SUPERVISORY TAMPER: ${closedValveCount} Floor Butterfly Valve(s) CLOSED`
-                : `FACP NORMAL • ${failover.label}`}
           </div>
-          <div style={{ fontSize: "0.69rem", color: "#e2e8f0", marginTop: 2 }}>
-            {failover.reason}
+
+          {/* Live Addressable FACP & Annunciation Status Banner */}
+          <div
+            style={{
+              alignSelf: "flex-start",
+              padding: "7px 12px",
+              borderRadius: 9,
+              backgroundColor: isFireDrill
+                ? "rgba(153, 27, 27, 0.92)"
+                : closedValveCount > 0
+                  ? "rgba(146, 64, 14, 0.9)"
+                  : "rgba(15, 23, 42, 0.84)",
+              border: `1px solid ${
+                isFireDrill
+                  ? "#f87171"
+                  : closedValveCount > 0
+                    ? "#fbbf24"
+                    : "rgba(148,163,184,0.22)"
+              }`,
+              fontSize: "0.74rem",
+              color: "#f8fafc",
+              maxWidth: "100%",
+              pointerEvents: "none",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800 }}>
+              <Bell size={13} color={isFireDrill ? "#fde047" : "#38bdf8"} />
+              {isFireDrill
+                ? `FACP & ANNUNCIATION: ZONE-${String(fireFloor + 1).padStart(2, "0")} (${
+                    fireFloor === 0 ? "Ground" : `Floor ${fireFloor}`
+                  }) ${
+                    !fireFloorSprinklerOpen
+                      ? "• SPRINKLER VALVE CLOSED!"
+                      : failover.activePump === "none"
+                        ? "• NO PUMP PRESSURE (GRAVITY OHT ONLY)"
+                        : "• FLOW SWITCH + ALARM VALVE ACTIVE"
+                  }`
+                : closedValveCount > 0
+                  ? `SUPERVISORY TAMPER: ${closedValveCount} Floor Butterfly Valve(s) CLOSED`
+                  : `FACP NORMAL • ${failover.label}`}
+            </div>
+            <div style={{ fontSize: "0.69rem", color: "#e2e8f0", marginTop: 2 }}>
+              {failover.reason}
+            </div>
           </div>
         </div>
 
@@ -1184,7 +1328,7 @@ export default function Fire3DSimulator() {
           style={{
             position: "absolute",
             bottom: 12,
-            left: 12,
+            left: 56,
             right: 12,
             display: "flex",
             flexWrap: "wrap",
@@ -1205,7 +1349,15 @@ export default function Fire3DSimulator() {
               pointerEvents: "auto",
             }}
           >
-            {buildAction === "place-equipment" ? (
+            {walkMode ? (
+              <span>
+                <strong style={{ color: "#38bdf8" }}>
+                  {isPointerLocked ? "Walkthrough Active:" : "Click 3D view to look around •"}
+                </strong>{" "}
+                <strong>W A S D</strong> Move &bull; <strong>E / Space</strong> Up &bull;{" "}
+                <strong>Q / Shift</strong> Down &bull; <strong>Esc</strong> Unlock Mouse
+              </span>
+            ) : buildAction === "place-equipment" ? (
               <span>
                 <strong style={{ color: "#38bdf8" }}>Place Mode:</strong> Click Floor{" "}
                 {activeBuildFloor === -1 ? "Basement" : activeBuildFloor === 99 ? "Terrace" : activeBuildFloor} to place{" "}
@@ -1375,31 +1527,31 @@ export default function Fire3DSimulator() {
               </div>
 
               {/* Power & Pump Failover Simulator */}
-              <div style={{ padding: 10, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(148,163,184,0.2)", display: "grid", gap: 7 }}>
+              <div style={{ padding: 10, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(148,163,184,0.2)", display: "grid", gap: 8, userSelect: "none" }}>
                 <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#fbbf24", textTransform: "uppercase" }}>
-                  Power & Pump Failover Test
+                  Power &amp; Pump Failover Test
                 </div>
-                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", fontWeight: 600, cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.77rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
                     <ZapOff size={13} color={mainsPower ? "#4ade80" : "#f87171"} /> Mains Electricity
                   </span>
-                  <input type="checkbox" checked={mainsPower} onChange={(e) => setMainsPower(e.target.checked)} />
+                  <input type="checkbox" checked={mainsPower} onChange={(e) => setMainsPower(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#38bdf8", flexShrink: 0, cursor: "pointer" }} />
                 </label>
-                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.77rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
                   <span>Main Electric Pump Healthy</span>
-                  <input type="checkbox" checked={mainPumpHealthy} onChange={(e) => setMainPumpHealthy(e.target.checked)} />
+                  <input type="checkbox" checked={mainPumpHealthy} onChange={(e) => setMainPumpHealthy(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#38bdf8", flexShrink: 0, cursor: "pointer" }} />
                 </label>
-                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.77rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
                   <span>Jockey Pump Healthy</span>
-                  <input type="checkbox" checked={jockeyHealthy} onChange={(e) => setJockeyHealthy(e.target.checked)} />
+                  <input type="checkbox" checked={jockeyHealthy} onChange={(e) => setJockeyHealthy(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#38bdf8", flexShrink: 0, cursor: "pointer" }} />
                 </label>
-                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.77rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
                   <span>Diesel Standby Pump Healthy</span>
-                  <input type="checkbox" checked={dieselHealthy} onChange={(e) => setDieselHealthy(e.target.checked)} />
+                  <input type="checkbox" checked={dieselHealthy} onChange={(e) => setDieselHealthy(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#38bdf8", flexShrink: 0, cursor: "pointer" }} />
                 </label>
-                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.77rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
                   <span>Terrace Booster Pump Healthy</span>
-                  <input type="checkbox" checked={terraceHealthy} onChange={(e) => setTerraceHealthy(e.target.checked)} />
+                  <input type="checkbox" checked={terraceHealthy} onChange={(e) => setTerraceHealthy(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#38bdf8", flexShrink: 0, cursor: "pointer" }} />
                 </label>
               </div>
 
@@ -1489,24 +1641,24 @@ export default function Fire3DSimulator() {
                 </div>
               </div>
 
-              <div style={{ display: "grid", gap: 8 }}>
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, cursor: "pointer" }}>
+              <div style={{ display: "grid", gap: 8, paddingBottom: 12, userSelect: "none" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <Eye size={14} color="#38bdf8" /> X-Ray Glass Walls
                   </span>
-                  <input type="checkbox" checked={xrayWalls} onChange={(e) => setXrayWalls(e.target.checked)} />
+                  <input type="checkbox" checked={xrayWalls} onChange={(e) => setXrayWalls(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#38bdf8", flexShrink: 0, cursor: "pointer" }} />
                 </label>
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <Activity size={14} color="#38bdf8" /> Animated Pipe Water Flow
                   </span>
-                  <input type="checkbox" checked={showPipeFlow} onChange={(e) => setShowPipeFlow(e.target.checked)} />
+                  <input type="checkbox" checked={showPipeFlow} onChange={(e) => setShowPipeFlow(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#38bdf8", flexShrink: 0, cursor: "pointer" }} />
                 </label>
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <Users size={14} color="#38bdf8" /> Staff, Guard & Engineers
+                    <Users size={14} color="#38bdf8" /> Staff, Guard &amp; Engineers
                   </span>
-                  <input type="checkbox" checked={showCharacters} onChange={(e) => setShowCharacters(e.target.checked)} />
+                  <input type="checkbox" checked={showCharacters} onChange={(e) => setShowCharacters(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#38bdf8", flexShrink: 0, cursor: "pointer" }} />
                 </label>
               </div>
             </>
