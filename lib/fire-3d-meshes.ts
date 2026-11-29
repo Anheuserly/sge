@@ -34,6 +34,12 @@ const GLB_MODEL_PATHS: Partial<Record<string, { url: string; scale?: number }>> 
   "pa-speaker": { url: "/models/pa-speaker.glb", scale: 1 },
   "orifice-plate": { url: "/models/orifice-plate.glb", scale: 1 },
   "transformer-hvws": { url: "/models/transformer-hvws.glb", scale: 1 },
+  "curtain-nozzle": { url: "/models/curtain-nozzle.glb", scale: 1 },
+  "deluge-valve": { url: "/models/deluge-valve.glb", scale: 1 },
+  "foam-tank": { url: "/models/foam-tank.glb", scale: 1 },
+  "foam-monitor": { url: "/models/foam-monitor.glb", scale: 1 },
+  "kitchen-hood-suppression": { url: "/models/kitchen-hood-suppression.glb", scale: 1 },
+  "exit-sign": { url: "/models/exit-sign.glb", scale: 1 },
 };
 
 const glbTemplateCache = new Map<string, THREE.Group>();

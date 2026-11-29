@@ -49,7 +49,13 @@ export type EquipmentKind =
   | "fire-damper"
   | "pa-speaker"
   | "orifice-plate"
-  | "transformer-hvws";
+  | "transformer-hvws"
+  | "curtain-nozzle"
+  | "deluge-valve"
+  | "foam-tank"
+  | "foam-monitor"
+  | "kitchen-hood-suppression"
+  | "exit-sign";
 
 export type SimulationMode =
   | "standby"
@@ -469,6 +475,66 @@ export const EQUIPMENT_CATALOG: EquipmentCatalogItem[] = [
     defaultSpec: "Outdoor/Indoor Oil Transformer + Baffled Soak Pit + IS 15325 HVWS Ring",
     codeRef: "IS 15325 / CEA Regs",
     unitLabel: "Set",
+  },
+  {
+    kind: "curtain-nozzle",
+    label: "Water Curtain Drencher Nozzle",
+    shortLabel: "Curtain Nozzle",
+    category: "sprinkler",
+    mountType: "ceiling",
+    defaultSpec: "Open Flat-Fan Brass Water Curtain / Drencher Nozzle (K-57, 180° Spray)",
+    codeRef: "NBC Part-IV / IS 15325",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "deluge-valve",
+    label: "Deluge Valve Assembly (HVWS / Curtain)",
+    shortLabel: "Deluge Valve",
+    category: "suppression",
+    mountType: "floor",
+    defaultSpec: "150mm Diaphragm Deluge Valve + Solenoid Actuator + Pilot Trim",
+    codeRef: "IS 15325 / NFPA 15",
+    unitLabel: "Set",
+  },
+  {
+    kind: "foam-tank",
+    label: "AFFF Foam Bladder Tank & Proportioner",
+    shortLabel: "Foam Tank",
+    category: "suppression",
+    mountType: "floor",
+    defaultSpec: "1000L AFFF 3% Foam Bladder Tank + Inline Ratio Proportioner",
+    codeRef: "IS 12835 / NFPA 11",
+    unitLabel: "Set",
+  },
+  {
+    kind: "foam-monitor",
+    label: "Fire & Foam Ground Monitor Cannon",
+    shortLabel: "Foam Monitor",
+    category: "hydrant",
+    mountType: "floor",
+    defaultSpec: "2400 LPM Oscillating Water/Foam Monitor with Jet/Fog Nozzle",
+    codeRef: "IS 8442 / NFPA 11",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "kitchen-hood-suppression",
+    label: "Kitchen Hood Wet Chemical Suppression",
+    shortLabel: "Kitchen Hood",
+    category: "suppression",
+    mountType: "wall",
+    defaultSpec: "UL 300 Wet Chemical Cylinder + Fusible Link Manifold + Hood Nozzles",
+    codeRef: "NFPA 17A / UL 300",
+    unitLabel: "Set",
+  },
+  {
+    kind: "exit-sign",
+    label: "Illuminated Fire Exit & Emergency Light",
+    shortLabel: "Exit Sign",
+    category: "alarm",
+    mountType: "wall",
+    defaultSpec: "3-Hr Battery-Backed LED Photoluminescent Exit Sign + Twin Floods",
+    codeRef: "NBC Part-IV Cl. 4.10",
+    unitLabel: "Nos",
   },
 ];
 
