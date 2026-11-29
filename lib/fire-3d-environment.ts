@@ -320,6 +320,16 @@ export function createSiteEnvironment(
     env.add(createFireTender(-buildingW / 2 - 34, buildingD / 2 - 8, mats));
   }
 
+  // 8. 3D North Compass Rose (N ↑ pointing toward -Z / Gate C)
+  const compassTex = createSignTexture("N ↑ NORTH", "#0f172a", "#38bdf8");
+  const compassPlate = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 9),
+    new THREE.MeshBasicMaterial({ map: compassTex, side: THREE.DoubleSide })
+  );
+  compassPlate.rotation.x = -Math.PI / 2;
+  compassPlate.position.set(-halfPW + 45, 0.25, halfPD - 42);
+  env.add(compassPlate);
+
   return env;
 }
 

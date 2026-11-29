@@ -17,6 +17,7 @@ import {
   Camera,
   CheckCircle2,
   ClipboardList,
+  Compass,
   Download,
   Eye,
   Flame,
@@ -137,6 +138,8 @@ export default function Fire3DSimulator() {
   const walkModeRef = useRef<boolean>(false);
   const walkKeysRef = useRef<Set<string>>(new Set());
   const walkEulerRef = useRef<{ yaw: number; pitch: number }>({ yaw: 0, pitch: -0.05 });
+  const compassElRef = useRef<HTMLSpanElement | null>(null);
+  const camDirVecRef = useRef<THREE.Vector3>(new THREE.Vector3());
 
   // Builder State
   const [rightTab, setRightTab] = useState<RightTab>("simulate");
@@ -529,6 +532,25 @@ export default function Fire3DSimulator() {
       } else {
         controls.update();
       }
+
+      // Update live 60fps Direction Compass HUD without React re-renders
+      if (compassElRef.current) {
+        camera.getWorldDirection(camDirVecRef.current);
+        const dx = camDirVecRef.current.x;
+        const dz = camDirVecRef.current.z;
+        // -Z is North (0°), +X is East (90°), +Z is South (180°), -X is West (270°)
+        const deg = Math.round(((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360);
+        const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+        const cardinal = dirs[Math.round(deg / 45) % 8];
+        const elev =
+          camera.position.y < -4
+            ? "Basement"
+            : camera.position.y >= stateRef.current.floors * stateRef.current.floorHeight - 2
+              ? "Terrace"
+              : `Floor ${Math.max(0, Math.floor(camera.position.y / stateRef.current.floorHeight))}`;
+        compassElRef.current.textContent = `${cardinal} ${deg}° • ${elev}`;
+      }
+
       renderer.render(scene, camera);
     };
     animate();
@@ -1506,48 +1528,81 @@ export default function Fire3DSimulator() {
           </div>
           </div>
 
-          {/* Live Addressable FACP & Annunciation Status Banner */}
+          {/* Status Row: FACP Banner (Left) + Live Direction Compass (Right) */}
           <div
             style={{
-              alignSelf: "flex-start",
-              padding: "7px 12px",
-              borderRadius: 9,
-              backgroundColor: isFireDrill
-                ? "rgba(153, 27, 27, 0.92)"
-                : closedValveCount > 0
-                  ? "rgba(146, 64, 14, 0.9)"
-                  : "rgba(15, 23, 42, 0.84)",
-              border: `1px solid ${
-                isFireDrill
-                  ? "#f87171"
-                  : closedValveCount > 0
-                    ? "#fbbf24"
-                    : "rgba(148,163,184,0.22)"
-              }`,
-              fontSize: "0.74rem",
-              color: "#f8fafc",
-              maxWidth: "100%",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              gap: 8,
               pointerEvents: "none",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800 }}>
-              <Bell size={13} color={isFireDrill ? "#fde047" : "#38bdf8"} />
-              {isFireDrill
-                ? `FACP & ANNUNCIATION: ZONE-${String(fireFloor + 1).padStart(2, "0")} (${
-                    fireFloor === 0 ? "Ground" : `Floor ${fireFloor}`
-                  }) ${
-                    !fireFloorSprinklerOpen
-                      ? "• SPRINKLER VALVE CLOSED!"
-                      : failover.activePump === "none"
-                        ? "• NO PUMP PRESSURE (GRAVITY OHT ONLY)"
-                        : "• FLOW SWITCH + ALARM VALVE ACTIVE"
-                  }`
-                : closedValveCount > 0
-                  ? `SUPERVISORY TAMPER: ${closedValveCount} Floor Butterfly Valve(s) CLOSED`
-                  : `FACP NORMAL • ${failover.label}`}
+            {/* Live Addressable FACP & Annunciation Status Banner */}
+            <div
+              style={{
+                padding: "7px 12px",
+                borderRadius: 9,
+                backgroundColor: isFireDrill
+                  ? "rgba(153, 27, 27, 0.92)"
+                  : closedValveCount > 0
+                    ? "rgba(146, 64, 14, 0.9)"
+                    : "rgba(15, 23, 42, 0.84)",
+                border: `1px solid ${
+                  isFireDrill
+                    ? "#f87171"
+                    : closedValveCount > 0
+                      ? "#fbbf24"
+                      : "rgba(148,163,184,0.22)"
+                }`,
+                fontSize: "0.74rem",
+                color: "#f8fafc",
+                maxWidth: "100%",
+                pointerEvents: "none",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800 }}>
+                <Bell size={13} color={isFireDrill ? "#fde047" : "#38bdf8"} />
+                {isFireDrill
+                  ? `FACP & ANNUNCIATION: ZONE-${String(fireFloor + 1).padStart(2, "0")} (${
+                      fireFloor === 0 ? "Ground" : `Floor ${fireFloor}`
+                    }) ${
+                      !fireFloorSprinklerOpen
+                        ? "• SPRINKLER VALVE CLOSED!"
+                        : failover.activePump === "none"
+                          ? "• NO PUMP PRESSURE (GRAVITY OHT ONLY)"
+                          : "• FLOW SWITCH + ALARM VALVE ACTIVE"
+                    }`
+                  : closedValveCount > 0
+                    ? `SUPERVISORY TAMPER: ${closedValveCount} Floor Butterfly Valve(s) CLOSED`
+                    : `FACP NORMAL • ${failover.label}`}
+              </div>
+              <div style={{ fontSize: "0.69rem", color: "#e2e8f0", marginTop: 2 }}>
+                {failover.reason}
+              </div>
             </div>
-            <div style={{ fontSize: "0.69rem", color: "#e2e8f0", marginTop: 2 }}>
-              {failover.reason}
+
+            {/* Live Direction Compass & Elevation HUD */}
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "6px 11px",
+                borderRadius: 9,
+                backgroundColor: "rgba(15, 23, 42, 0.86)",
+                border: "1px solid rgba(56, 189, 248, 0.35)",
+                backdropFilter: "blur(8px)",
+                fontSize: "0.74rem",
+                fontWeight: 800,
+                color: "#38bdf8",
+                whiteSpace: "nowrap",
+                pointerEvents: "none",
+              }}
+            >
+              <Compass size={14} />
+              <span ref={compassElRef}>NW 315° • Ground</span>
             </div>
           </div>
 
