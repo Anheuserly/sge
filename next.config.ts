@@ -40,7 +40,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  productionBrowserSourceMaps: false,
+  productionBrowserSourceMaps: true,
   redirects: async () => [
     {
       source: "/projects",

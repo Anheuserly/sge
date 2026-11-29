@@ -32,7 +32,6 @@ function createTreeMesh(x: number, z: number, scale = 1): THREE.Group {
     new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 })
   );
   trunk.position.y = 4 * scale;
-  trunk.castShadow = true;
   tree.add(trunk);
 
   const leafMatA = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
@@ -40,12 +39,10 @@ function createTreeMesh(x: number, z: number, scale = 1): THREE.Group {
 
   const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(5.5 * scale, 1), leafMatA);
   c1.position.set(0, 10.5 * scale, 0);
-  c1.castShadow = true;
   tree.add(c1);
 
   const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(4.0 * scale, 1), leafMatB);
   c2.position.set(2.2 * scale, 13 * scale, 1.4 * scale);
-  c2.castShadow = true;
   tree.add(c2);
 
   const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(3.6 * scale, 1), leafMatA);
@@ -405,60 +402,59 @@ export function createStaircaseAndLiftCore(
 ): THREE.Group {
   const core = new THREE.Group();
 
-  // 1. Dog-Legged 2-Flight Emergency Exit Staircase (Basement -1 to Terrace)
+  // 1. Dog-Legged 2-Flight Emergency Exit Staircase (InstancedMesh treads -> 1 draw call, zero Z-fighting)
   const stairX = coreX + 2;
   const stairZ = coreZ + 2;
   const exitTex = createSignTexture("EXIT", "#064e3b", "#4ade80");
   const exitSignMat = new THREE.MeshBasicMaterial({ map: exitTex, side: THREE.DoubleSide });
 
+  const halfH = floorHeight / 2;
+  const halfSteps = 6;
+  const stepH = halfH / halfSteps;
+  const stepD = 1.65;
+  const flightW = 4.6;
+  const floorSpanCount = floors + 1; // -1 .. floors-1
+
+  // Single InstancedMesh for ALL stair treads across all floors
+  const treadGeo = new THREE.BoxGeometry(flightW, stepH - 0.14, stepD - 0.1);
+  const totalTreads = floorSpanCount * halfSteps * 2;
+  const treadInstanced = new THREE.InstancedMesh(treadGeo, mats.concrete, totalTreads);
+  treadInstanced.castShadow = true;
+  treadInstanced.receiveShadow = true;
+  const dummy = new THREE.Matrix4();
+  let tIdx = 0;
+
   for (let f = -1; f < floors; f++) {
     const y0 = f * floorHeight;
-    const halfH = floorHeight / 2;
-    const halfSteps = 6;
-    const stepH = halfH / halfSteps;
-    const stepD = 1.65;
-    const flightW = 4.6;
 
     // Flight 1 (Lower half: rises along +Z on left side)
     for (let s = 0; s < halfSteps; s++) {
-      const tread = new THREE.Mesh(
-        new THREE.BoxGeometry(flightW, stepH, stepD),
-        mats.concrete
-      );
-      tread.position.set(
+      dummy.makeTranslation(
         stairX - flightW / 2 - 0.4,
         y0 + (s + 0.5) * stepH,
         stairZ - 5 + s * stepD
       );
-      tread.castShadow = true;
-      tread.receiveShadow = true;
-      core.add(tread);
+      treadInstanced.setMatrixAt(tIdx++, dummy);
     }
 
-    // Mid-Landing Slab connecting Flight 1 & Flight 2
+    // Mid-Landing Slab connecting Flight 1 & Flight 2 (non-overlapping Z)
     const midLanding = new THREE.Mesh(
-      new THREE.BoxGeometry(flightW * 2 + 1.4, 1.0, 4.4),
+      new THREE.BoxGeometry(flightW * 2 + 1.4, 1.0, 4.0),
       mats.concrete
     );
-    midLanding.position.set(stairX, y0 + halfH - 0.5, stairZ - 5 + halfSteps * stepD + 1.4);
+    midLanding.position.set(stairX, y0 + halfH - 0.55, stairZ - 5 + halfSteps * stepD + 2.2);
     midLanding.castShadow = true;
     midLanding.receiveShadow = true;
     core.add(midLanding);
 
     // Flight 2 (Upper half: rises along -Z on right side)
     for (let s = 0; s < halfSteps; s++) {
-      const tread = new THREE.Mesh(
-        new THREE.BoxGeometry(flightW, stepH, stepD),
-        mats.concrete
-      );
-      tread.position.set(
+      dummy.makeTranslation(
         stairX + flightW / 2 + 0.4,
         y0 + halfH + (s + 0.5) * stepH,
         stairZ - 5 + (halfSteps - 1 - s) * stepD
       );
-      tread.castShadow = true;
-      tread.receiveShadow = true;
-      core.add(tread);
+      treadInstanced.setMatrixAt(tIdx++, dummy);
     }
 
     // Properly oriented stainless handrails for Flight 1 & Flight 2
@@ -491,6 +487,8 @@ export function createStaircaseAndLiftCore(
       core.add(exitSign);
     }
   }
+  treadInstanced.instanceMatrix.needsUpdate = true;
+  core.add(treadInstanced);
 
   // 2. Lift (Elevator) Shaft + Cabin + Terrace Lift Machine Room
   const liftX = coreX + 18;

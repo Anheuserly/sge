@@ -76,6 +76,7 @@ import {
   getBmsCauseAndEffect,
   type CodeDomain,
 } from "@/lib/building-codes-kb";
+import { disposeObject } from "@/lib/fire-3d-dispose";
 import { fireAudio } from "@/lib/fire-3d-audio";
 
 type RightTab = "simulate" | "build" | "hydraulics" | "audit-boq" | "codes-bms";
@@ -91,7 +92,10 @@ export default function Fire3DSimulator() {
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const matsRef = useRef<MaterialBank | null>(null);
+  const sharedMatSetRef = useRef<Set<THREE.Material>>(new Set());
   const dynamicGroupRef = useRef<THREE.Group | null>(null);
+  const [webglError, setWebglError] = useState<string | null>(null);
+  const [contextLost, setContextLost] = useState<boolean>(false);
 
   const flowDotsRef = useRef<
     { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; offset: number }[]
@@ -399,42 +403,75 @@ export default function Fire3DSimulator() {
     setPipeStartPt(null);
   };
 
-  // Initialize Three.js WebGL Scene
+  // Initialize Three.js WebGL Scene (Hardened + Context Loss + Clean Disposal)
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1120);
-    scene.fog = new THREE.FogExp2(0x0b1120, 0.0014);
+    scene.background = new THREE.Color(0xcbd5e1);
+    scene.fog = new THREE.FogExp2(0xcbd5e1, 0.00075);
     sceneRef.current = scene;
 
+    // Tightened camera near/far ratio reduces Z-fighting on staircases & slabs
     const camera = new THREE.PerspectiveCamera(
       46,
       container.clientWidth / Math.max(1, container.clientHeight),
-      1,
-      1800
+      2,
+      1200
     );
     camera.position.set(270, 210, 310);
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      preserveDrawingBuffer: true,
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        powerPreference: "high-performance",
+        preserveDrawingBuffer: true,
+      });
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "WebGL 3D context could not be initialized on this device.";
+      queueMicrotask(() => setWebglError(msg));
+      return;
+    }
+
+    const maxPixelRatio = isMobile ? 1.5 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.12;
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Studio PMREM PBR reflections for metallic pipes, brass valves & glass
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setContextLost(true);
+    };
+    const onContextRestored = () => {
+      setContextLost(false);
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored, false);
+
+    // Studio PMREM PBR reflections (guarded for older/restricted WebGL drivers)
+    let envTexture: THREE.Texture | null = null;
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new RoomEnvironment();
+      envTexture = pmrem.fromScene(envScene, 0.04).texture;
+      scene.environment = envTexture;
+      disposeObject(envScene);
+      pmrem.dispose();
+    } catch {
+      // Fallback gracefully without PMREM environment map
+    }
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -444,15 +481,19 @@ export default function Fire3DSimulator() {
     controls.target.set(0, 35, 0);
     controlsRef.current = controls;
 
-    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.1);
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.15);
     scene.add(hemi);
     hemiLightRef.current = hemi;
 
-    const sun = new THREE.DirectionalLight(0xfffbeb, 1.75);
+    // Single primary shadow-casting light with optimized shadow map & bias
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.8);
     sun.position.set(180, 280, 190);
     sun.castShadow = true;
-    sun.shadow.mapSize.width = 2048;
-    sun.shadow.mapSize.height = 2048;
+    const shadowSize = isMobile ? 512 : 1024;
+    sun.shadow.mapSize.width = shadowSize;
+    sun.shadow.mapSize.height = shadowSize;
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.035;
     sun.shadow.camera.near = 20;
     sun.shadow.camera.far = 700;
     const d = 240;
@@ -473,6 +514,7 @@ export default function Fire3DSimulator() {
 
     const mats = createMaterialBank();
     matsRef.current = mats;
+    sharedMatSetRef.current = new Set(Object.values(mats));
 
     const dynamicGroup = new THREE.Group();
     scene.add(dynamicGroup);
@@ -574,6 +616,14 @@ export default function Fire3DSimulator() {
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
+      disposeObject(dynamicGroup, sharedMatSetRef.current);
+      disposeObject(grid);
+      for (const m of Object.values(mats)) {
+        m.dispose();
+      }
+      if (envTexture) envTexture.dispose();
       controls.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -611,15 +661,13 @@ export default function Fire3DSimulator() {
     }
   }, [renderMode]);
 
-  // Rebuild 3D Building, Pipes, Equipment, Characters & Effects
+  // Rebuild 3D Building, Pipes, Equipment, Characters & Effects (with full GPU disposal)
   useEffect(() => {
     const group = dynamicGroupRef.current;
     const mats = matsRef.current;
     if (!group || !mats) return;
 
-    while (group.children.length > 0) {
-      group.remove(group.children[0]);
-    }
+    disposeObject(group, sharedMatSetRef.current);
     flowDotsRef.current = [];
     fireParticlesRef.current = [];
     sprayParticlesRef.current = [];
@@ -1075,7 +1123,11 @@ export default function Fire3DSimulator() {
       pipes,
       zones,
     };
-    localStorage.setItem("sge-firestudio-saved", JSON.stringify(payload));
+    try {
+      localStorage.setItem("sge-firestudio-saved", JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
@@ -1300,6 +1352,34 @@ export default function Fire3DSimulator() {
                   : "default",
           }}
         />
+
+        {(webglError || contextLost) && (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+              backgroundColor: "rgba(11, 17, 32, 0.92)",
+              color: "#f8fafc",
+              zIndex: 50,
+              padding: 24,
+              textAlign: "center",
+            }}
+          >
+            <strong style={{ fontSize: "1.05rem", color: "#f87171" }}>
+              {contextLost ? "WebGL Graphics Context Paused" : "3D WebGL Unavailable"}
+            </strong>
+            <span style={{ fontSize: "0.85rem", color: "#cbd5e1", maxWidth: 420 }}>
+              {contextLost
+                ? "Your GPU paused the 3D view. Reload the page to restore hardware acceleration."
+                : webglError}
+            </span>
+          </div>
+        )}
 
         {/* Top HUD + FACP Banner stacked cleanly in one flex-column */}
         <div
