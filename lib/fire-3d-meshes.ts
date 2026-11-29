@@ -766,6 +766,39 @@ export function createEquipmentAssembly(
       break;
     }
 
+    case "hose-door": {
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(10.5, 14.5, 1.4),
+        mats.darkSteel
+      );
+      frame.position.y = 7.25;
+      group.add(frame);
+
+      for (const side of [-2.35, 2.35]) {
+        const leaf = new THREE.Mesh(
+          new THREE.BoxGeometry(4.4, 13.5, 0.8),
+          mats.cabinetRed
+        );
+        leaf.position.set(side, 7.0, 0);
+        group.add(leaf);
+
+        const vision = new THREE.Mesh(
+          new THREE.BoxGeometry(1.5, 4.2, 0.95),
+          mats.glass
+        );
+        vision.position.set(side, 9.2, 0);
+        group.add(vision);
+
+        const handle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.18, 1.6, 8),
+          mats.stainless
+        );
+        handle.position.set(side > 0 ? 0.5 : -0.5, 6.8, 0.6);
+        group.add(handle);
+      }
+      break;
+    }
+
     case "pressurization-fan": {
       const drum = new THREE.Mesh(
         new THREE.CylinderGeometry(4.2, 4.2, 5.5, 18),

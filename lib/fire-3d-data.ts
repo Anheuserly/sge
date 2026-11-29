@@ -41,6 +41,7 @@ export type EquipmentKind =
   | "fm200-bank"
   | "extinguisher-stand"
   | "fire-door"
+  | "hose-door"
   | "pressurization-fan";
 
 export type SimulationMode =
@@ -370,6 +371,16 @@ export const EQUIPMENT_CATALOG: EquipmentCatalogItem[] = [
     mountType: "floor",
     defaultSpec: "2-Hour Fire Rated Galvanized Steel Door + Panic Bar + Vision Glass",
     codeRef: "IS 3614 / NBC Part-IV",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "hose-door",
+    label: "Fire Hose Shaft Double Door",
+    shortLabel: "Hose Door",
+    category: "hydrant",
+    mountType: "floor",
+    defaultSpec: "Double-Leaf MS Fire Hose Shaft Door + Wired Vision Glass + Handle",
+    codeRef: "NBC 2016 Part-IV / IS 3614",
     unitLabel: "Nos",
   },
   {
@@ -822,6 +833,18 @@ function buildPresetNodesAndPipes(
         z: riserZ - 6,
         spec: "2-Hour Fire Rated Galvanized Steel Door with Panic Bar",
         codeRef: "IS 3614 / NBC Part-IV",
+      },
+      {
+        id: `hosedoor-f${f}`,
+        label: `Fire Hose Shaft Door (F${f})`,
+        category: "hydrant",
+        kind: "hose-door",
+        floor: f,
+        x: riserX + 4,
+        y: fy,
+        z: riserZ + 11,
+        spec: "Double-Leaf Red MS Fire Hose Shaft Door with Vision Glass & Latch",
+        codeRef: "NBC 2016 Part-IV / IS 3614",
       },
       {
         id: `ext-f${f}`,

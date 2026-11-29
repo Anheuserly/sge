@@ -1,0 +1,375 @@
+import * as THREE from "three";
+import type { MaterialBank } from "./fire-3d-meshes";
+
+function createSignTexture(text: string, bg = "#0f172a", fg = "#fde047"): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 96;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+    ctx.fillStyle = fg;
+    ctx.font = "bold 40px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createTreeMesh(x: number, z: number, scale = 1): THREE.Group {
+  const tree = new THREE.Group();
+  tree.position.set(x, 0, z);
+
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.1 * scale, 1.5 * scale, 8 * scale, 8),
+    new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 })
+  );
+  trunk.position.y = 4 * scale;
+  trunk.castShadow = true;
+  tree.add(trunk);
+
+  const leafMatA = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+  const leafMatB = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 });
+
+  const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(5.5 * scale, 1), leafMatA);
+  c1.position.set(0, 10.5 * scale, 0);
+  c1.castShadow = true;
+  tree.add(c1);
+
+  const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(4.0 * scale, 1), leafMatB);
+  c2.position.set(2.2 * scale, 13 * scale, 1.4 * scale);
+  c2.castShadow = true;
+  tree.add(c2);
+
+  const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(3.6 * scale, 1), leafMatA);
+  c3.position.set(-2.0 * scale, 12.2 * scale, -1.2 * scale);
+  tree.add(c3);
+
+  return tree;
+}
+
+function createParkedCar(x: number, z: number, rotY: number, colorHex: number): THREE.Group {
+  const car = new THREE.Group();
+  car.position.set(x, 0, z);
+  car.rotation.y = rotY;
+
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(10.5, 3.2, 5.2),
+    new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.55, roughness: 0.3 })
+  );
+  body.position.y = 2.4;
+  body.castShadow = true;
+  car.add(body);
+
+  const cabin = new THREE.Mesh(
+    new THREE.BoxGeometry(5.8, 2.4, 4.4),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4, roughness: 0.2 })
+  );
+  cabin.position.set(-0.4, 4.9, 0);
+  car.add(cabin);
+
+  const wheelGeo = new THREE.CylinderGeometry(1.1, 1.1, 0.8, 12);
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+  for (const wx of [-3.2, 3.2]) {
+    for (const wz of [-2.4, 2.4]) {
+      const w = new THREE.Mesh(wheelGeo, wheelMat);
+      w.rotation.x = Math.PI / 2;
+      w.position.set(wx, 1.1, wz);
+      car.add(w);
+    }
+  }
+  return car;
+}
+
+function createGateAssembly(
+  label: string,
+  x: number,
+  z: number,
+  rotY: number,
+  mats: MaterialBank
+): THREE.Group {
+  const gate = new THREE.Group();
+  gate.position.set(x, 0, z);
+  gate.rotation.y = rotY;
+
+  // Two concrete pillars
+  for (const px of [-14, 14]) {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(3.5, 13, 3.5), mats.concrete);
+    pillar.position.set(px, 6.5, 0);
+    pillar.castShadow = true;
+    gate.add(pillar);
+  }
+
+  // Overhead Gate Arch Signboard
+  const arch = new THREE.Mesh(new THREE.BoxGeometry(31, 3.2, 1.6), mats.darkSteel);
+  arch.position.set(0, 14.2, 0);
+  gate.add(arch);
+
+  const signTex = createSignTexture(label, "#0f172a", "#fde047");
+  const signMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 5.2),
+    new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide })
+  );
+  signMesh.position.set(0, 14.2, 0.9);
+  gate.add(signMesh);
+
+  // Open steel swing gate leaves
+  for (const side of [-1, 1]) {
+    const leaf = new THREE.Mesh(
+      new THREE.BoxGeometry(10, 8.5, 0.5),
+      mats.cabinetRed
+    );
+    leaf.position.set(side * 12.2, 4.5, 5.2);
+    leaf.rotation.y = side * (Math.PI / 2.3);
+    gate.add(leaf);
+  }
+
+  return gate;
+}
+
+export function createSiteEnvironment(
+  buildingW: number,
+  buildingD: number,
+  mats: MaterialBank
+): THREE.Group {
+  const env = new THREE.Group();
+  const plotW = Math.max(420, buildingW + 250);
+  const plotD = Math.max(330, buildingD + 220);
+  const halfPW = plotW / 2;
+  const halfPD = plotD / 2;
+
+  // 1. Landscaped Ground Plot (grass/earth)
+  const lawn = new THREE.Mesh(
+    new THREE.BoxGeometry(plotW, 0.8, plotD),
+    new THREE.MeshStandardMaterial({ color: 0x1e3a24, roughness: 0.95 })
+  );
+  lawn.position.set(0, -0.8, 0);
+  lawn.receiveShadow = true;
+  env.add(lawn);
+
+  // 2. Asphalt Fire Tender Access Road & Apron around Building
+  const roadW = buildingW + 95;
+  const roadD = buildingD + 95;
+  const asphalt = new THREE.Mesh(
+    new THREE.BoxGeometry(roadW, 0.4, roadD),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 })
+  );
+  asphalt.position.set(0, -0.25, 0);
+  asphalt.receiveShadow = true;
+  env.add(asphalt);
+
+  // Road Approach Driveways to Gates A, B, C, D
+  const driveMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
+  const driveNS = new THREE.Mesh(new THREE.BoxGeometry(28, 0.42, plotD), driveMat);
+  driveNS.position.set(0, -0.22, 0);
+  env.add(driveNS);
+
+  const driveEW = new THREE.Mesh(new THREE.BoxGeometry(plotW, 0.42, 28), driveMat);
+  driveEW.position.set(0, -0.22, 0);
+  env.add(driveEW);
+
+  // 3. Compound Boundary Wall (4 sides with gate openings)
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+  const wallH = 8;
+  const segW = (plotW - 30) / 2;
+  const segD = (plotD - 30) / 2;
+
+  // South & North Walls (split around Gate A & Gate C)
+  for (const zPos of [halfPD, -halfPD]) {
+    for (const xSign of [-1, 1]) {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(segW, wallH, 2.2), wallMat);
+      w.position.set(xSign * (15 + segW / 2), wallH / 2, zPos);
+      w.castShadow = true;
+      env.add(w);
+    }
+  }
+  // East & West Walls (split around Gate B & Gate D)
+  for (const xPos of [halfPW, -halfPW]) {
+    for (const zSign of [-1, 1]) {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(2.2, wallH, segD), wallMat);
+      w.position.set(xPos, wallH / 2, zSign * (15 + segD / 2));
+      w.castShadow = true;
+      env.add(w);
+    }
+  }
+
+  // 4. Entry / Exit Gates A, B, C, D
+  env.add(createGateAssembly("GATE A (MAIN)", 0, halfPD, 0, mats));
+  env.add(createGateAssembly("GATE B (EAST)", halfPW, 0, Math.PI / 2, mats));
+  env.add(createGateAssembly("GATE C (NORTH)", 0, -halfPD, Math.PI, mats));
+  env.add(createGateAssembly("GATE D (FIRE)", -halfPW, 0, -Math.PI / 2, mats));
+
+  // Security Guard Cabin beside Gate A
+  const guardCabin = new THREE.Mesh(
+    new THREE.BoxGeometry(16, 11, 12),
+    mats.concrete
+  );
+  guardCabin.position.set(22, 5.5, halfPD - 14);
+  guardCabin.castShadow = true;
+  env.add(guardCabin);
+
+  const cabinRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(18, 1.4, 14),
+    mats.cabinetRed
+  );
+  cabinRoof.position.set(22, 11.7, halfPD - 14);
+  env.add(cabinRoof);
+
+  // 5. Outdoor Parking Area (South-East Apron) + Parked Cars
+  const parkX = halfPW - 58;
+  const parkZ = halfPD - 42;
+  const parkPad = new THREE.Mesh(
+    new THREE.BoxGeometry(76, 0.45, 48),
+    driveMat
+  );
+  parkPad.position.set(parkX, -0.2, parkZ);
+  parkPad.receiveShadow = true;
+  env.add(parkPad);
+
+  // Parking bay lines
+  const lineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+  for (let i = 0; i <= 4; i++) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 16), lineMat);
+    stripe.position.set(parkX - 28 + i * 14, 0.1, parkZ - 8);
+    env.add(stripe);
+  }
+
+  const carColors = [0x3b82f6, 0xe2e8f0, 0xef4444, 0x64748b, 0x10b981];
+  for (let i = 0; i < 4; i++) {
+    env.add(createParkedCar(parkX - 21 + i * 14, parkZ - 8, Math.PI / 2, carColors[i]));
+  }
+
+  // 6. Trees & Landscaping around the Plot
+  const treeCoords: [number, number, number][] = [
+    [-halfPW + 18, halfPD - 18, 1.15],
+    [-halfPW + 48, halfPD - 18, 0.95],
+    [-halfPW + 82, halfPD - 18, 1.05],
+    [-halfPW + 18, -halfPD + 18, 1.2],
+    [-halfPW + 56, -halfPD + 18, 0.9],
+    [halfPW - 18, -halfPD + 18, 1.1],
+    [halfPW - 56, -halfPD + 18, 1.0],
+    [halfPW - 18, halfPD - 18, 1.1],
+    [-halfPW + 20, -45, 1.0],
+    [-halfPW + 20, 45, 1.1],
+    [halfPW - 20, -45, 0.95],
+    [halfPW - 20, 45, 1.05],
+  ];
+  for (const [tx, tz, sc] of treeCoords) {
+    env.add(createTreeMesh(tx, tz, sc));
+  }
+
+  return env;
+}
+
+export function createStaircaseAndLiftCore(
+  floors: number,
+  floorHeight: number,
+  coreX: number,
+  coreZ: number,
+  mats: MaterialBank
+): THREE.Group {
+  const core = new THREE.Group();
+
+  // 1. Emergency Exit Staircase (Basement -1 to Terrace)
+  const stairX = coreX + 2;
+  const stairZ = coreZ + 2;
+  for (let f = -1; f < floors; f++) {
+    const y0 = f * floorHeight;
+    const steps = 10;
+    const stepH = floorHeight / steps;
+    const stepD = 1.6;
+
+    for (let s = 0; s < steps; s++) {
+      const tread = new THREE.Mesh(
+        new THREE.BoxGeometry(8.5, stepH, stepD),
+        mats.concrete
+      );
+      tread.position.set(stairX, y0 + (s + 0.5) * stepH, stairZ - 7 + s * stepD);
+      tread.castShadow = true;
+      core.add(tread);
+    }
+
+    // Stainless handrail
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.25, 0.25, Math.hypot(floorHeight, steps * stepD), 8),
+      mats.stainless
+    );
+    rail.position.set(stairX + 4.2, y0 + floorHeight / 2 + 2.5, stairZ);
+    rail.rotation.x = Math.atan2(steps * stepD, floorHeight);
+    core.add(rail);
+
+    // Green glowing EXIT sign on every above-ground floor
+    if (f >= 0) {
+      const exitSign = new THREE.Mesh(
+        new THREE.BoxGeometry(4.2, 1.8, 0.4),
+        mats.ledGreen
+      );
+      exitSign.position.set(stairX, y0 + floorHeight - 4.5, stairZ + 10);
+      core.add(exitSign);
+    }
+  }
+
+  // 2. Lift (Elevator) Shaft + Cabin + Terrace Lift Machine Room
+  const liftX = coreX + 18;
+  const liftZ = coreZ - 2;
+  const totalH = (floors + 1) * floorHeight;
+  const liftBaseY = -floorHeight;
+
+  // Translucent glass & steel elevator shaft
+  const shaft = new THREE.Mesh(
+    new THREE.BoxGeometry(13, totalH, 13),
+    mats.glass
+  );
+  shaft.position.set(liftX, liftBaseY + totalH / 2, liftZ);
+  core.add(shaft);
+
+  // 4 steel shaft corner rails
+  for (const sx of [-6.2, 6.2]) {
+    for (const sz of [-6.2, 6.2]) {
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(0.6, totalH, 0.6),
+        mats.darkSteel
+      );
+      rail.position.set(liftX + sx, liftBaseY + totalH / 2, liftZ + sz);
+      core.add(rail);
+    }
+  }
+
+  // Lift Cabin positioned at Ground Floor
+  const cabin = new THREE.Mesh(
+    new THREE.BoxGeometry(10.5, 14, 10.5),
+    mats.stainless
+  );
+  cabin.position.set(liftX, 7.5, liftZ);
+  cabin.castShadow = true;
+  core.add(cabin);
+
+  // Terrace Lift Machine Room (LMR) on top
+  const lmr = new THREE.Mesh(
+    new THREE.BoxGeometry(15, 14, 15),
+    mats.concrete
+  );
+  lmr.position.set(liftX, floors * floorHeight + 7, liftZ);
+  lmr.castShadow = true;
+  core.add(lmr);
+
+  // Lift Doors on each floor
+  for (let f = 0; f < floors; f++) {
+    const fy = f * floorHeight;
+    const liftDoor = new THREE.Mesh(
+      new THREE.BoxGeometry(7.5, 13, 0.5),
+      mats.stainless
+    );
+    liftDoor.position.set(liftX, fy + 6.5, liftZ + 6.6);
+    core.add(liftDoor);
+  }
+
+  return core;
+}

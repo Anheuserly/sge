@@ -54,6 +54,10 @@ import {
   createPipeAssembly,
   type MaterialBank,
 } from "@/lib/fire-3d-meshes";
+import {
+  createSiteEnvironment,
+  createStaircaseAndLiftCore,
+} from "@/lib/fire-3d-environment";
 import { fireAudio } from "@/lib/fire-3d-audio";
 
 type RightTab = "simulate" | "build" | "hydraulics" | "audit-boq";
@@ -365,7 +369,7 @@ export default function Fire3DSimulator() {
       1,
       1800
     );
-    camera.position.set(215, 180, 245);
+    camera.position.set(270, 210, 310);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({
@@ -384,8 +388,8 @@ export default function Fire3DSimulator() {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
-    controls.maxDistance = 650;
-    controls.minDistance = 40;
+    controls.maxDistance = 850;
+    controls.minDistance = 30;
     controls.target.set(0, 35, 0);
     controlsRef.current = controls;
 
@@ -522,6 +526,22 @@ export default function Fire3DSimulator() {
 
     const isPumpRunning = failover.activePump !== "none";
     const baseY = -floorHeight;
+
+    // 0. Large Land Plot, Gates A/B/C/D, Guard Cabin, Parking & Trees
+    if (isolateFloor === "all") {
+      group.add(createSiteEnvironment(width, depth, mats));
+    }
+
+    // 0b. Emergency Exit Staircase + Lift Shaft & Cabin + Terrace LMR
+    group.add(
+      createStaircaseAndLiftCore(
+        floors,
+        floorHeight,
+        -width / 2 + 18,
+        -depth / 2 + 16,
+        mats
+      )
+    );
 
     // 1. Basement Slab
     if (isolateFloor === "all" || isolateFloor === -1) {
@@ -872,7 +892,7 @@ export default function Fire3DSimulator() {
     const ctrls = controlsRef.current;
     if (!cam || !ctrls) return;
     if (preset === "iso") {
-      cam.position.set(215, 180, 245);
+      cam.position.set(270, 210, 310);
       ctrls.target.set(0, 35, 0);
     } else if (preset === "pumproom") {
       cam.position.set(0, -floorHeight + 36, depth * 0.95);
