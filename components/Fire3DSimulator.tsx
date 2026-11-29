@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { jsPDF } from "jspdf";
 import {
   Activity,
@@ -71,6 +72,7 @@ import { fireAudio } from "@/lib/fire-3d-audio";
 
 type RightTab = "simulate" | "build" | "hydraulics" | "audit-boq" | "codes-bms";
 type BuildAction = "select" | "place-equipment" | "route-pipe";
+type RenderMode = "realistic" | "night" | "blueprint";
 
 const PIPE_DIAMETERS = [25, 32, 50, 65, 80, 100, 150, 200];
 
@@ -122,7 +124,10 @@ export default function Fire3DSimulator() {
 
   // View & Audio State
   const [isolateFloor, setIsolateFloor] = useState<number | "all">("all");
+  const [renderMode, setRenderMode] = useState<RenderMode>("realistic");
   const [xrayWalls, setXrayWalls] = useState<boolean>(true);
+  const hemiLightRef = useRef<THREE.HemisphereLight | null>(null);
+  const sunLightRef = useRef<THREE.DirectionalLight | null>(null);
   const [showPipeFlow, setShowPipeFlow] = useState<boolean>(true);
   const [showCharacters, setShowCharacters] = useState<boolean>(true);
   const [soundMuted, setSoundMuted] = useState<boolean>(false);
@@ -396,6 +401,11 @@ export default function Fire3DSimulator() {
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
+    // Studio PMREM PBR reflections for metallic pipes, brass valves & glass
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
@@ -404,22 +414,24 @@ export default function Fire3DSimulator() {
     controls.target.set(0, 35, 0);
     controlsRef.current = controls;
 
-    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.9);
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.1);
     scene.add(hemi);
+    hemiLightRef.current = hemi;
 
-    const sun = new THREE.DirectionalLight(0xffffff, 1.45);
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.75);
     sun.position.set(180, 280, 190);
     sun.castShadow = true;
     sun.shadow.mapSize.width = 2048;
     sun.shadow.mapSize.height = 2048;
     sun.shadow.camera.near = 20;
     sun.shadow.camera.far = 700;
-    const d = 220;
+    const d = 240;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;
     sun.shadow.camera.bottom = -d;
     scene.add(sun);
+    sunLightRef.current = sun;
 
     const rim = new THREE.DirectionalLight(0x38bdf8, 0.45);
     rim.position.set(-180, 120, -160);
@@ -520,6 +532,35 @@ export default function Fire3DSimulator() {
       }
     };
   }, []);
+
+  // Sync 3 Render Modes (Realistic Daylight / Night Drill / Blueprint)
+  useEffect(() => {
+    const scene = sceneRef.current;
+    const hemi = hemiLightRef.current;
+    const sun = sunLightRef.current;
+    const renderer = rendererRef.current;
+    if (!scene || !hemi || !sun || !renderer) return;
+
+    if (renderMode === "realistic") {
+      scene.background = new THREE.Color(0xcbd5e1);
+      scene.fog = new THREE.FogExp2(0xcbd5e1, 0.00075);
+      hemi.intensity = 1.15;
+      sun.intensity = 1.8;
+      renderer.toneMappingExposure = 1.12;
+    } else if (renderMode === "night") {
+      scene.background = new THREE.Color(0x060b19);
+      scene.fog = new THREE.FogExp2(0x060b19, 0.0014);
+      hemi.intensity = 0.55;
+      sun.intensity = 0.85;
+      renderer.toneMappingExposure = 1.2;
+    } else {
+      scene.background = new THREE.Color(0x0a192f);
+      scene.fog = new THREE.FogExp2(0x0a192f, 0.0011);
+      hemi.intensity = 0.95;
+      sun.intensity = 1.2;
+      renderer.toneMappingExposure = 1.15;
+    }
+  }, [renderMode]);
 
   // Rebuild 3D Building, Pipes, Equipment, Characters & Effects
   useEffect(() => {
@@ -1290,6 +1331,36 @@ export default function Fire3DSimulator() {
               pointerEvents: "auto",
             }}
           >
+            {/* 3 Render Modes */}
+            {(
+              [
+                { id: "realistic", label: "Realistic" },
+                { id: "night", label: "Night" },
+                { id: "blueprint", label: "Blueprint" },
+              ] as const
+            ).map((rm) => (
+              <button
+                key={rm.id}
+                type="button"
+                onClick={() => {
+                  setRenderMode(rm.id);
+                  if (rm.id === "blueprint") setXrayWalls(true);
+                }}
+                style={{
+                  padding: "4px 8px",
+                  borderRadius: 6,
+                  border: renderMode === rm.id ? "1px solid #38bdf8" : "none",
+                  backgroundColor: renderMode === rm.id ? "#0369a1" : "rgba(255,255,255,0.08)",
+                  color: "#ffffff",
+                  fontSize: "0.71rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {rm.label}
+              </button>
+            ))}
+
             <button
               type="button"
               onClick={toggleWalkMode}

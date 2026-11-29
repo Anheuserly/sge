@@ -333,41 +333,89 @@ export function createStaircaseAndLiftCore(
 ): THREE.Group {
   const core = new THREE.Group();
 
-  // 1. Emergency Exit Staircase (Basement -1 to Terrace)
+  // 1. Dog-Legged 2-Flight Emergency Exit Staircase (Basement -1 to Terrace)
   const stairX = coreX + 2;
   const stairZ = coreZ + 2;
+  const exitTex = createSignTexture("EXIT", "#064e3b", "#4ade80");
+  const exitSignMat = new THREE.MeshBasicMaterial({ map: exitTex, side: THREE.DoubleSide });
+
   for (let f = -1; f < floors; f++) {
     const y0 = f * floorHeight;
-    const steps = 10;
-    const stepH = floorHeight / steps;
-    const stepD = 1.6;
+    const halfH = floorHeight / 2;
+    const halfSteps = 6;
+    const stepH = halfH / halfSteps;
+    const stepD = 1.65;
+    const flightW = 4.6;
 
-    for (let s = 0; s < steps; s++) {
+    // Flight 1 (Lower half: rises along +Z on left side)
+    for (let s = 0; s < halfSteps; s++) {
       const tread = new THREE.Mesh(
-        new THREE.BoxGeometry(8.5, stepH, stepD),
+        new THREE.BoxGeometry(flightW, stepH, stepD),
         mats.concrete
       );
-      tread.position.set(stairX, y0 + (s + 0.5) * stepH, stairZ - 7 + s * stepD);
+      tread.position.set(
+        stairX - flightW / 2 - 0.4,
+        y0 + (s + 0.5) * stepH,
+        stairZ - 5 + s * stepD
+      );
       tread.castShadow = true;
+      tread.receiveShadow = true;
       core.add(tread);
     }
 
-    // Stainless handrail
-    const rail = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.25, 0.25, Math.hypot(floorHeight, steps * stepD), 8),
+    // Mid-Landing Slab connecting Flight 1 & Flight 2
+    const midLanding = new THREE.Mesh(
+      new THREE.BoxGeometry(flightW * 2 + 1.4, 1.0, 4.4),
+      mats.concrete
+    );
+    midLanding.position.set(stairX, y0 + halfH - 0.5, stairZ - 5 + halfSteps * stepD + 1.4);
+    midLanding.castShadow = true;
+    midLanding.receiveShadow = true;
+    core.add(midLanding);
+
+    // Flight 2 (Upper half: rises along -Z on right side)
+    for (let s = 0; s < halfSteps; s++) {
+      const tread = new THREE.Mesh(
+        new THREE.BoxGeometry(flightW, stepH, stepD),
+        mats.concrete
+      );
+      tread.position.set(
+        stairX + flightW / 2 + 0.4,
+        y0 + halfH + (s + 0.5) * stepH,
+        stairZ - 5 + (halfSteps - 1 - s) * stepD
+      );
+      tread.castShadow = true;
+      tread.receiveShadow = true;
+      core.add(tread);
+    }
+
+    // Properly oriented stainless handrails for Flight 1 & Flight 2
+    const f1Start = new THREE.Vector3(stairX - 0.2, y0 + 3.0, stairZ - 5);
+    const f1End = new THREE.Vector3(stairX - 0.2, y0 + halfH + 3.0, stairZ - 5 + halfSteps * stepD);
+    const f1Delta = new THREE.Vector3().subVectors(f1End, f1Start);
+    const rail1 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.22, f1Delta.length(), 8),
       mats.stainless
     );
-    rail.position.set(stairX + 4.2, y0 + floorHeight / 2 + 2.5, stairZ);
-    rail.rotation.x = Math.atan2(steps * stepD, floorHeight);
-    core.add(rail);
+    rail1.position.copy(f1Start).lerp(f1End, 0.5);
+    rail1.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), f1Delta.normalize());
+    core.add(rail1);
+
+    const f2Start = new THREE.Vector3(stairX + 0.2, y0 + halfH + 3.0, stairZ - 5 + halfSteps * stepD);
+    const f2End = new THREE.Vector3(stairX + 0.2, y0 + floorHeight + 3.0, stairZ - 5);
+    const f2Delta = new THREE.Vector3().subVectors(f2End, f2Start);
+    const rail2 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.22, f2Delta.length(), 8),
+      mats.stainless
+    );
+    rail2.position.copy(f2Start).lerp(f2End, 0.5);
+    rail2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), f2Delta.normalize());
+    core.add(rail2);
 
     // Green glowing EXIT sign on every above-ground floor
     if (f >= 0) {
-      const exitSign = new THREE.Mesh(
-        new THREE.BoxGeometry(4.2, 1.8, 0.4),
-        mats.ledGreen
-      );
-      exitSign.position.set(stairX, y0 + floorHeight - 4.5, stairZ + 10);
+      const exitSign = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.1, 0.4), exitSignMat);
+      exitSign.position.set(stairX, y0 + floorHeight - 4.5, stairZ + 9);
       core.add(exitSign);
     }
   }
