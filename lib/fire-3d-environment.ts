@@ -23,35 +23,6 @@ function createSignTexture(text: string, bg = "#0f172a", fg = "#fde047"): THREE.
   return tex;
 }
 
-function createTreeMesh(x: number, z: number, scale = 1): THREE.Group {
-  const tree = new THREE.Group();
-  tree.position.set(x, 0, z);
-
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.1 * scale, 1.5 * scale, 8 * scale, 8),
-    new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 })
-  );
-  trunk.position.y = 4 * scale;
-  tree.add(trunk);
-
-  const leafMatA = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
-  const leafMatB = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 });
-
-  const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(5.5 * scale, 1), leafMatA);
-  c1.position.set(0, 10.5 * scale, 0);
-  tree.add(c1);
-
-  const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(4.0 * scale, 1), leafMatB);
-  c2.position.set(2.2 * scale, 13 * scale, 1.4 * scale);
-  tree.add(c2);
-
-  const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(3.6 * scale, 1), leafMatA);
-  c3.position.set(-2.0 * scale, 12.2 * scale, -1.2 * scale);
-  tree.add(c3);
-
-  return tree;
-}
-
 function createParkedCar(x: number, z: number, rotY: number, colorHex: number): THREE.Group {
   const car = new THREE.Group();
   car.position.set(x, 0, z);
@@ -293,7 +264,7 @@ export function createSiteEnvironment(
     env.add(createParkedCar(parkX - 21 + i * 14, parkZ - 8, Math.PI / 2, carColors[i]));
   }
 
-  // 6. Trees & Landscaping around the Plot
+  // 6. Trees & Landscaping around the Plot (InstancedMesh: 2 draw calls instead of 48!)
   const treeCoords: [number, number, number][] = [
     [-halfPW + 18, halfPD - 18, 1.15],
     [-halfPW + 48, halfPD - 18, 0.95],
@@ -308,9 +279,33 @@ export function createSiteEnvironment(
     [halfPW - 20, -45, 0.95],
     [halfPW - 20, 45, 1.05],
   ];
-  for (const [tx, tz, sc] of treeCoords) {
-    env.add(createTreeMesh(tx, tz, sc));
-  }
+  const trunkGeo = new THREE.CylinderGeometry(1.1, 1.5, 8, 8);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
+  const leafGeo = new THREE.DodecahedronGeometry(5.5, 1);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.82 });
+  const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCoords.length);
+  const leafInst = new THREE.InstancedMesh(leafGeo, leafMat, treeCoords.length * 2);
+  const tDummy = new THREE.Object3D();
+
+  treeCoords.forEach(([tx, tz, sc], idx) => {
+    tDummy.position.set(tx, 4 * sc, tz);
+    tDummy.scale.set(sc, sc, sc);
+    tDummy.updateMatrix();
+    trunkInst.setMatrixAt(idx, tDummy.matrix);
+
+    tDummy.position.set(tx, 10.5 * sc, tz);
+    tDummy.scale.set(sc, sc, sc);
+    tDummy.updateMatrix();
+    leafInst.setMatrixAt(idx * 2, tDummy.matrix);
+
+    tDummy.position.set(tx + 2.0 * sc, 12.8 * sc, tz + 1.2 * sc);
+    tDummy.scale.set(sc * 0.72, sc * 0.72, sc * 0.72);
+    tDummy.updateMatrix();
+    leafInst.setMatrixAt(idx * 2 + 1, tDummy.matrix);
+  });
+  trunkInst.instanceMatrix.needsUpdate = true;
+  leafInst.instanceMatrix.needsUpdate = true;
+  env.add(trunkInst, leafInst);
 
   // 7. 3D Fire Tender Truck parked near 4-Way Fire Brigade Inlet during Fire Drill
   if (isFireDrill) {

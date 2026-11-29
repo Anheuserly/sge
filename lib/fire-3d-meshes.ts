@@ -154,10 +154,10 @@ export function createPipeAssembly(
   const mat = getPipeMaterial(pipe.system, mats);
 
   // Main cylinder
-  const cylGeo = new THREE.CylinderGeometry(radius, radius, length, 16);
+  const cylGeo = new THREE.CylinderGeometry(radius, radius, length, 12);
   const cyl = new THREE.Mesh(cylGeo, mat);
-  cyl.castShadow = true;
-  cyl.receiveShadow = true;
+  cyl.castShadow = pipe.diaMm >= 80 && pipe.system !== "alarm-loop";
+  cyl.receiveShadow = false;
 
   const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
   cyl.position.copy(mid);
@@ -172,14 +172,13 @@ export function createPipeAssembly(
     radius * 1.48,
     radius * 1.48,
     0.75,
-    14
+    10
   );
-  const jointGeo = new THREE.SphereGeometry(radius * 1.18, 12, 12);
+  const jointGeo = new THREE.SphereGeometry(radius * 1.18, 8, 8);
 
   for (const pt of [start, end]) {
     const joint = new THREE.Mesh(jointGeo, mat);
     joint.position.copy(pt);
-    joint.castShadow = true;
     group.add(joint);
 
     const flange = new THREE.Mesh(flangeGeo, mats.darkSteel);

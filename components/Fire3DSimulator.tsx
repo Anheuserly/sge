@@ -27,8 +27,11 @@ import {
   Gauge,
   Hammer,
   Hand,
+  HelpCircle,
   Maximize2,
   Minimize2,
+  PanelRightClose,
+  PanelRightOpen,
   Plus,
   Search,
   Trash2,
@@ -97,17 +100,23 @@ export default function Fire3DSimulator() {
   const [webglError, setWebglError] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [sceneVersion, setSceneVersion] = useState<number>(0);
+  const [showStudioDrawer, setShowStudioDrawer] = useState<boolean>(true);
+  const [showHelpModal, setShowHelpModal] = useState<boolean>(false);
   const perfElRef = useRef<HTMLSpanElement | null>(null);
+  const minimapDotRef = useRef<HTMLDivElement | null>(null);
 
-  const flowDotsRef = useRef<
-    { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; offset: number }[]
-  >([]);
-  const fireParticlesRef = useRef<
-    { mesh: THREE.Mesh; basePos: THREE.Vector3; speed: number; phase: number }[]
-  >([]);
-  const sprayParticlesRef = useRef<
-    { mesh: THREE.Mesh; origin: THREE.Vector3; phase: number }[]
-  >([]);
+  const flowInstRef = useRef<{
+    inst: THREE.InstancedMesh;
+    items: { from: THREE.Vector3; to: THREE.Vector3; offset: number }[];
+  } | null>(null);
+  const fireInstRef = useRef<{
+    inst: THREE.InstancedMesh;
+    items: { basePos: THREE.Vector3; speed: number; phase: number }[];
+  } | null>(null);
+  const sprayInstRef = useRef<{
+    inst: THREE.InstancedMesh;
+    items: { origin: THREE.Vector3; phase: number }[];
+  } | null>(null);
   const charMeshesRef = useRef<
     { group: THREE.Group; home: THREE.Vector3; evac?: THREE.Vector3; phase: number }[]
   >([]);
@@ -570,29 +579,60 @@ export default function Fire3DSimulator() {
     const clock = new THREE.Clock();
     const forward = new THREE.Vector3();
     const right = new THREE.Vector3();
+    const animDummy = new THREE.Object3D();
+    const lerpPt = new THREE.Vector3();
     const animate = () => {
       animId = requestAnimationFrame(animate);
       const dt = Math.min(0.08, clock.getDelta());
       const t = clock.elapsedTime;
 
-      for (const dot of flowDotsRef.current) {
-        const progress = (t * 0.48 + dot.offset) % 1;
-        dot.mesh.position.lerpVectors(dot.from, dot.to, progress);
+      if (flowInstRef.current && flowInstRef.current.items.length > 0) {
+        const { inst, items } = flowInstRef.current;
+        for (let i = 0; i < items.length; i++) {
+          const dot = items[i];
+          const progress = (t * 0.48 + dot.offset) % 1;
+          lerpPt.lerpVectors(dot.from, dot.to, progress);
+          animDummy.position.copy(lerpPt);
+          animDummy.scale.setScalar(1);
+          animDummy.updateMatrix();
+          inst.setMatrixAt(i, animDummy.matrix);
+        }
+        inst.instanceMatrix.needsUpdate = true;
       }
 
-      for (const p of fireParticlesRef.current) {
-        const cycle = (t * p.speed + p.phase) % 1;
-        p.mesh.position.y = p.basePos.y + cycle * 22;
-        p.mesh.position.x = p.basePos.x + Math.sin(t * 4 + p.phase * 6) * 2.5;
-        p.mesh.scale.setScalar(Math.max(0.25, 1.3 - cycle * 0.9));
+      if (fireInstRef.current && fireInstRef.current.items.length > 0) {
+        const { inst, items } = fireInstRef.current;
+        for (let i = 0; i < items.length; i++) {
+          const p = items[i];
+          const cycle = (t * p.speed + p.phase) % 1;
+          animDummy.position.set(
+            p.basePos.x + Math.sin(t * 4 + p.phase * 6) * 2.5,
+            p.basePos.y + cycle * 22,
+            p.basePos.z
+          );
+          animDummy.scale.setScalar(Math.max(0.25, 1.3 - cycle * 0.9));
+          animDummy.updateMatrix();
+          inst.setMatrixAt(i, animDummy.matrix);
+        }
+        inst.instanceMatrix.needsUpdate = true;
       }
 
-      for (const sp of sprayParticlesRef.current) {
-        const cycle = (t * 1.45 + sp.phase) % 1;
-        sp.mesh.position.y = sp.origin.y - cycle * 24;
-        const spread = cycle * 12;
-        sp.mesh.position.x = sp.origin.x + Math.cos(sp.phase * 18) * spread;
-        sp.mesh.position.z = sp.origin.z + Math.sin(sp.phase * 18) * spread;
+      if (sprayInstRef.current && sprayInstRef.current.items.length > 0) {
+        const { inst, items } = sprayInstRef.current;
+        for (let i = 0; i < items.length; i++) {
+          const sp = items[i];
+          const cycle = (t * 1.45 + sp.phase) % 1;
+          const spread = cycle * 12;
+          animDummy.position.set(
+            sp.origin.x + Math.cos(sp.phase * 18) * spread,
+            sp.origin.y - cycle * 24,
+            sp.origin.z + Math.sin(sp.phase * 18) * spread
+          );
+          animDummy.scale.setScalar(1);
+          animDummy.updateMatrix();
+          inst.setMatrixAt(i, animDummy.matrix);
+        }
+        inst.instanceMatrix.needsUpdate = true;
       }
 
       // Animate People (idle bobbing or evacuating toward staircase)
@@ -645,6 +685,13 @@ export default function Fire3DSimulator() {
               ? "Terrace"
               : `Floor ${Math.max(0, Math.floor(camera.position.y / stateRef.current.floorHeight))}`;
         compassElRef.current.textContent = `${cardinal} ${deg}° • ${elev}`;
+      }
+
+      if (minimapDotRef.current) {
+        const nx = Math.max(4, Math.min(96, 50 + (camera.position.x / 280) * 44));
+        const nz = Math.max(4, Math.min(76, 40 + (camera.position.z / 220) * 34));
+        minimapDotRef.current.style.left = `${nx}px`;
+        minimapDotRef.current.style.top = `${nz}px`;
       }
 
       if (renderer) {
@@ -725,9 +772,9 @@ export default function Fire3DSimulator() {
     if (!group || !mats) return;
 
     disposeObject(group, sharedMatSetRef.current);
-    flowDotsRef.current = [];
-    fireParticlesRef.current = [];
-    sprayParticlesRef.current = [];
+    flowInstRef.current = null;
+    fireInstRef.current = null;
+    sprayInstRef.current = null;
     charMeshesRef.current = [];
 
     const isPumpRunning = failover.activePump !== "none";
@@ -762,29 +809,35 @@ export default function Fire3DSimulator() {
       group.add(createBasementParkingLayout(baseY, floorHeight, width, depth, mats));
     }
 
-    // 2. Ground + Upper Floors + Columns + Curtain Walls
+    // 2. Ground + Upper Floors + Columns + Curtain Walls (InstancedMesh -> 4 draw calls total!)
+    const visibleFloors: number[] = [];
     for (let f = 0; f <= floors; f++) {
-      const fy = f * floorHeight;
       const isTerrace = f === floors;
       if (isolateFloor !== "all" && !isTerrace && isolateFloor !== f) continue;
       if (isolateFloor !== "all" && isTerrace && isolateFloor !== 99) continue;
+      visibleFloors.push(f);
+    }
 
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(width, 1.8, depth), mats.concrete);
-      slab.position.set(0, fy - 0.9, 0);
-      slab.receiveShadow = true;
-      slab.castShadow = true;
-      group.add(slab);
+    if (visibleFloors.length > 0) {
+      const dummy = new THREE.Object3D();
+      const slabGeo = new THREE.BoxGeometry(width, 1.8, depth);
+      const slabInst = new THREE.InstancedMesh(slabGeo, mats.concrete, visibleFloors.length);
+      slabInst.receiveShadow = true;
+      slabInst.castShadow = true;
+      visibleFloors.forEach((f, idx) => {
+        dummy.position.set(0, f * floorHeight - 0.9, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        slabInst.setMatrixAt(idx, dummy.matrix);
+      });
+      slabInst.instanceMatrix.needsUpdate = true;
+      group.add(slabInst);
 
-      if (!isTerrace) {
+      const nonTerrace = visibleFloors.filter((f) => f < floors);
+      if (nonTerrace.length > 0) {
         const colGeo = new THREE.BoxGeometry(3.2, floorHeight, 3.2);
-        for (const cx of [-width / 2 + 2, width / 2 - 2]) {
-          for (const cz of [-depth / 2 + 2, depth / 2 - 2]) {
-            const col = new THREE.Mesh(colGeo, mats.darkSteel);
-            col.position.set(cx, fy + floorHeight / 2, cz);
-            col.castShadow = true;
-            group.add(col);
-          }
-        }
+        const colInst = new THREE.InstancedMesh(colGeo, mats.darkSteel, nonTerrace.length * 4);
+        colInst.castShadow = true;
 
         const wallMat = xrayWalls
           ? mats.glass
@@ -794,19 +847,36 @@ export default function Fire3DSimulator() {
               transparent: true,
               opacity: 0.65,
             });
-        const frontBackGeo = new THREE.BoxGeometry(width, floorHeight - 2, 0.8);
+        const fbGeo = new THREE.BoxGeometry(width, floorHeight - 2, 0.8);
         const sideGeo = new THREE.BoxGeometry(0.8, floorHeight - 2, depth);
+        const fbInst = new THREE.InstancedMesh(fbGeo, wallMat, nonTerrace.length * 2);
+        const sideInst = new THREE.InstancedMesh(sideGeo, wallMat, nonTerrace.length * 2);
 
-        for (const zSign of [-1, 1]) {
-          const wMesh = new THREE.Mesh(frontBackGeo, wallMat);
-          wMesh.position.set(0, fy + floorHeight / 2, (zSign * depth) / 2);
-          group.add(wMesh);
+        let cIdx = 0;
+        let wIdx = 0;
+        for (const f of nonTerrace) {
+          const midY = f * floorHeight + floorHeight / 2;
+          for (const cx of [-width / 2 + 2, width / 2 - 2]) {
+            for (const cz of [-depth / 2 + 2, depth / 2 - 2]) {
+              dummy.position.set(cx, midY, cz);
+              dummy.updateMatrix();
+              colInst.setMatrixAt(cIdx++, dummy.matrix);
+            }
+          }
+          for (const zSign of [-1, 1]) {
+            dummy.position.set(0, midY, (zSign * depth) / 2);
+            dummy.updateMatrix();
+            fbInst.setMatrixAt(wIdx, dummy.matrix);
+            dummy.position.set((zSign * width) / 2, midY, 0);
+            dummy.updateMatrix();
+            sideInst.setMatrixAt(wIdx, dummy.matrix);
+            wIdx += 1;
+          }
         }
-        for (const xSign of [-1, 1]) {
-          const sMesh = new THREE.Mesh(sideGeo, wallMat);
-          sMesh.position.set((xSign * width) / 2, fy + floorHeight / 2, 0);
-          group.add(sMesh);
-        }
+        colInst.instanceMatrix.needsUpdate = true;
+        fbInst.instanceMatrix.needsUpdate = true;
+        sideInst.instanceMatrix.needsUpdate = true;
+        group.add(colInst, fbInst, sideInst);
       }
     }
 
@@ -828,10 +898,8 @@ export default function Fire3DSimulator() {
       group.add(zBox);
     }
 
-    // 4. Pipes + Animated Water Flow
-    const flowGeo = new THREE.SphereGeometry(1.15, 8, 8);
-    const flowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-
+    // 4. Pipes + Instanced Animated Water Flow (1 draw call for all flow beads!)
+    const flowItems: { from: THREE.Vector3; to: THREE.Vector3; offset: number }[] = [];
     for (const p of pipes) {
       const pipeGroup = createPipeAssembly(p, mats);
       group.add(pipeGroup);
@@ -840,19 +908,20 @@ export default function Fire3DSimulator() {
         const fromV = new THREE.Vector3(...p.from);
         const toV = new THREE.Vector3(...p.to);
         for (let k = 0; k < 3; k++) {
-          const dot = new THREE.Mesh(flowGeo, flowMat);
-          group.add(dot);
-          flowDotsRef.current.push({
-            mesh: dot,
-            from: fromV,
-            to: toV,
-            offset: k / 3,
-          });
+          flowItems.push({ from: fromV, to: toV, offset: k / 3 });
         }
       }
     }
+    if (flowItems.length > 0) {
+      const flowGeo = new THREE.SphereGeometry(1.15, 8, 8);
+      const flowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const flowInst = new THREE.InstancedMesh(flowGeo, flowMat, flowItems.length);
+      group.add(flowInst);
+      flowInstRef.current = { inst: flowInst, items: flowItems };
+    }
 
-    // 5. Equipment Assemblies (including Butterfly Valve Open/Closed state & Flow Switch Alarm state)
+    // 5. Equipment Assemblies + Instanced Sprinkler Spray Droplets (1 draw call!)
+    const sprayItems: { origin: THREE.Vector3; phase: number }[] = [];
     for (const n of nodes) {
       if (isolateFloor !== "all" && n.floor !== isolateFloor) continue;
 
@@ -878,22 +947,21 @@ export default function Fire3DSimulator() {
       group.add(eq);
 
       if (activeSprinklerFlow && n.category === "sprinkler" && n.floor === fireFloor) {
-        const dropGeo = new THREE.SphereGeometry(0.55, 6, 6);
-        const dropMat = new THREE.MeshBasicMaterial({
-          color: 0x7dd3fc,
-          transparent: true,
-          opacity: 0.78,
-        });
         for (let d = 0; d < 8; d++) {
-          const drop = new THREE.Mesh(dropGeo, dropMat);
-          group.add(drop);
-          sprayParticlesRef.current.push({
-            mesh: drop,
-            origin: new THREE.Vector3(n.x, n.y - 2, n.z),
-            phase: d / 8,
-          });
+          sprayItems.push({ origin: new THREE.Vector3(n.x, n.y - 2, n.z), phase: d / 8 });
         }
       }
+    }
+    if (sprayItems.length > 0) {
+      const dropGeo = new THREE.SphereGeometry(0.55, 6, 6);
+      const dropMat = new THREE.MeshBasicMaterial({
+        color: 0x7dd3fc,
+        transparent: true,
+        opacity: 0.78,
+      });
+      const sprayInst = new THREE.InstancedMesh(dropGeo, dropMat, sprayItems.length);
+      group.add(sprayInst);
+      sprayInstRef.current = { inst: sprayInst, items: sprayItems };
     }
 
     // 6. Character People (Guard, Maintenance, Engineers, Floor Staff)
@@ -915,25 +983,23 @@ export default function Fire3DSimulator() {
       });
     }
 
-    // 7. Fire & Smoke Plume on Selected Fire Floor
+    // 7. Instanced Fire & Smoke Plume on Selected Fire Floor (1 draw call!)
     if (isFireDrill) {
       const fy = fireFloor * floorHeight;
       const fireLight = new THREE.PointLight(0xf97316, 4.5, 110);
       fireLight.position.set(12, fy + 10, 8);
       group.add(fireLight);
 
-      const flameGeo = new THREE.SphereGeometry(2.6, 10, 10);
+      const flameGeo = new THREE.SphereGeometry(2.6, 8, 8);
+      const flameMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8 });
+      const fireInst = new THREE.InstancedMesh(flameGeo, flameMat, 16);
+      const fireItems: { basePos: THREE.Vector3; speed: number; phase: number }[] = [];
+      const col = new THREE.Color();
       for (let i = 0; i < 16; i++) {
         const isSmoke = i > 10;
-        const pMat = new THREE.MeshBasicMaterial({
-          color: isSmoke ? 0x334155 : i % 2 === 0 ? 0xf97316 : 0xfacc15,
-          transparent: true,
-          opacity: isSmoke ? 0.55 : 0.85,
-        });
-        const mesh = new THREE.Mesh(flameGeo, pMat);
-        group.add(mesh);
-        fireParticlesRef.current.push({
-          mesh,
+        col.setHex(isSmoke ? 0x334155 : i % 2 === 0 ? 0xf97316 : 0xfacc15);
+        fireInst.setColorAt(i, col);
+        fireItems.push({
           basePos: new THREE.Vector3(
             12 + ((i % 4) - 1.5) * 2.4,
             fy + 2,
@@ -943,6 +1009,9 @@ export default function Fire3DSimulator() {
           phase: i / 16,
         });
       }
+      if (fireInst.instanceColor) fireInst.instanceColor.needsUpdate = true;
+      group.add(fireInst);
+      fireInstRef.current = { inst: fireInst, items: fireItems };
     }
 
     if (pipeStartPt) {
@@ -1386,7 +1455,7 @@ export default function Fire3DSimulator() {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "minmax(0, 1fr) 375px",
+        gridTemplateColumns: showStudioDrawer ? "minmax(0, 1fr) 375px" : "minmax(0, 1fr) 0px",
         width: "100vw",
         height: "100dvh",
         overflow: "hidden",
@@ -1741,6 +1810,51 @@ export default function Fire3DSimulator() {
             >
               {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
             </button>
+
+            <button
+              type="button"
+              onClick={() => setShowHelpModal((v) => !v)}
+              title="Keyboard Shortcuts & Controls (?)"
+              aria-label="Keyboard Shortcuts and Controls"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                padding: "4px 7px",
+                borderRadius: 6,
+                border: showHelpModal ? "1px solid #38bdf8" : "1px solid rgba(148,163,184,0.22)",
+                backgroundColor: showHelpModal ? "rgba(56,189,248,0.2)" : "rgba(255,255,255,0.08)",
+                color: "#e2e8f0",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              <HelpCircle size={14} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowStudioDrawer((v) => !v)}
+              title={showStudioDrawer ? "Hide Studio Panel" : "Open Studio Panel"}
+              aria-label={showStudioDrawer ? "Hide Studio Panel" : "Open Studio Panel"}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                padding: "4px 8px",
+                borderRadius: 6,
+                border: "1px solid rgba(148,163,184,0.25)",
+                backgroundColor: showStudioDrawer ? "rgba(255,255,255,0.08)" : "rgba(56,189,248,0.22)",
+                color: showStudioDrawer ? "#e2e8f0" : "#38bdf8",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              {showStudioDrawer ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
+              <span>{showStudioDrawer ? "Hide" : "Studio"}</span>
+            </button>
           </div>
           </div>
 
@@ -1994,12 +2108,121 @@ export default function Fire3DSimulator() {
             </div>
           )}
         </div>
+
+        {/* Live 2D Top-Down Minimap */}
+        <div
+          aria-label="Live 2D Top-Down Minimap"
+          style={{
+            position: "absolute",
+            bottom: 56,
+            right: 14,
+            width: 100,
+            height: 80,
+            borderRadius: 8,
+            backgroundColor: "rgba(15, 23, 42, 0.85)",
+            border: "1px solid rgba(148, 163, 184, 0.3)",
+            pointerEvents: "none",
+            overflow: "hidden",
+            zIndex: 15,
+          }}
+        >
+          {/* Building footprint outline */}
+          <div
+            style={{
+              position: "absolute",
+              left: 16,
+              top: 14,
+              right: 16,
+              bottom: 14,
+              border: "1px dashed rgba(148, 163, 184, 0.45)",
+              borderRadius: 3,
+            }}
+          />
+          <span style={{ position: "absolute", top: 2, left: "50%", transform: "translateX(-50%)", fontSize: "0.55rem", fontWeight: 800, color: "#94a3b8" }}>N</span>
+          <span style={{ position: "absolute", bottom: 2, left: "50%", transform: "translateX(-50%)", fontSize: "0.55rem", fontWeight: 800, color: "#64748b" }}>S</span>
+          <span style={{ position: "absolute", left: 4, top: "50%", transform: "translateY(-50%)", fontSize: "0.55rem", fontWeight: 800, color: "#64748b" }}>W</span>
+          <span style={{ position: "absolute", right: 4, top: "50%", transform: "translateY(-50%)", fontSize: "0.55rem", fontWeight: 800, color: "#64748b" }}>E</span>
+          {/* Live camera dot */}
+          <div
+            ref={minimapDotRef}
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              backgroundColor: "#38bdf8",
+              border: "1.5px solid #fff",
+              transform: "translate(-50%, -50%)",
+              boxShadow: "0 0 6px #38bdf8",
+            }}
+          />
+        </div>
+
+        {/* Keyboard Shortcuts & Controls Help Modal */}
+        {showHelpModal && (
+          <div
+            onClick={() => setShowHelpModal(false)}
+            style={{
+              position: "absolute",
+              inset: 0,
+              zIndex: 40,
+              backgroundColor: "rgba(2, 6, 23, 0.72)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 16,
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: "100%",
+                maxWidth: 440,
+                backgroundColor: "#0f172a",
+                border: "1px solid rgba(56, 189, 248, 0.4)",
+                borderRadius: 12,
+                padding: "18px 20px",
+                color: "#f8fafc",
+                boxShadow: "0 20px 40px rgba(0,0,0,0.6)",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                <strong style={{ fontSize: "0.95rem", color: "#38bdf8" }}>FireStudio Controls & Shortcuts</strong>
+                <button
+                  type="button"
+                  onClick={() => setShowHelpModal(false)}
+                  style={{
+                    background: "rgba(255,255,255,0.08)",
+                    border: "none",
+                    color: "#cbd5e1",
+                    borderRadius: 6,
+                    padding: "4px 8px",
+                    fontSize: "0.75rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Close
+                </button>
+              </div>
+              <div style={{ display: "grid", gap: 8, fontSize: "0.78rem", color: "#cbd5e1" }}>
+                <div><strong style={{ color: "#f8fafc" }}>Orbit Mode:</strong> Drag to Orbit &bull; Scroll to Zoom &bull; Right-Drag / Hand Tool to Pan</div>
+                <div><strong style={{ color: "#f8fafc" }}>Walk Mode:</strong> Click 3D View to Lock Mouse &bull; <kbd>W A S D</kbd> Move &bull; <kbd>E</kbd>/<kbd>Space</kbd> Up &bull; <kbd>Q</kbd>/<kbd>Shift</kbd> Down &bull; <kbd>Esc</kbd> Unlock</div>
+                <div><strong style={{ color: "#f8fafc" }}>Inspect & Operate:</strong> Click any Valve to Open/Close &bull; Click Equipment to Inspect Spec &amp; NBC Code</div>
+                <div><strong style={{ color: "#f8fafc" }}>Build Studio:</strong> Select Floor &rarr; Place Equipment or Route Pipes directly onto 3D slabs</div>
+                <div><strong style={{ color: "#f8fafc" }}>Presets &amp; Export:</strong> Use top-left Camera Presets, Cutaway X-Ray, and <code>.GLB</code> / <code>PNG</code> export</div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Right Control Studio Drawer */}
       <aside
         style={{
-          display: "flex",
+          display: showStudioDrawer ? "flex" : "none",
           flexDirection: "column",
           height: "100%",
           backgroundColor: "#0f172a",
