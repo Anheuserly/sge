@@ -5,10 +5,11 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Calculator,
   Check,
   FileText,
-  Globe,
+  Lock,
   MessageCircle,
   ShieldCheck,
   TvMinimalPlay,
@@ -16,8 +17,25 @@ import {
 import { company } from "@/lib/content";
 import manifest from "@/lib/ebooks-manifest.json";
 import type { EbookEntry } from "../page";
-import EbookReaderClient from "./EbookReaderClient";
-import DownloadLanguageModal from "./DownloadLanguageModal";
+
+function getBundleForVolume(num: number) {
+  if (num <= 12) {
+    return {
+      name: "Fire Fighting, MEP & Site Engineering (12 E-Books Bundle)",
+      url: "https://superprofile.bio/vp/fire-fighting--mep---site-engineering-12-e-books-bundle",
+    };
+  }
+  if (num <= 24) {
+    return {
+      name: "NLP, Mindset & Business Mastery (12 E-Books Bundle)",
+      url: "https://superprofile.bio/vp/nlp--mindset---business-mastery-12-e-books-bundle",
+    };
+  }
+  return {
+    name: "Khud Se Milne Ka Samay — Episodes 1 to 9 Bundle",
+    url: "https://superprofile.bio/vp/khud-se-milne-ka-samay-ep1-to-9-ebooks-bundle",
+  };
+}
 
 const ebooks = manifest as EbookEntry[];
 
@@ -309,14 +327,26 @@ export default async function EbookDetailPage({
 
               {/* Primary Actions */}
               <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", marginTop: "0.25rem" }}>
-                <DownloadLanguageModal
-                  slug={book.slug}
-                  title={book.title}
-                  docCode={book.docCode}
-                  pdfUrl={book.pdf}
-                  pages={book.pages}
-                  accent={book.accent}
-                />
+                <a
+                  href={getBundleForVolume(book.number).url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 7,
+                    padding: "0.75rem 1.2rem",
+                    borderRadius: 6,
+                    backgroundColor: book.accent,
+                    color: "#ffffff",
+                    fontSize: "0.86rem",
+                    fontWeight: 800,
+                    textDecoration: "none",
+                    boxShadow: "0 6px 18px rgba(0,0,0,0.22)",
+                  }}
+                >
+                  Get in ₹99 SuperProfile Bundle <ArrowUpRight size={15} />
+                </a>
 
                 <a
                   href={book.sample}
@@ -336,25 +366,6 @@ export default async function EbookDetailPage({
                   }}
                 >
                   <FileText size={15} /> Free Sample
-                </a>
-
-                <a
-                  href="#ebook-translate"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 7,
-                    padding: "0.75rem 1.05rem",
-                    borderRadius: 6,
-                    border: `1px solid ${isLight ? "#94a3b8" : "rgba(255,255,255,0.3)"}`,
-                    backgroundColor: isLight ? "#ffffff" : "transparent",
-                    color: heroInk,
-                    fontSize: "0.84rem",
-                    fontWeight: 700,
-                    textDecoration: "none",
-                  }}
-                >
-                  <Globe size={15} /> Translate (100+ Languages)
                 </a>
 
                 <a
@@ -477,17 +488,71 @@ export default async function EbookDetailPage({
           </div>
         </div>
 
-        {/* 3. Live Interactive PDF Reader & Multi-Language Translator */}
-        <EbookReaderClient
-          slug={book.slug}
-          title={book.title}
-          subtitle={book.subtitle}
-          docCode={book.docCode}
-          pdf={book.pdf}
-          sample={book.sample}
-          pages={book.pages}
-          accent={book.accent}
-        />
+        {/* 3. SuperProfile Bundle Access Callout */}
+        <div
+          style={{
+            padding: "1.5rem",
+            borderRadius: 10,
+            border: "1px solid #cbd5e1",
+            background: "linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%)",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "1rem",
+          }}
+        >
+          <div style={{ maxWidth: 660 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 800, color: book.accent, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <Lock size={14} /> Full {book.pages}-Page Digital Manual
+            </div>
+            <h2 style={{ margin: "0.3rem 0 0.35rem", fontSize: "1.22rem", color: "var(--navy)" }}>
+              Included in {getBundleForVolume(book.number).name}
+            </h2>
+            <p style={{ margin: 0, fontSize: "0.88rem", color: "#475569", lineHeight: 1.55 }}>
+              Full PDF downloads are now available exclusively inside our ₹99 SuperProfile bundle. Get instant access to this manual along with the complete collection.
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
+            <a
+              href={getBundleForVolume(book.number).url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 7,
+                padding: "0.8rem 1.25rem",
+                borderRadius: 8,
+                backgroundColor: book.accent,
+                color: "#ffffff",
+                fontSize: "0.88rem",
+                fontWeight: 800,
+                textDecoration: "none",
+              }}
+            >
+              Buy Bundle for ₹99 <ArrowUpRight size={15} />
+            </a>
+            <Link
+              href="/ebooks"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 7,
+                padding: "0.8rem 1.1rem",
+                borderRadius: 8,
+                border: "1px solid #cbd5e1",
+                backgroundColor: "#ffffff",
+                color: "var(--navy)",
+                fontSize: "0.86rem",
+                fontWeight: 700,
+                textDecoration: "none",
+              }}
+            >
+              View All 3 Bundles
+            </Link>
+          </div>
+        </div>
 
         {/* 4. Topic Series & Context-Aware Companion Calculators */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.25rem" }}>

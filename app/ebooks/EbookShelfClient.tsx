@@ -1,440 +1,323 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { Search, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, CheckCircle2, ExternalLink, Sparkles } from "lucide-react";
 import type { EbookEntry } from "./page";
 
-type DisciplineKey =
-  | "all"
-  | "fire-academy"
-  | "business-coach"
-  | "fire-design"
-  | "pumps-controls"
-  | "alarm-suppression"
-  | "noc-compliance"
-  | "electrical-calc"
-  | "mindset-nlp"
-  | "success-goals"
-  | "health-wealth";
-
-const DISCIPLINES: { key: DisciplineKey; label: string }[] = [
-  { key: "all", label: "All Volumes" },
-  { key: "fire-academy", label: "Fire Academy (1–12)" },
-  { key: "business-coach", label: "Business Coach (13–33)" },
-  { key: "fire-design", label: "Fire & Hydraulics" },
-  { key: "pumps-controls", label: "Pumps & Controls" },
-  { key: "alarm-suppression", label: "Alarm & Suppression" },
-  { key: "noc-compliance", label: "NBC & Fire NOC" },
-  { key: "electrical-calc", label: "Electrical & Site Math" },
-  { key: "mindset-nlp", label: "Mindset & NLP" },
-  { key: "success-goals", label: "Success & Goals" },
-  { key: "health-wealth", label: "Health, Business & Life" },
-];
-
-const SLUG_TO_DISCIPLINE: Record<string, DisciplineKey> = {
-  "fire-fighting-system-a-to-z": "fire-design",
-  "fire-protection-design-handbook-nbc-2016": "fire-design",
-  "sprinkler-system-design-workbook": "fire-design",
-  "fire-pump-house-installation-operation": "pumps-controls",
-  "pump-controller-pressure-switch-field-manual": "pumps-controls",
-  "fire-alarm-design-cable-calculation": "alarm-suppression",
-  "special-hazard-suppression-guide": "alarm-suppression",
-  "fire-extinguishers-home-office-safety": "alarm-suppression",
-  "fire-noc-building-approval-playbook": "noc-compliance",
-  "cable-sizing-lt-panel-short-circuit-guide": "electrical-calc",
-  "ht-cable-hipot-testing-fault-location": "electrical-calc",
-  "site-engineer-calculation-handbook": "electrical-calc",
-  "subconscious-mind-rewiring-10x": "mindset-nlp",
-  "nlp-memory-ras-brain-training": "mindset-nlp",
-  "positive-attitude-belief-behavior": "mindset-nlp",
-  "emotional-immunity-cortisol-fear-reset": "mindset-nlp",
-  "beat-procrastination-five-minute-rule": "success-goals",
-  "five-ds-and-3c-growth-blueprint": "success-goals",
-  "khud-se-milne-ka-samay-silence-osho": "success-goals",
-  "shine-goal-setting-napoleon-hill-g10": "success-goals",
-  "natural-health-superfoods-60-trillion-cells": "health-wealth",
-  "online-business-ai-tools-monetization": "health-wealth",
-  "relationships-parenting-generational-wisdom": "health-wealth",
-  "business-coach-daily-execution-workbook": "health-wealth",
-  "khud-se-milne-ka-samay-ep1": "mindset-nlp",
-  "khud-se-milne-ka-samay-ep2": "mindset-nlp",
-  "khud-se-milne-ka-samay-ep3": "mindset-nlp",
-  "khud-se-milne-ka-samay-ep4": "mindset-nlp",
-  "khud-se-milne-ka-samay-ep5": "mindset-nlp",
-  "khud-se-milne-ka-samay-ep6": "mindset-nlp",
-  "khud-se-milne-ka-samay-ep7": "mindset-nlp",
-  "khud-se-milne-ka-samay-ep8": "mindset-nlp",
-  "khud-se-milne-ka-samay-ep9": "mindset-nlp",
+type BundleConfig = {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  price: string;
+  cover: string;
+  url: string;
+  accent: string;
+  gradient: string;
+  minVol: number;
+  maxVol: number;
+  highlights: string[];
 };
 
+const BUNDLES: BundleConfig[] = [
+  {
+    id: "fire-mep",
+    badge: "Bundle 01 • 12 PDF Manuals",
+    title: "Fire Fighting, MEP & Site Engineering",
+    subtitle: "Complete field engineering library covering NBC 2016, pump houses, sprinklers, alarms, NOC & site math.",
+    price: "₹99",
+    cover: "/ebooks/bundles/fire-mep-bundle.jpg",
+    url: "https://superprofile.bio/vp/fire-fighting--mep---site-engineering-12-e-books-bundle",
+    accent: "#9f2d20",
+    gradient: "linear-gradient(135deg, #142234 0%, #6b1d14 100%)",
+    minVol: 1,
+    maxVol: 12,
+    highlights: [
+      "12 Print-Ready A4 Engineering Handbooks (Vol. 01 – Vol. 12)",
+      "NBC 2016 Part IV, NFPA & IS Code Design References",
+      "Worked SI Calculations, Pump & Cable Sizing Checklists",
+    ],
+  },
+  {
+    id: "nlp-mindset",
+    badge: "Bundle 02 • 12 PDF Playbooks",
+    title: "NLP, Mindset & Business Mastery",
+    subtitle: "Subconscious mind rewiring, NLP techniques, goal setting, business systems & daily execution workbooks.",
+    price: "₹99",
+    cover: "/ebooks/bundles/nlp-mindset-bundle.jpg",
+    url: "https://superprofile.bio/vp/nlp--mindset---business-mastery-12-e-books-bundle",
+    accent: "#b45309",
+    gradient: "linear-gradient(135deg, #1e1b4b 0%, #78350f 100%)",
+    minVol: 13,
+    maxVol: 24,
+    highlights: [
+      "12 Practical NLP & Business Growth E-Books (Vol. 13 – Vol. 24)",
+      "Hindi + Hinglish Action Frameworks by Coach Anil Saini",
+      "Daily Execution Templates, Scripts & Goal Workbooks",
+    ],
+  },
+  {
+    id: "khud-se-milne",
+    badge: "Bundle 03 • 9 Episode E-Books",
+    title: "Khud Se Milne Ka Samay (Ep. 1 to 9)",
+    subtitle: "All 9 episodes of the signature self-discovery & inner clarity series compiled into separate digital e-books.",
+    price: "₹99",
+    cover: "/ebooks/bundles/khud-se-milne-bundle.jpg",
+    url: "https://superprofile.bio/vp/khud-se-milne-ka-samay-ep1-to-9-ebooks-bundle",
+    accent: "#0f766e",
+    gradient: "linear-gradient(135deg, #0f172a 0%, #115e59 100%)",
+    minVol: 25,
+    maxVol: 33,
+    highlights: [
+      "9 Separate Episode E-Books (Episodes 1 to 9 Complete Series)",
+      "Deep Reflection Exercises & Life Clarity Prompts",
+      "Instant Digital ZIP Download via SuperProfile",
+    ],
+  },
+];
+
 export default function EbookShelfClient({ ebooks }: { ebooks: EbookEntry[] }) {
-  const [discipline, setDiscipline] = useState<DisciplineKey>("all");
-  const [query, setQuery] = useState("");
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return ebooks.filter((book) => {
-      const cat = SLUG_TO_DISCIPLINE[book.slug] || "fire-design";
-      const isBusiness = book.number >= 13;
-      if (discipline === "fire-academy" && isBusiness) return false;
-      if (discipline === "business-coach" && !isBusiness) return false;
-      if (discipline !== "all" && discipline !== "fire-academy" && discipline !== "business-coach" && cat !== discipline) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        book.title.toLowerCase().includes(q) ||
-        book.subtitle.toLowerCase().includes(q) ||
-        book.level.toLowerCase().includes(q) ||
-        (book.docCode || "").toLowerCase().includes(q) ||
-        book.chapters.some((c) => c.toLowerCase().includes(q))
-      );
-    });
-  }, [ebooks, discipline, query]);
-
   return (
     <div>
-      <style>{`
-        .sge-shelf-controls {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.9rem;
-          padding-bottom: 1.25rem;
-          border-bottom: 1px solid var(--line);
-          margin-bottom: 1.75rem;
-        }
-        .sge-filter-tabs {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.45rem;
-        }
-        .sge-filter-btn {
-          appearance: none;
-          border: 1px solid var(--line);
-          background: #ffffff;
-          color: #334155;
-          font-size: 0.78rem;
-          font-weight: 600;
-          padding: 0.42rem 0.78rem;
-          border-radius: 6px;
-          cursor: pointer;
-          transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-        }
-        .sge-filter-btn:hover {
-          border-color: #94a3b8;
-          color: var(--navy);
-        }
-        .sge-filter-btn[data-active="true"] {
-          background: var(--navy);
-          border-color: var(--navy);
-          color: #ffffff;
-        }
-        .sge-shelf-search {
-          position: relative;
-          min-width: 240px;
-          flex: 0 1 290px;
-        }
-        .sge-shelf-search input {
-          width: 100%;
-          height: 2.3rem;
-          padding: 0 2rem 0 2.1rem;
-          border: 1px solid #cbd5e1;
-          border-radius: 6px;
-          font-size: 0.82rem;
-          color: var(--ink);
-          background: #ffffff;
-        }
-        .sge-shelf-search input:focus {
-          outline: 2px solid var(--navy);
-          border-color: var(--navy);
-        }
-        .sge-book-card {
-          display: flex;
-          flex-direction: column;
-          text-decoration: none;
-          border: 1px solid var(--line);
-          border-radius: 8px;
-          background: #ffffff;
-          overflow: hidden;
-          transition: border-color 0.18s ease, box-shadow 0.18s ease;
-        }
-        .sge-book-card:hover {
-          border-color: var(--navy);
-          box-shadow: 0 10px 26px rgba(11, 19, 43, 0.08);
-        }
-        .sge-book-mat {
-          background: #f1f5f9;
-          border-bottom: 1px solid var(--line);
-          padding: 1.5rem 1.4rem;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-        }
-        .sge-book-cover {
-          width: 100%;
-          max-width: 196px;
-          height: auto;
-          border-radius: 3px;
-          box-shadow:
-            4px 0 0 #e2e8f0,
-            6px 12px 24px -6px rgba(11, 19, 43, 0.34);
-          transition: transform 0.2s ease;
-        }
-        .sge-book-card:hover .sge-book-cover {
-          transform: translateY(-3px);
-        }
-        .sge-book-meta {
-          padding: 1rem 1.15rem 1.2rem;
-          display: flex;
-          flex-direction: column;
-          gap: 0.35rem;
-          flex: 1;
-        }
-        .sge-book-kicker {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
-          font-size: 0.7rem;
-          font-weight: 700;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          color: #64748b;
-        }
-        .sge-book-title {
-          margin: 0.1rem 0 0;
-          font-size: 1rem;
-          font-weight: 700;
-          color: var(--navy);
-          line-height: 1.3;
-        }
-        .sge-book-sub {
-          margin: 0;
-          font-size: 0.8rem;
-          color: #475569;
-          line-height: 1.42;
-        }
-      `}</style>
-
+      {/* Storefront Header Banner */}
       <div
         style={{
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "0.75rem",
-          padding: "0.9rem 1.15rem",
+          gap: "1rem",
+          padding: "1.15rem 1.35rem",
           borderRadius: 12,
           background: "linear-gradient(135deg, #142234 0%, #6b1d14 100%)",
           color: "#ffffff",
-          marginBottom: "1rem",
+          marginBottom: "1.75rem",
+          boxShadow: "0 10px 28px rgba(15, 23, 42, 0.14)",
         }}
       >
         <div>
-          <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#fde68a", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-            Instant Digital Bundles • 12 PDF Handbooks Each
-          </div>
-          <div style={{ fontSize: "1rem", fontWeight: 800, marginTop: 2 }}>
-            Fire &amp; MEP Engineering (₹99) • NLP, Mindset &amp; Business Mastery (₹99)
-          </div>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-          <a
-            href="https://superprofile.bio/vp/fire-fighting--mep---site-engineering-12-e-books-bundle"
-            target="_blank"
-            rel="noopener noreferrer"
+          <div
             style={{
-              padding: "0.55rem 0.95rem",
-              borderRadius: 8,
-              background: "#9f2d20",
-              border: "1px solid rgba(255,255,255,0.28)",
-              color: "#ffffff",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              fontSize: "0.72rem",
               fontWeight: 800,
-              fontSize: "0.82rem",
-              textDecoration: "none",
+              color: "#fde68a",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
             }}
           >
-            Fire &amp; MEP Bundle (₹99) →
-          </a>
-          <a
-            href="https://superprofile.bio/vp/nlp--mindset---business-mastery-12-e-books-bundle"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              padding: "0.55rem 0.95rem",
-              borderRadius: 8,
-              background: "#b45309",
-              border: "1px solid rgba(255,255,255,0.28)",
-              color: "#ffffff",
-              fontWeight: 800,
-              fontSize: "0.82rem",
-              textDecoration: "none",
-            }}
-          >
-            NLP &amp; Business Bundle (₹99) →
-          </a>
-          <a
-            href="https://superprofile.bio/coachanilsaininlp"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              padding: "0.55rem 0.9rem",
-              borderRadius: 8,
-              background: "rgba(255,255,255,0.12)",
-              color: "#ffffff",
-              fontWeight: 700,
-              fontSize: "0.82rem",
-              textDecoration: "none",
-            }}
-          >
-            Open Store
-          </a>
+            <Sparkles size={14} /> Official SuperProfile Digital Store • Instant Download
+          </div>
+          <h2 style={{ fontSize: "1.22rem", fontWeight: 800, margin: "0.25rem 0 0.2rem", color: "#ffffff" }}>
+            3 Complete E-Book Bundles — ₹99 Each
+          </h2>
+          <p style={{ margin: 0, fontSize: "0.86rem", color: "#e2e8f0" }}>
+            All {ebooks.length} volumes are now exclusively available as curated digital bundles on SuperProfile with instant UPI/Card checkout.
+          </p>
         </div>
+
+        <a
+          href="https://superprofile.bio/coachanilsaininlp"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 7,
+            padding: "0.7rem 1.15rem",
+            borderRadius: 8,
+            background: "#ffffff",
+            color: "#142234",
+            fontWeight: 800,
+            fontSize: "0.85rem",
+            textDecoration: "none",
+            whiteSpace: "nowrap",
+          }}
+        >
+          Visit SuperProfile Store <ExternalLink size={15} />
+        </a>
       </div>
 
-      <div className="sge-shelf-controls">
-        <div className="sge-filter-tabs" role="tablist" aria-label="Filter e-books by discipline">
-          {DISCIPLINES.map((d) => {
-            const count =
-              d.key === "all"
-                ? ebooks.length
-                : ebooks.filter((b) => SLUG_TO_DISCIPLINE[b.slug] === d.key).length;
-            return (
-              <button
-                key={d.key}
-                type="button"
-                role="tab"
-                aria-selected={discipline === d.key}
-                data-active={discipline === d.key}
-                className="sge-filter-btn"
-                onClick={() => setDiscipline(d.key)}
-              >
-                {d.label} ({count})
-              </button>
-            );
-          })}
-        </div>
+      {/* 3 Bundle Cards Grid */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
+          gap: "1.5rem",
+        }}
+      >
+        {BUNDLES.map((bundle) => {
+          const includedBooks = ebooks.filter(
+            (e) => e.number >= bundle.minVol && e.number <= bundle.maxVol
+          );
+          const totalPages = includedBooks.reduce((sum, b) => sum + b.pages, 0);
 
-        <div className="sge-shelf-search">
-          <Search
-            size={14}
-            color="#64748b"
-            style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search title, NBC, pump, cable..."
-            aria-label="Search e-books"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear search"
+          return (
+            <article
+              key={bundle.id}
               style={{
-                position: "absolute",
-                right: 6,
-                top: "50%",
-                transform: "translateY(-50%)",
-                border: 0,
-                background: "transparent",
-                cursor: "pointer",
-                padding: 4,
                 display: "flex",
-                color: "#64748b",
+                flexDirection: "column",
+                borderRadius: 12,
+                overflow: "hidden",
+                border: "1px solid #cbd5e1",
+                backgroundColor: "#ffffff",
+                boxShadow: "0 8px 24px rgba(15, 23, 42, 0.06)",
               }}
             >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <div
-          style={{
-            padding: "2.5rem 1.5rem",
-            textAlign: "center",
-            border: "1px dashed #cbd5e1",
-            borderRadius: 8,
-            background: "#f8fafc",
-          }}
-        >
-          <p style={{ margin: "0 0 0.75rem", color: "#334155", fontSize: "0.92rem" }}>
-            No manuals match &ldquo;{query}&rdquo; in this category.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setDiscipline("all");
-              setQuery("");
-            }}
-            style={{
-              border: "1px solid var(--navy)",
-              background: "var(--navy)",
-              color: "#fff",
-              borderRadius: 6,
-              padding: "0.45rem 0.9rem",
-              fontSize: "0.8rem",
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            Show All {ebooks.length} Volumes
-          </button>
-        </div>
-      ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(252px, 1fr))",
-            gap: "1.4rem",
-          }}
-        >
-          {filtered.map((e) => (
-            <Link key={e.slug} href={`/ebooks/${e.slug}`} className="sge-book-card">
-              <div className="sge-book-mat">
+              {/* Cover Image */}
+              <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", backgroundColor: "#0f172a" }}>
                 <Image
-                  src={e.cover}
-                  alt={`${e.title} cover`}
-                  width={220}
-                  height={311}
-                  className="sge-book-cover"
+                  src={bundle.cover}
+                  alt={bundle.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 420px"
+                  style={{ objectFit: "cover" }}
                 />
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 12,
+                    left: 12,
+                    padding: "0.3rem 0.65rem",
+                    borderRadius: 999,
+                    backgroundColor: "rgba(15, 23, 42, 0.85)",
+                    color: "#fde68a",
+                    fontSize: "0.72rem",
+                    fontWeight: 800,
+                    letterSpacing: "0.04em",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {bundle.badge}
+                </div>
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: 12,
+                    right: 12,
+                    padding: "0.35rem 0.75rem",
+                    borderRadius: 8,
+                    backgroundColor: bundle.accent,
+                    color: "#ffffff",
+                    fontSize: "0.95rem",
+                    fontWeight: 900,
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+                  }}
+                >
+                  {bundle.price} Only
+                </div>
               </div>
 
-              <div className="sge-book-meta">
-                <div className="sge-book-kicker">
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--navy)" }}>
-                    <span
-                      style={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: 1,
-                        backgroundColor: e.accent,
-                        display: "inline-block",
-                      }}
-                    />
-                    Vol. {String(e.number).padStart(2, "0")}
-                  </span>
-                  <span>
-                    {e.pages} pp &middot; {e.level}
-                  </span>
+              {/* Card Body */}
+              <div style={{ padding: "1.25rem", display: "flex", flexDirection: "column", flex: 1, gap: "0.85rem" }}>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: "1.18rem", fontWeight: 800, color: "var(--navy)", lineHeight: 1.28 }}>
+                    {bundle.title}
+                  </h3>
+                  <p style={{ margin: "0.4rem 0 0", fontSize: "0.85rem", color: "#475569", lineHeight: 1.5 }}>
+                    {bundle.subtitle}
+                  </p>
                 </div>
 
-                <h3 className="sge-book-title">{e.title}</h3>
-                <p className="sge-book-sub">{e.subtitle}</p>
+                {/* Quick Stats */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.9rem",
+                    fontSize: "0.76rem",
+                    fontWeight: 700,
+                    color: "#334155",
+                    padding: "0.55rem 0.75rem",
+                    borderRadius: 6,
+                    backgroundColor: "#f8fafc",
+                    border: "1px solid #e2e8f0",
+                  }}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <BookOpen size={14} color={bundle.accent} />
+                    {includedBooks.length} E-Books
+                  </span>
+                  <span>&bull;</span>
+                  <span>{totalPages.toLocaleString("en-IN")}+ Pages</span>
+                  <span>&bull;</span>
+                  <span>Instant ZIP</span>
+                </div>
+
+                {/* Highlights */}
+                <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "0.42rem" }}>
+                  {bundle.highlights.map((item) => (
+                    <li
+                      key={item}
+                      style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: 7,
+                        fontSize: "0.81rem",
+                        color: "#1e293b",
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      <CheckCircle2 size={15} color={bundle.accent} style={{ flexShrink: 0, marginTop: 2 }} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Included Volumes List */}
+                {includedBooks.length > 0 && (
+                  <details
+                    style={{
+                      borderTop: "1px solid #e2e8f0",
+                      paddingTop: "0.7rem",
+                      fontSize: "0.8rem",
+                      color: "#334155",
+                    }}
+                  >
+                    <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--navy)" }}>
+                      View all {includedBooks.length} included titles
+                    </summary>
+                    <ol style={{ margin: "0.55rem 0 0", paddingLeft: "1.2rem", display: "grid", gap: "0.28rem", lineHeight: 1.4 }}>
+                      {includedBooks.map((b) => (
+                        <li key={b.slug}>{b.title}</li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
+
+                {/* Buy CTA */}
+                <div style={{ marginTop: "auto", paddingTop: "0.4rem" }}>
+                  <a
+                    href={bundle.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 7,
+                      width: "100%",
+                      padding: "0.82rem 1rem",
+                      borderRadius: 8,
+                      background: bundle.gradient,
+                      color: "#ffffff",
+                      fontSize: "0.9rem",
+                      fontWeight: 800,
+                      textDecoration: "none",
+                      boxShadow: "0 4px 12px rgba(15, 23, 42, 0.16)",
+                    }}
+                  >
+                    Get Bundle for {bundle.price} on SuperProfile <ArrowUpRight size={16} />
+                  </a>
+                </div>
               </div>
-            </Link>
-          ))}
-        </div>
-      )}
+            </article>
+          );
+        })}
+      </div>
     </div>
   );
 }
