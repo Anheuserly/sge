@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { PipeSegment3D, PipeSystemType, SimNode3D } from "./fire-3d-data";
+import type { CharacterActor3D, PipeSegment3D, PipeSystemType, SimNode3D } from "./fire-3d-data";
 
 export interface MaterialBank {
   hydrantPipe: THREE.MeshStandardMaterial;
@@ -207,7 +207,7 @@ export function createPipeAssembly(
 export function createEquipmentAssembly(
   node: SimNode3D,
   mats: MaterialBank,
-  options: { isSelected?: boolean; isAlarmActive?: boolean } = {}
+  options: { isSelected?: boolean; isAlarmActive?: boolean; isOpen?: boolean } = {}
 ): THREE.Group {
   const group = new THREE.Group();
   group.position.set(node.x, node.y, node.z);
@@ -401,38 +401,65 @@ export function createEquipmentAssembly(
     }
 
     case "landing-valve": {
-      // Fire Hose Cabinet (FHC)
+      // Complete Riser Hydrant Station: FHC Hose Box + 2x RRL Hoses + Branch Pipe + Hose Reel Drum + Landing Valve
       const fhc = new THREE.Mesh(
-        new THREE.BoxGeometry(6.5, 8.5, 3.2),
+        new THREE.BoxGeometry(8.2, 10.5, 3.6),
         mats.cabinetRed
       );
-      fhc.position.set(0, 6.5, 0);
+      fhc.position.set(0, 6.2, 0);
       fhc.castShadow = true;
       group.add(fhc);
 
-      // Hose Reel Drum inside/side
+      // Glass front door frame
+      const doorGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(7.0, 9.0, 0.3),
+        mats.glass
+      );
+      doorGlass.position.set(0, 6.2, 1.85);
+      group.add(doorGlass);
+
+      // 2x Coiled RRL Canvas Hoses inside box
+      for (const hx of [-1.8, 1.6]) {
+        const rrl = new THREE.Mesh(
+          new THREE.TorusGeometry(1.2, 0.45, 10, 18),
+          mats.whitePlastic
+        );
+        rrl.position.set(hx, 4.2, 1.1);
+        group.add(rrl);
+      }
+
+      // Brass Branch Pipe Nozzle inside box
+      const branch = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.45, 3.6, 10),
+        mats.brass
+      );
+      branch.rotation.z = Math.PI / 6;
+      branch.position.set(2.2, 8.2, 1.2);
+      group.add(branch);
+
+      // First-Aid Hose Reel Drum (30m)
       const reel = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.0, 2.0, 1.6, 16),
+        new THREE.CylinderGeometry(2.1, 2.1, 1.8, 16),
         mats.hydrantPipe
       );
       reel.rotation.x = Math.PI / 2;
-      reel.position.set(0, 6.5, 1.4);
+      reel.position.set(-1.4, 8.2, 1.2);
       group.add(reel);
 
-      // Brass landing valve & handwheel
+      // Gunmetal Landing Valve & Handwheel on Riser Side
       const valve = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.7, 0.7, 2.2, 10),
+        new THREE.CylinderGeometry(0.8, 0.8, 2.6, 10),
         mats.brass
       );
-      valve.position.set(-4.2, 6, 0);
+      valve.position.set(-5.2, 6.0, 0);
       group.add(valve);
 
       const wheel = new THREE.Mesh(
-        new THREE.TorusGeometry(1.1, 0.2, 8, 16),
+        new THREE.TorusGeometry(1.2, 0.22, 8, 16),
         mats.darkSteel
       );
       wheel.rotation.x = Math.PI / 2;
-      wheel.position.set(-4.2, 7.2, 0);
+      wheel.position.set(-5.2, 7.4, 0);
       group.add(wheel);
       break;
     }
@@ -466,31 +493,55 @@ export function createEquipmentAssembly(
       break;
     }
 
-    case "butterfly-valve":
-    case "alarm-valve": {
+    case "butterfly-valve": {
+      const isOpen = options.isOpen !== false;
       const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.1, 2.1, 3.2, 14),
-        mats.hydrantPipe
+        new THREE.CylinderGeometry(1.9, 1.9, 2.8, 14),
+        isOpen ? mats.hydrantPipe : mats.darkSteel
       );
-      body.position.y = 4;
+      body.position.y = 2;
       group.add(body);
 
+      // Open/Closed Lever / Handwheel
+      const lever = new THREE.Mesh(
+        new THREE.BoxGeometry(3.8, 0.45, 0.65),
+        isOpen ? mats.ledGreen : mats.ledRed
+      );
+      lever.position.y = 3.7;
+      lever.rotation.y = isOpen ? 0 : Math.PI / 2;
+      group.add(lever);
+
       const wheel = new THREE.Mesh(
-        new THREE.TorusGeometry(1.6, 0.25, 8, 16),
+        new THREE.TorusGeometry(1.35, 0.22, 8, 16),
         mats.darkSteel
       );
-      wheel.position.set(2.2, 4.5, 0);
+      wheel.position.set(2.0, 2.2, 0);
       wheel.rotation.y = Math.PI / 2;
       group.add(wheel);
+      break;
+    }
 
-      if (kind === "alarm-valve") {
-        const gong = new THREE.Mesh(
-          new THREE.SphereGeometry(1.4, 12, 12),
-          mats.brass
-        );
-        gong.position.set(-2.5, 5.5, 0);
-        group.add(gong);
-      }
+    case "alarm-valve": {
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.3, 2.3, 4.2, 14),
+        mats.hydrantPipe
+      );
+      body.position.y = 4.2;
+      group.add(body);
+
+      const retardChamber = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1, 1.1, 3.0, 12),
+        mats.cabinetRed
+      );
+      retardChamber.position.set(2.6, 4.5, 0);
+      group.add(retardChamber);
+
+      const gong = new THREE.Mesh(
+        new THREE.SphereGeometry(1.5, 12, 12),
+        options.isAlarmActive ? mats.ledAmber : mats.brass
+      );
+      gong.position.set(-2.6, 5.8, 0);
+      group.add(gong);
       break;
     }
 
@@ -530,18 +581,27 @@ export function createEquipmentAssembly(
 
     case "flow-switch": {
       const box = new THREE.Mesh(
-        new THREE.BoxGeometry(2.6, 2.2, 2.2),
+        new THREE.BoxGeometry(2.8, 2.4, 2.4),
         mats.cabinetRed
       );
       box.position.y = 1.4;
       group.add(box);
+
+      const led = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 8, 8),
+        options.isAlarmActive ? mats.ledRed : mats.ledGreen
+      );
+      led.position.set(0, 2.7, 0);
+      group.add(led);
       break;
     }
 
-    case "facp": {
+    case "facp":
+    case "annunciation-panel": {
+      const isAnnunc = kind === "annunciation-panel";
       const cab = new THREE.Mesh(
-        new THREE.BoxGeometry(6.5, 8.5, 2.4),
-        mats.cabinetRed
+        new THREE.BoxGeometry(isAnnunc ? 5.6 : 6.5, isAnnunc ? 6.8 : 8.5, 2.4),
+        isAnnunc ? mats.darkSteel : mats.cabinetRed
       );
       cab.position.y = 10;
       cab.castShadow = true;
@@ -551,8 +611,19 @@ export function createEquipmentAssembly(
         new THREE.BoxGeometry(3.6, 1.8, 0.3),
         options.isAlarmActive ? mats.ledRed : mats.ledGreen
       );
-      lcd.position.set(0, 11.4, 1.25);
+      lcd.position.set(0, 11.2, 1.25);
       group.add(lcd);
+
+      if (isAnnunc) {
+        for (let z = 0; z < 4; z++) {
+          const zLed = new THREE.Mesh(
+            new THREE.SphereGeometry(0.28, 6, 6),
+            options.isAlarmActive && z === 1 ? mats.ledRed : mats.ledGreen
+          );
+          zLed.position.set(-1.3 + z * 0.85, 9.1, 1.25);
+          group.add(zLed);
+        }
+      }
       break;
     }
 
@@ -749,4 +820,82 @@ function inferKindFromNode(node: SimNode3D) {
   if (node.category === "sprinkler") return "sprinkler-pendent";
   if (node.category === "extinguisher") return "extinguisher-stand";
   return "landing-valve";
+}
+
+export function createCharacterAssembly(
+  actor: CharacterActor3D,
+  floorY: number
+): THREE.Group {
+  const group = new THREE.Group();
+  group.position.set(actor.x, floorY, actor.z);
+  group.userData = { characterId: actor.id, role: actor.role };
+
+  const shirtColor =
+    actor.role === "guard"
+      ? 0x1e3a8a
+      : actor.role === "maintenance"
+        ? 0xf97316
+        : actor.role === "engineer"
+          ? 0xfacc15
+          : actor.role === "medical-staff"
+            ? 0xf8fafc
+            : actor.role === "factory-worker"
+              ? 0xeab308
+              : actor.role === "shopper"
+                ? 0xec4899
+                : 0x3b82f6;
+
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+  const torsoMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
+
+  // Legs
+  for (const lx of [-0.85, 0.85]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.45, 4.2, 8), pantsMat);
+    leg.position.set(lx, 2.1, 0);
+    leg.castShadow = true;
+    group.add(leg);
+  }
+
+  // Torso
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(2.8, 4.2, 1.5), torsoMat);
+  torso.position.y = 6.3;
+  torso.castShadow = true;
+  group.add(torso);
+
+  // Arms
+  for (const ax of [-1.85, 1.85]) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.35, 3.6, 8), torsoMat);
+    arm.position.set(ax, 6.2, 0);
+    group.add(arm);
+  }
+
+  // Head
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 12), skinMat);
+  head.position.y = 9.5;
+  head.castShadow = true;
+  group.add(head);
+
+  // Hard hat / Security cap for Guard, Engineer, Maintenance, Factory Worker
+  if (
+    actor.role === "guard" ||
+    actor.role === "engineer" ||
+    actor.role === "maintenance" ||
+    actor.role === "factory-worker"
+  ) {
+    const hatColor =
+      actor.role === "guard"
+        ? 0x0f172a
+        : actor.role === "engineer"
+          ? 0xffffff
+          : 0xf59e0b;
+    const hat = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.15, 1.25, 0.75, 12),
+      new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.4 })
+    );
+    hat.position.y = 10.4;
+    group.add(hat);
+  }
+
+  return group;
 }

@@ -32,6 +32,7 @@ export type EquipmentKind =
   | "sprinkler-upright"
   | "flow-switch"
   | "facp"
+  | "annunciation-panel"
   | "smoke-detector"
   | "heat-detector"
   | "mcp"
@@ -282,6 +283,16 @@ export const EQUIPMENT_CATALOG: EquipmentCatalogItem[] = [
     unitLabel: "Nos",
   },
   {
+    kind: "annunciation-panel",
+    label: "Repeater / Annunciation Panel",
+    shortLabel: "Annunciation",
+    category: "alarm",
+    mountType: "wall",
+    defaultSpec: "Guard Room LCD Annunciation Repeater Panel + Zone Fault & Pump Status",
+    codeRef: "IS 2189 / NBC Part-IV",
+    unitLabel: "Nos",
+  },
+  {
     kind: "smoke-detector",
     label: "Optical Smoke Detector",
     shortLabel: "Smoke Det.",
@@ -395,7 +406,7 @@ function buildPresetNodesAndPipes(
   const baseY = -floorHeight;
   const topY = floors * floorHeight;
 
-  // Architectural Zones (Pump Room, Staircase, Server Room)
+  // Architectural Zones (Pump Room, Guard/Maintenance Room, Staircase, Server Room)
   zones.push(
     {
       id: "zone-pump-room",
@@ -407,6 +418,17 @@ function buildPresetNodesAndPipes(
       depth: 34,
       color: "#1e293b",
       kind: "pump-room",
+    },
+    {
+      id: "zone-guard-room",
+      label: "Guard & Maintenance Control Room",
+      floor: 0,
+      x: halfW - 18,
+      z: halfD - 14,
+      width: 28,
+      depth: 22,
+      color: "#334155",
+      kind: "electrical-room",
     },
     {
       id: "zone-staircase",
@@ -520,6 +542,18 @@ function buildPresetNodesAndPipes(
       z: halfD - 10,
       spec: "2-Loop Addressable Fire Alarm Control Panel + Battery Backup + Repeater",
       codeRef: "IS 2189 / EN 54",
+    },
+    {
+      id: "annunc-guard",
+      label: "Guard Room Annunciation Panel",
+      category: "alarm",
+      kind: "annunciation-panel",
+      floor: 0,
+      x: halfW - 24,
+      y: 0,
+      z: halfD - 8,
+      spec: "Guard / Maintenance Room Repeater Annunciation Panel (Zone + Pump + Valve Tamper)",
+      codeRef: "IS 2189 / NBC Part-IV",
     }
   );
 
@@ -547,17 +581,46 @@ function buildPresetNodesAndPipes(
   }
 
   if (includeYardHydrants) {
+    const rxW = -halfW - 18;
+    const rxE = halfW + 18;
+    const rzN = -halfD - 16;
+    const rzS = halfD + 16;
+
     nodes.push(
       {
         id: "yard-hyd-1",
+        label: "External Yard Hydrant (West)",
+        category: "hydrant",
+        kind: "yard-hydrant",
+        floor: 0,
+        x: rxW,
+        y: 0,
+        z: 0,
+        spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet",
+        codeRef: "IS 5290 / IS 908",
+      },
+      {
+        id: "yard-hyd-north",
         label: "External Yard Hydrant (North)",
         category: "hydrant",
         kind: "yard-hydrant",
         floor: 0,
-        x: -halfW - 18,
+        x: 0,
         y: 0,
-        z: 0,
-        spec: "63 mm Instantaneous Single-Headed Standpost Hydrant + Hose Cabinet",
+        z: rzN,
+        spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet",
+        codeRef: "IS 5290 / IS 908",
+      },
+      {
+        id: "yard-hyd-south",
+        label: "External Yard Hydrant (South)",
+        category: "hydrant",
+        kind: "yard-hydrant",
+        floor: 0,
+        x: -20,
+        y: 0,
+        z: rzS,
+        spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet",
         codeRef: "IS 5290 / IS 908",
       },
       {
@@ -566,7 +629,7 @@ function buildPresetNodesAndPipes(
         category: "hydrant",
         kind: "fb-inlet",
         floor: 0,
-        x: halfW + 18,
+        x: rxE,
         y: 0,
         z: halfD - 10,
         spec: "4-Way Collecting Head Breeching Inlet at Main Gate",
@@ -575,26 +638,42 @@ function buildPresetNodesAndPipes(
     );
     pipes.push(
       {
-        id: "yard-ring-1",
-        label: "External Hydrant Ring Main (150mm MS)",
+        id: "yard-ring-west",
+        label: "External Hydrant Ring Main West (150mm MS)",
         system: "hydrant",
-        from: [-halfW - 18, 2, 0],
-        to: [riserX, 2, riserZ],
+        from: [rxW, 2, rzN],
+        to: [rxW, 2, rzS],
         diaMm: 150,
       },
       {
-        id: "yard-ring-2",
-        label: "Fire Brigade Inlet Tie-In (150mm MS)",
+        id: "yard-ring-north",
+        label: "External Hydrant Ring Main North (150mm MS)",
         system: "hydrant",
-        from: [halfW + 18, 2, halfD - 10],
-        to: [riserX, 2, halfD - 10],
+        from: [rxW, 2, rzN],
+        to: [rxE, 2, rzN],
         diaMm: 150,
       },
       {
-        id: "yard-ring-3",
-        label: "Hydrant Ring Tie-In North (150mm MS)",
+        id: "yard-ring-east",
+        label: "External Hydrant Ring Main East (150mm MS)",
         system: "hydrant",
-        from: [riserX, 2, halfD - 10],
+        from: [rxE, 2, rzN],
+        to: [rxE, 2, rzS],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-south",
+        label: "External Hydrant Ring Main South (150mm MS)",
+        system: "hydrant",
+        from: [rxW, 2, rzS],
+        to: [rxE, 2, rzS],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-tie",
+        label: "Ring Main Tie-In to Riser Shaft (150mm MS)",
+        system: "hydrant",
+        from: [rxW, 2, riserZ],
         to: [riserX, 2, riserZ],
         diaMm: 150,
       }
@@ -658,19 +737,55 @@ function buildPresetNodesAndPipes(
     const fy = f * floorHeight;
     const ceilY = fy + floorHeight - 3;
 
-    // Landing Valve + Hose Reel + MCP + Hooter + Fire Door + Extinguisher
+    // Landing Valve + Hose Box + Floor Butterfly Valves + Flow Switch + MCP + Hooter + Fire Door + Extinguisher
     nodes.push(
       {
         id: `lv-f${f}`,
-        label: `Landing Valve & Hose Reel (F${f})`,
+        label: `Hydrant Hose Box & Reel (F${f})`,
         category: "hydrant",
         kind: "landing-valve",
         floor: f,
         x: riserX + 8,
         y: fy,
         z: riserZ + 6,
-        spec: "Single-Headed Gunmetal Landing Valve + 30m First-Aid Hose Reel Drum + Branch Pipe",
+        spec: "63mm Landing Valve + Hose Box + 2×15m RRL Hoses + Branch Pipe + 30m Hose Reel Drum",
         codeRef: "IS 5290 / IS 884",
+      },
+      {
+        id: `bv-hyd-f${f}`,
+        label: `Hydrant Isolation Butterfly Valve (F${f})`,
+        category: "hydrant",
+        kind: "butterfly-valve",
+        floor: f,
+        x: riserX + 2,
+        y: fy + 7,
+        z: riserZ + 3,
+        spec: `80mm/100mm PN16 Floor Hydrant Isolation Butterfly Valve (Floor ${f})`,
+        codeRef: "IS 13095",
+      },
+      {
+        id: `bv-spr-f${f}`,
+        label: `Sprinkler Isolation Butterfly Valve (F${f})`,
+        category: "sprinkler",
+        kind: "butterfly-valve",
+        floor: f,
+        x: sprRiserX + 2,
+        y: ceilY - 4,
+        z: sprRiserZ + 2,
+        spec: `65mm/100mm Floor Sprinkler Zone Butterfly Valve with Tamper Switch (Floor ${f})`,
+        codeRef: "IS 13095 / IS 15105",
+      },
+      {
+        id: `fs-f${f}`,
+        label: `Zone Flow Switch & Test Valve (F${f})`,
+        category: "sprinkler",
+        kind: "flow-switch",
+        floor: f,
+        x: sprRiserX + 10,
+        y: ceilY - 1,
+        z: sprRiserZ,
+        spec: `Addressable Vane Flow Switch triggering Zone-${String(f + 1).padStart(2, "0")} on FACP`,
+        codeRef: "IS 15105 / IS 2189",
       },
       {
         id: `mcp-f${f}`,
@@ -953,45 +1068,281 @@ export const BUILDING_PRESETS: BuildingPreset[] = [
   })(),
 ];
 
+export type ActivePumpType = "none" | "jockey" | "electric" | "diesel" | "terrace";
+
+export interface FailoverResult {
+  activePump: ActivePumpType;
+  label: string;
+  reason: string;
+  basePressureKg: number;
+}
+
+export function resolveActivePump(params: {
+  mode: SimulationMode;
+  mainsPower: boolean;
+  mainPumpHealthy: boolean;
+  jockeyHealthy: boolean;
+  dieselHealthy: boolean;
+  terraceHealthy: boolean;
+}): FailoverResult {
+  const { mode, mainsPower, mainPumpHealthy, jockeyHealthy, dieselHealthy, terraceHealthy } = params;
+
+  if (mode === "standby") {
+    return {
+      activePump: "none",
+      label: "System Pressurized (Standby)",
+      reason: mainsPower ? "Line held at 6.2 kg/cm²" : "Mains Power OFF — Battery & Diesel Auto-Ready",
+      basePressureKg: 6.2,
+    };
+  }
+
+  if (mode === "jockey-test") {
+    if (mainsPower && jockeyHealthy) {
+      return {
+        activePump: "jockey",
+        label: "Jockey Pump Running (180 LPM)",
+        reason: "Maintaining 6.6 kg/cm² header pressure",
+        basePressureKg: 6.6,
+      };
+    }
+    if (dieselHealthy) {
+      return {
+        activePump: "diesel",
+        label: "Diesel Backup Running",
+        reason: !mainsPower ? "No Electricity — Diesel Auto-Started" : "Jockey Fault — Diesel Cut-In",
+        basePressureKg: 7.2,
+      };
+    }
+    if (terraceHealthy) {
+      return {
+        activePump: "terrace",
+        label: "Terrace Booster Pump Active",
+        reason: "Basement Pumps Unavailable — Terrace OHT Backup Active",
+        basePressureKg: 4.8,
+      };
+    }
+    return {
+      activePump: "none",
+      label: "ALL PUMPS UNAVAILABLE",
+      reason: "Static OHT gravity head only",
+      basePressureKg: 1.8,
+    };
+  }
+
+  // Fire Drill Modes
+  if (mode === "fire-electric") {
+    if (mainsPower && mainPumpHealthy) {
+      return {
+        activePump: "electric",
+        label: "Main Electric Pump Running",
+        reason: "Full hydrant & sprinkler discharge at 7.2 kg/cm²",
+        basePressureKg: 7.2,
+      };
+    }
+    if (dieselHealthy) {
+      return {
+        activePump: "diesel",
+        label: "Diesel Engine Pump Auto-Started",
+        reason: !mainsPower
+          ? "Mains Electricity Failed → Diesel Auto-Takeover!"
+          : "Main Electric Pump Tripped → Diesel Auto-Takeover!",
+        basePressureKg: 7.2,
+      };
+    }
+    if (terraceHealthy) {
+      return {
+        activePump: "terrace",
+        label: "Terrace Booster Pump Backup",
+        reason: "Main + Diesel Failed → Terrace Booster Pump Active!",
+        basePressureKg: 4.8,
+      };
+    }
+    return {
+      activePump: "none",
+      label: "CRITICAL: ALL PUMPS FAILED",
+      reason: "Gravity OHT pressure only",
+      basePressureKg: 1.8,
+    };
+  }
+
+  // mode === "fire-diesel"
+  if (dieselHealthy) {
+    return {
+      activePump: "diesel",
+      label: "Diesel Engine Pump Running",
+      reason: "24V Dual Battery Auto-Start Active (7.2 kg/cm²)",
+      basePressureKg: 7.2,
+    };
+  }
+  if (mainsPower && mainPumpHealthy) {
+    return {
+      activePump: "electric",
+      label: "Main Electric Pump Fallback",
+      reason: "Diesel Fault → Electric Main Pump Active",
+      basePressureKg: 7.2,
+    };
+  }
+  if (terraceHealthy) {
+    return {
+      activePump: "terrace",
+      label: "Terrace Booster Pump Backup",
+      reason: "Basement Pumps Failed → Terrace OHT Booster Active!",
+      basePressureKg: 4.8,
+    };
+  }
+  return {
+    activePump: "none",
+    label: "CRITICAL: ALL PUMPS FAILED",
+    reason: "Gravity OHT pressure only",
+    basePressureKg: 1.8,
+  };
+}
+
+export type CharacterRole =
+  | "guard"
+  | "maintenance"
+  | "engineer"
+  | "office-staff"
+  | "medical-staff"
+  | "factory-worker"
+  | "shopper";
+
+export interface CharacterActor3D {
+  id: string;
+  label: string;
+  role: CharacterRole;
+  floor: number;
+  x: number;
+  z: number;
+  evacuateTo?: [number, number];
+}
+
+export function buildCharactersForPreset(
+  buildingType: BuildingTypeId,
+  floors: number,
+  width: number,
+  depth: number
+): CharacterActor3D[] {
+  const halfW = width / 2;
+  const halfD = depth / 2;
+  const riserX = -halfW + 18;
+  const riserZ = -halfD + 16;
+
+  const actors: CharacterActor3D[] = [
+    {
+      id: "char-guard",
+      label: "Security Guard (Annunciation Room)",
+      role: "guard",
+      floor: 0,
+      x: halfW - 22,
+      z: halfD - 14,
+    },
+    {
+      id: "char-maint",
+      label: "Pump Room Maintenance Operator",
+      role: "maintenance",
+      floor: -1,
+      x: -6,
+      z: halfD - 12,
+    },
+    {
+      id: "char-eng-1",
+      label: "MEP Fire Safety Engineer",
+      role: "engineer",
+      floor: 0,
+      x: riserX + 26,
+      z: riserZ + 12,
+    },
+  ];
+
+  const floorRole: CharacterRole =
+    buildingType === "hospital"
+      ? "medical-staff"
+      : buildingType === "industrial-warehouse"
+        ? "factory-worker"
+        : buildingType === "shopping-mall"
+          ? "shopper"
+          : "office-staff";
+
+  const roleTitle =
+    floorRole === "medical-staff"
+      ? "Doctor / Nurse"
+      : floorRole === "factory-worker"
+        ? "Plant Worker"
+        : floorRole === "shopper"
+          ? "Mall Visitor / Staff"
+          : "Office Staff";
+
+  for (let f = 0; f < floors; f++) {
+    actors.push(
+      {
+        id: `char-f${f}-a`,
+        label: `${roleTitle} (F${f})`,
+        role: floorRole,
+        floor: f,
+        x: -14 + (f % 2) * 12,
+        z: 10,
+        evacuateTo: [riserX + 6, riserZ + 6],
+      },
+      {
+        id: `char-f${f}-b`,
+        label: `${roleTitle} (F${f})`,
+        role: floorRole,
+        floor: f,
+        x: 24,
+        z: -12 + (f % 2) * 8,
+        evacuateTo: [riserX + 10, riserZ + 6],
+      }
+    );
+  }
+
+  return actors;
+}
+
 export interface HydraulicReading {
   floor: number;
   label: string;
   staticLossKg: number;
   frictionLossKg: number;
   residualPressureKg: number;
-  status: "OK" | "LOW" | "STANDBY";
+  hydrantOpen: boolean;
+  sprinklerOpen: boolean;
+  status: "OK" | "LOW" | "STANDBY" | "ISOLATED";
 }
 
 export function computeFloorHydraulics(
   floors: number,
-  mode: SimulationMode
+  mode: SimulationMode,
+  basePumpPressure = 7.2,
+  hydrantValves: Record<number, boolean> = {},
+  sprinklerValves: Record<number, boolean> = {}
 ): HydraulicReading[] {
-  const basePumpPressure =
-    mode === "fire-electric" || mode === "fire-diesel"
-      ? 7.2
-      : mode === "jockey-test"
-        ? 6.6
-        : 6.2;
-
-  const flowFrictionPerFloor =
-    mode === "fire-electric" || mode === "fire-diesel" ? 0.22 : 0.03;
+  const isFire = mode === "fire-electric" || mode === "fire-diesel";
+  const flowFrictionPerFloor = isFire ? 0.22 : 0.03;
 
   const readings: HydraulicReading[] = [];
   for (let f = 0; f < floors; f++) {
+    const hydrantOpen = hydrantValves[f] !== false;
+    const sprinklerOpen = sprinklerValves[f] !== false;
     const elevationMeters = f * 3.5;
     const staticLossKg = Number((elevationMeters * 0.1).toFixed(2));
     const frictionLossKg = Number(((f + 1) * flowFrictionPerFloor).toFixed(2));
-    const residual = Number(
+    const rawResidual = Number(
       Math.max(0, basePumpPressure - staticLossKg - frictionLossKg).toFixed(2)
     );
+    const residual = hydrantOpen ? rawResidual : 0;
+
     readings.push({
       floor: f,
       label: f === 0 ? "Ground Floor" : `Floor ${f}`,
       staticLossKg,
       frictionLossKg,
       residualPressureKg: residual,
-      status:
-        mode === "standby"
+      hydrantOpen,
+      sprinklerOpen,
+      status: !hydrantOpen
+        ? "ISOLATED"
+        : mode === "standby"
           ? "STANDBY"
           : residual >= 3.5
             ? "OK"

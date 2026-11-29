@@ -4,9 +4,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import {
   Activity,
   ArrowLeft,
+  Bell,
+  Box,
   Building2,
   Camera,
   CheckCircle2,
@@ -21,13 +24,19 @@ import {
   Plus,
   Trash2,
   Undo2,
+  Users,
+  Volume2,
+  VolumeX,
   XCircle,
+  ZapOff,
 } from "lucide-react";
 import {
   BUILDING_PRESETS,
   EQUIPMENT_CATALOG,
+  buildCharactersForPreset,
   computeFloorHydraulics,
   computeProjectBOQ,
+  resolveActivePump,
   runNbcComplianceAudit,
   type BuildingPreset,
   type BuildingTypeId,
@@ -39,11 +48,13 @@ import {
   type SimulationMode,
 } from "@/lib/fire-3d-data";
 import {
+  createCharacterAssembly,
   createEquipmentAssembly,
   createMaterialBank,
   createPipeAssembly,
   type MaterialBank,
 } from "@/lib/fire-3d-meshes";
+import { fireAudio } from "@/lib/fire-3d-audio";
 
 type RightTab = "simulate" | "build" | "hydraulics" | "audit-boq";
 type BuildAction = "select" | "place-equipment" | "route-pipe";
@@ -58,11 +69,22 @@ export default function Fire3DSimulator() {
   const controlsRef = useRef<OrbitControls | null>(null);
   const matsRef = useRef<MaterialBank | null>(null);
   const dynamicGroupRef = useRef<THREE.Group | null>(null);
-  const flowDotsRef = useRef<{ mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; offset: number }[]>([]);
-  const fireParticlesRef = useRef<{ mesh: THREE.Mesh; basePos: THREE.Vector3; speed: number; phase: number }[]>([]);
-  const sprayParticlesRef = useRef<{ mesh: THREE.Mesh; origin: THREE.Vector3; phase: number }[]>([]);
 
-  // Active Project State (editable!)
+  const flowDotsRef = useRef<
+    { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; offset: number }[]
+  >([]);
+  const fireParticlesRef = useRef<
+    { mesh: THREE.Mesh; basePos: THREE.Vector3; speed: number; phase: number }[]
+  >([]);
+  const sprayParticlesRef = useRef<
+    { mesh: THREE.Mesh; origin: THREE.Vector3; phase: number }[]
+  >([]);
+  const charMeshesRef = useRef<
+    { group: THREE.Group; home: THREE.Vector3; evac?: THREE.Vector3; phase: number }[]
+  >([]);
+  const isEvacuatingRef = useRef<boolean>(false);
+
+  // Active Project State
   const [presetId, setPresetId] = useState<BuildingTypeId>("commercial-highrise");
   const initialPreset = BUILDING_PRESETS[0];
 
@@ -74,12 +96,23 @@ export default function Fire3DSimulator() {
   const [pipes, setPipes] = useState<PipeSegment3D[]>(initialPreset.pipes);
   const [zones, setZones] = useState<BuildingZone3D[]>(initialPreset.zones);
 
-  // Simulation & View State
+  // Simulation, Failover & Floor Valves
   const [simMode, setSimMode] = useState<SimulationMode>("standby");
   const [fireFloor, setFireFloor] = useState<number>(1);
+  const [mainsPower, setMainsPower] = useState<boolean>(true);
+  const [mainPumpHealthy, setMainPumpHealthy] = useState<boolean>(true);
+  const [jockeyHealthy, setJockeyHealthy] = useState<boolean>(true);
+  const [dieselHealthy, setDieselHealthy] = useState<boolean>(true);
+  const [terraceHealthy, setTerraceHealthy] = useState<boolean>(true);
+  const [hydrantValves, setHydrantValves] = useState<Record<number, boolean>>({});
+  const [sprinklerValves, setSprinklerValves] = useState<Record<number, boolean>>({});
+
+  // View & Audio State
   const [isolateFloor, setIsolateFloor] = useState<number | "all">("all");
   const [xrayWalls, setXrayWalls] = useState<boolean>(true);
   const [showPipeFlow, setShowPipeFlow] = useState<boolean>(true);
+  const [showCharacters, setShowCharacters] = useState<boolean>(true);
+  const [soundMuted, setSoundMuted] = useState<boolean>(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   // Builder State
@@ -87,15 +120,16 @@ export default function Fire3DSimulator() {
   const [buildAction, setBuildAction] = useState<BuildAction>("select");
   const [activeBuildFloor, setActiveBuildFloor] = useState<number>(0);
   const [selectedCatalogItem, setSelectedCatalogItem] = useState<EquipmentCatalogItem>(
-    EQUIPMENT_CATALOG[7] // Landing Valve default
+    EQUIPMENT_CATALOG[7]
   );
   const [pipeSystem, setPipeSystem] = useState<PipeSystemType>("hydrant");
   const [pipeDia, setPipeDia] = useState<number>(100);
   const [pipeStartPt, setPipeStartPt] = useState<[number, number, number] | null>(null);
-  const [undoStack, setUndoStack] = useState<{ nodes: SimNode3D[]; pipes: PipeSegment3D[]; zones: BuildingZone3D[] }[]>([]);
+  const [undoStack, setUndoStack] = useState<
+    { nodes: SimNode3D[]; pipes: PipeSegment3D[]; zones: BuildingZone3D[] }[]
+  >([]);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
-  // Refs for latest state inside pointer handlers
   const stateRef = useRef({
     buildAction,
     activeBuildFloor,
@@ -109,6 +143,7 @@ export default function Fire3DSimulator() {
     pipes,
     zones,
   });
+
   useEffect(() => {
     stateRef.current = {
       buildAction,
@@ -137,6 +172,44 @@ export default function Fire3DSimulator() {
     zones,
   ]);
 
+  const failover = useMemo(
+    () =>
+      resolveActivePump({
+        mode: simMode,
+        mainsPower,
+        mainPumpHealthy,
+        jockeyHealthy,
+        dieselHealthy,
+        terraceHealthy,
+      }),
+    [dieselHealthy, jockeyHealthy, mainPumpHealthy, mainsPower, simMode, terraceHealthy]
+  );
+
+  const isFireDrill = simMode === "fire-electric" || simMode === "fire-diesel";
+  const fireFloorSprinklerOpen = sprinklerValves[fireFloor] !== false;
+  const activeSprinklerFlow = isFireDrill && fireFloorSprinklerOpen && failover.activePump !== "none";
+
+  // Sync Web Audio Engine
+  useEffect(() => {
+    fireAudio.setMuted(soundMuted);
+    if (soundMuted) return;
+    fireAudio.startActiveLoop({
+      alarmSiren: isFireDrill,
+      sprinklerFlow: activeSprinklerFlow,
+      pumpType: failover.activePump,
+    });
+  }, [activeSprinklerFlow, failover.activePump, isFireDrill, soundMuted]);
+
+  useEffect(() => {
+    return () => {
+      fireAudio.stopLoops();
+    };
+  }, []);
+
+  useEffect(() => {
+    isEvacuatingRef.current = isFireDrill;
+  }, [isFireDrill]);
+
   const pushUndo = useCallback(() => {
     setUndoStack((prev) => [
       ...prev.slice(-19),
@@ -162,6 +235,8 @@ export default function Fire3DSimulator() {
     setNodes(preset.nodes);
     setPipes(preset.pipes);
     setZones(preset.zones);
+    setHydrantValves({});
+    setSprinklerValves({});
     setSelectedNodeId(null);
     setPipeStartPt(null);
     setUndoStack([]);
@@ -211,7 +286,7 @@ export default function Fire3DSimulator() {
       1,
       1800
     );
-    camera.position.set(210, 175, 240);
+    camera.position.set(215, 180, 245);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({
@@ -235,7 +310,6 @@ export default function Fire3DSimulator() {
     controls.target.set(0, 35, 0);
     controlsRef.current = controls;
 
-    // Studio & Sunlight Rig
     const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.9);
     scene.add(hemi);
 
@@ -246,7 +320,7 @@ export default function Fire3DSimulator() {
     sun.shadow.mapSize.height = 2048;
     sun.shadow.camera.near = 20;
     sun.shadow.camera.far = 700;
-    const d = 200;
+    const d = 220;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;
@@ -257,8 +331,7 @@ export default function Fire3DSimulator() {
     rim.position.set(-180, 120, -160);
     scene.add(rim);
 
-    // Ground Grid & Engineering Site Pad
-    const grid = new THREE.GridHelper(520, 40, 0x334155, 0x1e293b);
+    const grid = new THREE.GridHelper(560, 44, 0x334155, 0x1e293b);
     grid.position.y = -0.2;
     scene.add(grid);
 
@@ -269,7 +342,6 @@ export default function Fire3DSimulator() {
     scene.add(dynamicGroup);
     dynamicGroupRef.current = dynamicGroup;
 
-    // Resize listener
     const handleResize = () => {
       if (!container) return;
       camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
@@ -278,20 +350,17 @@ export default function Fire3DSimulator() {
     };
     window.addEventListener("resize", handleResize);
 
-    // Animation Loop (Water Flow Beads + Fire Plumes + Sprinkler Mist)
     let animId = 0;
     const clock = new THREE.Clock();
     const animate = () => {
       animId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // Animate water flow beads
       for (const dot of flowDotsRef.current) {
-        const progress = (t * 0.45 + dot.offset) % 1;
+        const progress = (t * 0.48 + dot.offset) % 1;
         dot.mesh.position.lerpVectors(dot.from, dot.to, progress);
       }
 
-      // Animate fire & smoke particles
       for (const p of fireParticlesRef.current) {
         const cycle = (t * p.speed + p.phase) % 1;
         p.mesh.position.y = p.basePos.y + cycle * 22;
@@ -299,13 +368,25 @@ export default function Fire3DSimulator() {
         p.mesh.scale.setScalar(Math.max(0.25, 1.3 - cycle * 0.9));
       }
 
-      // Animate sprinkler mist droplets
       for (const sp of sprayParticlesRef.current) {
-        const cycle = (t * 1.4 + sp.phase) % 1;
+        const cycle = (t * 1.45 + sp.phase) % 1;
         sp.mesh.position.y = sp.origin.y - cycle * 24;
         const spread = cycle * 12;
         sp.mesh.position.x = sp.origin.x + Math.cos(sp.phase * 18) * spread;
         sp.mesh.position.z = sp.origin.z + Math.sin(sp.phase * 18) * spread;
+      }
+
+      // Animate People (idle bobbing or evacuating toward staircase)
+      const evacActive = isEvacuatingRef.current;
+      for (const ch of charMeshesRef.current) {
+        if (evacActive && ch.evac) {
+          const factor = 0.5 + 0.5 * Math.sin(t * 0.65 + ch.phase);
+          ch.group.position.lerpVectors(ch.home, ch.evac, factor);
+          ch.group.position.y = ch.home.y + Math.abs(Math.sin(t * 7 + ch.phase)) * 0.55;
+        } else {
+          ch.group.position.copy(ch.home);
+          ch.group.position.y = ch.home.y + Math.sin(t * 2 + ch.phase) * 0.25;
+        }
       }
 
       controls.update();
@@ -324,7 +405,7 @@ export default function Fire3DSimulator() {
     };
   }, []);
 
-  // Rebuild 3D Building, Pipes, Equipment & Active Effects whenever state changes
+  // Rebuild 3D Building, Pipes, Equipment, Characters & Effects
   useEffect(() => {
     const group = dynamicGroupRef.current;
     const mats = matsRef.current;
@@ -336,12 +417,12 @@ export default function Fire3DSimulator() {
     flowDotsRef.current = [];
     fireParticlesRef.current = [];
     sprayParticlesRef.current = [];
+    charMeshesRef.current = [];
 
-    const isAlarmActive = simMode === "fire-electric" || simMode === "fire-diesel";
-    const isPumpRunning = simMode !== "standby";
-
-    // 1. Basement Floor Slab (-1)
+    const isPumpRunning = failover.activePump !== "none";
     const baseY = -floorHeight;
+
+    // 1. Basement Slab
     if (isolateFloor === "all" || isolateFloor === -1) {
       const baseSlab = new THREE.Mesh(
         new THREE.BoxGeometry(width + 12, 2.2, depth + 12),
@@ -352,29 +433,20 @@ export default function Fire3DSimulator() {
       group.add(baseSlab);
     }
 
-    // 2. Ground + Upper Floor Slabs + Columns + Translucent Curtain Walls
+    // 2. Ground + Upper Floors + Columns + Curtain Walls
     for (let f = 0; f <= floors; f++) {
       const fy = f * floorHeight;
       const isTerrace = f === floors;
-      if (isolateFloor !== "all" && !isTerrace && isolateFloor !== f) {
-        continue;
-      }
-      if (isolateFloor !== "all" && isTerrace && isolateFloor !== 99) {
-        continue;
-      }
+      if (isolateFloor !== "all" && !isTerrace && isolateFloor !== f) continue;
+      if (isolateFloor !== "all" && isTerrace && isolateFloor !== 99) continue;
 
-      const slab = new THREE.Mesh(
-        new THREE.BoxGeometry(width, 1.8, depth),
-        mats.concrete
-      );
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(width, 1.8, depth), mats.concrete);
       slab.position.set(0, fy - 0.9, 0);
       slab.receiveShadow = true;
       slab.castShadow = true;
-      slab.userData = { floorSlab: isTerrace ? 99 : f };
       group.add(slab);
 
       if (!isTerrace) {
-        // 4 Corner Structural Columns
         const colGeo = new THREE.BoxGeometry(3.2, floorHeight, 3.2);
         for (const cx of [-width / 2 + 2, width / 2 - 2]) {
           for (const cz of [-depth / 2 + 2, depth / 2 - 2]) {
@@ -385,7 +457,6 @@ export default function Fire3DSimulator() {
           }
         }
 
-        // Translucent Curtain Glass Shell
         const wallMat = xrayWalls
           ? mats.glass
           : new THREE.MeshStandardMaterial({
@@ -410,7 +481,7 @@ export default function Fire3DSimulator() {
       }
     }
 
-    // 3. Architectural Zones / Rooms
+    // 3. Architectural Zones
     for (const z of zones) {
       if (isolateFloor !== "all" && z.floor !== isolateFloor) continue;
       const zy = z.floor === -1 ? baseY : z.floor * floorHeight;
@@ -428,7 +499,7 @@ export default function Fire3DSimulator() {
       group.add(zBox);
     }
 
-    // 4. High-Detail Pipes + Animated Water Flow Beads
+    // 4. Pipes + Animated Water Flow
     const flowGeo = new THREE.SphereGeometry(1.15, 8, 8);
     const flowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
 
@@ -452,22 +523,37 @@ export default function Fire3DSimulator() {
       }
     }
 
-    // 5. Equipment Assemblies
+    // 5. Equipment Assemblies (including Butterfly Valve Open/Closed state & Flow Switch Alarm state)
     for (const n of nodes) {
       if (isolateFloor !== "all" && n.floor !== isolateFloor) continue;
+
+      let valveOpen = true;
+      if (n.id.startsWith("bv-hyd-f")) {
+        valveOpen = hydrantValves[n.floor] !== false;
+      } else if (n.id.startsWith("bv-spr-f")) {
+        valveOpen = sprinklerValves[n.floor] !== false;
+      }
+
+      const nodeAlarmActive =
+        n.kind === "flow-switch"
+          ? activeSprinklerFlow && n.floor === fireFloor
+          : n.kind === "alarm-valve"
+            ? activeSprinklerFlow
+            : isFireDrill;
+
       const eq = createEquipmentAssembly(n, mats, {
         isSelected: n.id === selectedNodeId,
-        isAlarmActive,
+        isAlarmActive: nodeAlarmActive,
+        isOpen: valveOpen,
       });
       group.add(eq);
 
-      // Sprinkler water spray mist when Fire Drill is active on that floor
-      if (isAlarmActive && n.category === "sprinkler" && n.floor === fireFloor) {
+      if (activeSprinklerFlow && n.category === "sprinkler" && n.floor === fireFloor) {
         const dropGeo = new THREE.SphereGeometry(0.55, 6, 6);
         const dropMat = new THREE.MeshBasicMaterial({
           color: 0x7dd3fc,
           transparent: true,
-          opacity: 0.75,
+          opacity: 0.78,
         });
         for (let d = 0; d < 8; d++) {
           const drop = new THREE.Mesh(dropGeo, dropMat);
@@ -481,8 +567,27 @@ export default function Fire3DSimulator() {
       }
     }
 
-    // 6. Active Fire & Smoke Plume on Selected Fire Floor
-    if (isAlarmActive) {
+    // 6. Character People (Guard, Maintenance, Engineers, Floor Staff)
+    if (showCharacters) {
+      const actors = buildCharactersForPreset(presetId, floors, width, depth);
+      actors.forEach((actor, idx) => {
+        if (isolateFloor !== "all" && actor.floor !== isolateFloor) return;
+        const fy = actor.floor === -1 ? baseY : actor.floor * floorHeight;
+        const charGroup = createCharacterAssembly(actor, fy);
+        group.add(charGroup);
+        charMeshesRef.current.push({
+          group: charGroup,
+          home: new THREE.Vector3(actor.x, fy, actor.z),
+          evac: actor.evacuateTo
+            ? new THREE.Vector3(actor.evacuateTo[0], fy, actor.evacuateTo[1])
+            : undefined,
+          phase: idx * 0.9,
+        });
+      });
+    }
+
+    // 7. Fire & Smoke Plume on Selected Fire Floor
+    if (isFireDrill) {
       const fy = fireFloor * floorHeight;
       const fireLight = new THREE.PointLight(0xf97316, 4.5, 110);
       fireLight.position.set(12, fy + 10, 8);
@@ -511,7 +616,6 @@ export default function Fire3DSimulator() {
       }
     }
 
-    // 7. Pipe Start Indicator Marker in Route Pipe Mode
     if (pipeStartPt) {
       const marker = new THREE.Mesh(
         new THREE.SphereGeometry(2.4, 14, 14),
@@ -521,23 +625,28 @@ export default function Fire3DSimulator() {
       group.add(marker);
     }
   }, [
+    activeSprinklerFlow,
     depth,
+    failover.activePump,
     fireFloor,
     floorHeight,
     floors,
+    hydrantValves,
+    isFireDrill,
     isolateFloor,
     nodes,
     pipeStartPt,
     pipes,
+    presetId,
     selectedNodeId,
+    showCharacters,
     showPipeFlow,
-    simMode,
+    sprinklerValves,
     width,
     xrayWalls,
     zones,
   ]);
 
-  // 3D Canvas Pointer Click -> Select Equipment OR Place Equipment OR Route Pipe
   const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const renderer = rendererRef.current;
     const camera = cameraRef.current;
@@ -552,7 +661,6 @@ export default function Fire3DSimulator() {
 
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(mouse, camera);
-
     const st = stateRef.current;
 
     if (st.buildAction === "select") {
@@ -561,7 +669,24 @@ export default function Fire3DSimulator() {
         let obj: THREE.Object3D | null = hit.object;
         while (obj) {
           if (obj.userData?.nodeId) {
-            setSelectedNodeId(obj.userData.nodeId);
+            const id: string = obj.userData.nodeId;
+            setSelectedNodeId(id);
+            const clickedNode = st.nodes.find((n) => n.id === id);
+            if (clickedNode?.kind === "butterfly-valve") {
+              if (id.startsWith("bv-hyd-f")) {
+                setHydrantValves((prev) => {
+                  const nextOpen = prev[clickedNode.floor] === false;
+                  fireAudio.playValveClick(nextOpen);
+                  return { ...prev, [clickedNode.floor]: nextOpen };
+                });
+              } else if (id.startsWith("bv-spr-f")) {
+                setSprinklerValves((prev) => {
+                  const nextOpen = prev[clickedNode.floor] === false;
+                  fireAudio.playValveClick(nextOpen);
+                  return { ...prev, [clickedNode.floor]: nextOpen };
+                });
+              }
+            }
             return;
           }
           obj = obj.parent;
@@ -571,7 +696,6 @@ export default function Fire3DSimulator() {
       return;
     }
 
-    // Raycast onto horizontal plane for activeBuildFloor
     const basePlaneY =
       st.activeBuildFloor === -1
         ? -st.floorHeight
@@ -593,8 +717,7 @@ export default function Fire3DSimulator() {
     const targetY = basePlaneY + mountOffset;
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -targetY);
     const pt = new THREE.Vector3();
-    const intersected = raycaster.ray.intersectPlane(plane, pt);
-    if (!intersected) return;
+    if (!raycaster.ray.intersectPlane(plane, pt)) return;
 
     const snapX = Math.round(pt.x / 2) * 2;
     const snapZ = Math.round(pt.z / 2) * 2;
@@ -641,7 +764,7 @@ export default function Fire3DSimulator() {
     const ctrls = controlsRef.current;
     if (!cam || !ctrls) return;
     if (preset === "iso") {
-      cam.position.set(210, 175, 240);
+      cam.position.set(215, 180, 245);
       ctrls.target.set(0, 35, 0);
     } else if (preset === "pumproom") {
       cam.position.set(0, -floorHeight + 36, depth * 0.95);
@@ -662,8 +785,31 @@ export default function Fire3DSimulator() {
     const url = renderer.domElement.toDataURL("image/png");
     const a = document.createElement("a");
     a.href = url;
-    a.download = `sge-fire-3d-${presetId}.png`;
+    a.download = `sge-firestudio-${presetId}.png`;
     a.click();
+  };
+
+  const handleExportGlb = () => {
+    const group = dynamicGroupRef.current;
+    if (!group) return;
+    const exporter = new GLTFExporter();
+    exporter.parse(
+      group,
+      (result) => {
+        const blob =
+          result instanceof ArrayBuffer
+            ? new Blob([result], { type: "model/gltf-binary" })
+            : new Blob([JSON.stringify(result)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sge-firestudio-${presetId}.${result instanceof ArrayBuffer ? "glb" : "gltf"}`;
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      () => {},
+      { binary: true }
+    );
   };
 
   const handleExportBoqCsv = () => {
@@ -728,8 +874,15 @@ export default function Fire3DSimulator() {
   );
 
   const hydraulics = useMemo(
-    () => computeFloorHydraulics(floors, simMode),
-    [floors, simMode]
+    () =>
+      computeFloorHydraulics(
+        floors,
+        simMode,
+        failover.basePressureKg,
+        hydrantValves,
+        sprinklerValves
+      ),
+    [failover.basePressureKg, floors, hydrantValves, simMode, sprinklerValves]
   );
 
   const nocAudit = useMemo(
@@ -740,11 +893,15 @@ export default function Fire3DSimulator() {
   const boqRows = useMemo(() => computeProjectBOQ(nodes, pipes), [nodes, pipes]);
   const passedCount = nocAudit.filter((c) => c.passed).length;
 
+  const closedValveCount =
+    Object.values(hydrantValves).filter((v) => v === false).length +
+    Object.values(sprinklerValves).filter((v) => v === false).length;
+
   return (
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "minmax(0, 1fr) 365px",
+        gridTemplateColumns: "minmax(0, 1fr) 375px",
         width: "100vw",
         height: "100dvh",
         overflow: "hidden",
@@ -764,7 +921,7 @@ export default function Fire3DSimulator() {
           }}
         />
 
-        {/* Top-Left HUD: Back, Presets & Camera Views */}
+        {/* Top HUD */}
         <div
           style={{
             position: "absolute",
@@ -787,7 +944,7 @@ export default function Fire3DSimulator() {
               gap: 6,
               padding: "6px 10px",
               borderRadius: 10,
-              backgroundColor: "rgba(15, 23, 42, 0.86)",
+              backgroundColor: "rgba(15, 23, 42, 0.88)",
               border: "1px solid rgba(148, 163, 184, 0.22)",
               backdropFilter: "blur(10px)",
               pointerEvents: "auto",
@@ -840,7 +997,6 @@ export default function Fire3DSimulator() {
             <button
               type="button"
               onClick={resetEmptyCustomSite}
-              title="Start an empty custom building site"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -855,7 +1011,7 @@ export default function Fire3DSimulator() {
                 cursor: "pointer",
               }}
             >
-              <Plus size={13} /> New Blank Site
+              <Plus size={13} /> Blank Site
             </button>
           </div>
 
@@ -866,7 +1022,7 @@ export default function Fire3DSimulator() {
               gap: 5,
               padding: "6px 8px",
               borderRadius: 10,
-              backgroundColor: "rgba(15, 23, 42, 0.86)",
+              backgroundColor: "rgba(15, 23, 42, 0.88)",
               border: "1px solid rgba(148, 163, 184, 0.22)",
               backdropFilter: "blur(10px)",
               pointerEvents: "auto",
@@ -898,6 +1054,49 @@ export default function Fire3DSimulator() {
                 {v.label}
               </button>
             ))}
+
+            <button
+              type="button"
+              onClick={() => setSoundMuted((m) => !m)}
+              title={soundMuted ? "Unmute Sound Effects" : "Mute Sound Effects"}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                padding: "4px 8px",
+                borderRadius: 6,
+                border: "none",
+                backgroundColor: soundMuted ? "rgba(239,68,68,0.22)" : "rgba(34,197,94,0.2)",
+                color: soundMuted ? "#fca5a5" : "#86efac",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              {soundMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+              {soundMuted ? "Muted" : "SFX"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportGlb}
+              title="Download 3D Model File (.glb)"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                padding: "4px 8px",
+                borderRadius: 6,
+                border: "none",
+                backgroundColor: "#0f766e",
+                color: "#fff",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              <Box size={13} /> .GLB
+            </button>
 
             <button
               type="button"
@@ -939,7 +1138,48 @@ export default function Fire3DSimulator() {
           </div>
         </div>
 
-        {/* Bottom-Left Active Mode Hint + Selected Equipment Inspector */}
+        {/* Live Addressable FACP & Annunciation Status Banner */}
+        <div
+          style={{
+            position: "absolute",
+            top: 62,
+            left: 12,
+            padding: "7px 12px",
+            borderRadius: 9,
+            backgroundColor: isFireDrill
+              ? "rgba(153, 27, 27, 0.92)"
+              : closedValveCount > 0
+                ? "rgba(146, 64, 14, 0.9)"
+                : "rgba(15, 23, 42, 0.82)",
+            border: `1px solid ${
+              isFireDrill
+                ? "#f87171"
+                : closedValveCount > 0
+                  ? "#fbbf24"
+                  : "rgba(148,163,184,0.22)"
+            }`,
+            fontSize: "0.74rem",
+            color: "#f8fafc",
+            maxWidth: 480,
+            pointerEvents: "none",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800 }}>
+            <Bell size={13} color={isFireDrill ? "#fde047" : "#38bdf8"} />
+            {isFireDrill
+              ? `FACP & ANNUNCIATION: ZONE-${String(fireFloor + 1).padStart(2, "0")} (${
+                  fireFloor === 0 ? "Ground" : `Floor ${fireFloor}`
+                }) ${activeSprinklerFlow ? "• FLOW SWITCH + ALARM VALVE ACTIVE" : "• SPRINKLER VALVE CLOSED!"}`
+              : closedValveCount > 0
+                ? `SUPERVISORY TAMPER: ${closedValveCount} Floor Butterfly Valve(s) CLOSED`
+                : `FACP NORMAL • ${failover.label}`}
+          </div>
+          <div style={{ fontSize: "0.69rem", color: "#e2e8f0", marginTop: 2 }}>
+            {failover.reason}
+          </div>
+        </div>
+
+        {/* Bottom HUD */}
         <div
           style={{
             position: "absolute",
@@ -960,27 +1200,25 @@ export default function Fire3DSimulator() {
               borderRadius: 9,
               backgroundColor: "rgba(15, 23, 42, 0.86)",
               border: "1px solid rgba(148, 163, 184, 0.22)",
-              fontSize: "0.76rem",
+              fontSize: "0.75rem",
               color: "#cbd5e1",
               pointerEvents: "auto",
             }}
           >
             {buildAction === "place-equipment" ? (
               <span>
-                <strong style={{ color: "#38bdf8" }}>Place Mode:</strong> Click on Floor{" "}
+                <strong style={{ color: "#38bdf8" }}>Place Mode:</strong> Click Floor{" "}
                 {activeBuildFloor === -1 ? "Basement" : activeBuildFloor === 99 ? "Terrace" : activeBuildFloor} to place{" "}
                 <strong>{selectedCatalogItem.shortLabel}</strong>
               </span>
             ) : buildAction === "route-pipe" ? (
               <span>
                 <strong style={{ color: "#22d3ee" }}>Pipe Routing:</strong>{" "}
-                {pipeStartPt
-                  ? "Click End Point to complete pipe run"
-                  : `Click Start Point on Floor ${activeBuildFloor === -1 ? "Basement" : activeBuildFloor}`}
+                {pipeStartPt ? "Click End Point" : "Click Start Point on active floor"}
               </span>
             ) : (
               <span>
-                <strong>Drag</strong> to Orbit &bull; <strong>Right-Drag</strong> to Pan &bull; <strong>Scroll</strong> to Zoom &bull; <strong>Click</strong> equipment to inspect
+                <strong>Drag</strong> Orbit &bull; <strong>Scroll</strong> Zoom &bull; <strong>Click Valve</strong> to Open/Close &bull; <strong>Click Equipment</strong> to Inspect
               </span>
             )}
           </div>
@@ -1001,7 +1239,6 @@ export default function Fire3DSimulator() {
                 <button
                   type="button"
                   onClick={handleDeleteSelected}
-                  title="Remove Equipment"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
@@ -1023,7 +1260,7 @@ export default function Fire3DSimulator() {
                 {selectedNode.spec}
               </p>
               <div style={{ fontSize: "0.7rem", color: "#94a3b8", fontWeight: 700 }}>
-                Standard: {selectedNode.codeRef} &bull; Floor:{" "}
+                {selectedNode.codeRef} &bull; Floor:{" "}
                 {selectedNode.floor === -1 ? "Basement" : selectedNode.floor === 99 ? "Terrace" : selectedNode.floor}
               </div>
             </div>
@@ -1042,7 +1279,6 @@ export default function Fire3DSimulator() {
           overflow: "hidden",
         }}
       >
-        {/* Top Tabs */}
         <div
           style={{
             display: "grid",
@@ -1055,7 +1291,7 @@ export default function Fire3DSimulator() {
             [
               { id: "simulate", label: "Simulate", icon: Flame },
               { id: "build", label: "Build", icon: Hammer },
-              { id: "hydraulics", label: "Pressure", icon: Gauge },
+              { id: "hydraulics", label: "Valves/Bar", icon: Gauge },
               { id: "audit-boq", label: "NOC/BOQ", icon: ClipboardList },
             ] as const
           ).map((tab) => {
@@ -1079,7 +1315,7 @@ export default function Fire3DSimulator() {
                   borderBottom: active ? "2px solid #38bdf8" : "2px solid transparent",
                   backgroundColor: active ? "rgba(56, 189, 248, 0.1)" : "transparent",
                   color: active ? "#38bdf8" : "#94a3b8",
-                  fontSize: "0.72rem",
+                  fontSize: "0.71rem",
                   fontWeight: 700,
                   cursor: "pointer",
                 }}
@@ -1091,37 +1327,41 @@ export default function Fire3DSimulator() {
           })}
         </div>
 
-        {/* Tab Body */}
         <div style={{ flex: 1, overflowY: "auto", padding: "14px", display: "flex", flexDirection: "column", gap: 14 }}>
           {rightTab === "simulate" && (
             <>
               <div>
-                <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 8 }}>
-                  Live System Drill Mode
+                <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 7 }}>
+                  Drill & Pump Trigger Mode
                 </div>
                 <div style={{ display: "grid", gap: 6 }}>
                   {(
                     [
                       { id: "standby", label: "Standby Pressurized (6.2 kg/cm²)", color: "#22c55e" },
-                      { id: "jockey-test", label: "Jockey Pump Cut-In Test (6.6 kg/cm²)", color: "#3b82f6" },
-                      { id: "fire-electric", label: "Fire Drill: Main Electric Pump", color: "#ef4444" },
-                      { id: "fire-diesel", label: "Fire Drill: Diesel Standby Pump", color: "#f97316" },
+                      { id: "jockey-test", label: "Jockey Pump Cut-In (6.6 kg/cm²)", color: "#3b82f6" },
+                      { id: "fire-electric", label: "Fire Drill: Auto Pump Sequence", color: "#ef4444" },
+                      { id: "fire-diesel", label: "Fire Drill: Force Diesel Pump", color: "#f97316" },
                     ] as const
                   ).map((m) => (
                     <button
                       key={m.id}
                       type="button"
-                      onClick={() => setSimMode(m.id)}
+                      onClick={() => {
+                        setSimMode(m.id);
+                        if ((m.id === "fire-electric" || m.id === "fire-diesel") && sprinklerValves[fireFloor] !== false) {
+                          fireAudio.playSprinklerPop();
+                        }
+                      }}
                       style={{
                         display: "flex",
                         alignItems: "center",
                         gap: 8,
-                        padding: "9px 10px",
+                        padding: "8px 10px",
                         borderRadius: 8,
                         border: simMode === m.id ? `2px solid ${m.color}` : "1px solid rgba(148,163,184,0.2)",
                         backgroundColor: simMode === m.id ? "rgba(255,255,255,0.06)" : "transparent",
                         color: "#f8fafc",
-                        fontSize: "0.79rem",
+                        fontSize: "0.78rem",
                         fontWeight: 700,
                         textAlign: "left",
                         cursor: "pointer",
@@ -1134,9 +1374,38 @@ export default function Fire3DSimulator() {
                 </div>
               </div>
 
+              {/* Power & Pump Failover Simulator */}
+              <div style={{ padding: 10, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(148,163,184,0.2)", display: "grid", gap: 7 }}>
+                <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#fbbf24", textTransform: "uppercase" }}>
+                  Power & Pump Failover Test
+                </div>
+                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", fontWeight: 600, cursor: "pointer" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <ZapOff size={13} color={mainsPower ? "#4ade80" : "#f87171"} /> Mains Electricity
+                  </span>
+                  <input type="checkbox" checked={mainsPower} onChange={(e) => setMainsPower(e.target.checked)} />
+                </label>
+                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", cursor: "pointer" }}>
+                  <span>Main Electric Pump Healthy</span>
+                  <input type="checkbox" checked={mainPumpHealthy} onChange={(e) => setMainPumpHealthy(e.target.checked)} />
+                </label>
+                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", cursor: "pointer" }}>
+                  <span>Jockey Pump Healthy</span>
+                  <input type="checkbox" checked={jockeyHealthy} onChange={(e) => setJockeyHealthy(e.target.checked)} />
+                </label>
+                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", cursor: "pointer" }}>
+                  <span>Diesel Standby Pump Healthy</span>
+                  <input type="checkbox" checked={dieselHealthy} onChange={(e) => setDieselHealthy(e.target.checked)} />
+                </label>
+                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.77rem", cursor: "pointer" }}>
+                  <span>Terrace Booster Pump Healthy</span>
+                  <input type="checkbox" checked={terraceHealthy} onChange={(e) => setTerraceHealthy(e.target.checked)} />
+                </label>
+              </div>
+
               <div>
                 <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 6 }}>
-                  Fire Hazard Floor (During Drill)
+                  Fire Hazard Floor (Zone)
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {Array.from({ length: floors }, (_, i) => i).map((f) => (
@@ -1163,7 +1432,7 @@ export default function Fire3DSimulator() {
 
               <div>
                 <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 6 }}>
-                  Floor Cutaway / Isolate View
+                  Isolate Floor / Cutaway
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
                   <button
@@ -1180,7 +1449,7 @@ export default function Fire3DSimulator() {
                       cursor: "pointer",
                     }}
                   >
-                    All Floors
+                    All
                   </button>
                   <button
                     type="button"
@@ -1221,17 +1490,23 @@ export default function Fire3DSimulator() {
               </div>
 
               <div style={{ display: "grid", gap: 8 }}>
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, cursor: "pointer" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <Eye size={14} color="#38bdf8" /> X-Ray Glass Walls
                   </span>
                   <input type="checkbox" checked={xrayWalls} onChange={(e) => setXrayWalls(e.target.checked)} />
                 </label>
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, cursor: "pointer" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <Activity size={14} color="#38bdf8" /> Animated Pipe Water Flow
                   </span>
                   <input type="checkbox" checked={showPipeFlow} onChange={(e) => setShowPipeFlow(e.target.checked)} />
+                </label>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, cursor: "pointer" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <Users size={14} color="#38bdf8" /> Staff, Guard & Engineers
+                  </span>
+                  <input type="checkbox" checked={showCharacters} onChange={(e) => setShowCharacters(e.target.checked)} />
                 </label>
               </div>
             </>
@@ -1239,7 +1514,6 @@ export default function Fire3DSimulator() {
 
           {rightTab === "build" && (
             <>
-              {/* Builder Mode Selector */}
               <div style={{ display: "flex", gap: 6 }}>
                 {(
                   [
@@ -1262,7 +1536,7 @@ export default function Fire3DSimulator() {
                       border: buildAction === act.id ? "2px solid #38bdf8" : "1px solid rgba(148,163,184,0.25)",
                       backgroundColor: buildAction === act.id ? "rgba(56,189,248,0.18)" : "transparent",
                       color: "#f8fafc",
-                      fontSize: "0.75rem",
+                      fontSize: "0.74rem",
                       fontWeight: 800,
                       cursor: "pointer",
                     }}
@@ -1274,7 +1548,6 @@ export default function Fire3DSimulator() {
                   type="button"
                   onClick={handleUndo}
                   disabled={undoStack.length === 0}
-                  title="Undo Last Build Action"
                   style={{
                     padding: "7px 9px",
                     borderRadius: 7,
@@ -1288,7 +1561,6 @@ export default function Fire3DSimulator() {
                 </button>
               </div>
 
-              {/* Target Floor Selector */}
               <div>
                 <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 6 }}>
                   Target Build Floor
@@ -1323,11 +1595,10 @@ export default function Fire3DSimulator() {
                 </div>
               </div>
 
-              {/* Equipment Catalog */}
               {buildAction === "place-equipment" && (
                 <div>
                   <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 6 }}>
-                    Select Equipment ({EQUIPMENT_CATALOG.length} Types)
+                    Equipment Catalog ({EQUIPMENT_CATALOG.length} Types)
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, maxHeight: 240, overflowY: "auto" }}>
                     {EQUIPMENT_CATALOG.map((item) => {
@@ -1343,7 +1614,7 @@ export default function Fire3DSimulator() {
                             border: active ? "2px solid #38bdf8" : "1px solid rgba(148,163,184,0.2)",
                             backgroundColor: active ? "rgba(56,189,248,0.16)" : "rgba(255,255,255,0.03)",
                             color: "#f8fafc",
-                            fontSize: "0.73rem",
+                            fontSize: "0.72rem",
                             fontWeight: 700,
                             textAlign: "left",
                             cursor: "pointer",
@@ -1357,56 +1628,43 @@ export default function Fire3DSimulator() {
                 </div>
               )}
 
-              {/* Pipe Routing Controls */}
               {buildAction === "route-pipe" && (
                 <div style={{ display: "grid", gap: 10, padding: 10, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(148,163,184,0.2)" }}>
-                  <div>
-                    <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", marginBottom: 5 }}>
-                      Pipe System Type
-                    </div>
-                    <select
-                      value={pipeSystem}
-                      onChange={(e) => setPipeSystem(e.target.value as PipeSystemType)}
-                      style={{ width: "100%", padding: "6px 8px", borderRadius: 6, backgroundColor: "#1e293b", color: "#fff", border: "1px solid rgba(148,163,184,0.3)", fontSize: "0.78rem" }}
-                    >
-                      <option value="hydrant">Hydrant Wet Riser (Red MS)</option>
-                      <option value="sprinkler">Sprinkler Network (Red/Rose)</option>
-                      <option value="suction">Pump Suction Header (Blue MS)</option>
-                      <option value="fm200">FM-200 Clean Agent (Teal Sch-80)</option>
-                      <option value="alarm-loop">Fire Alarm FRLS Conduit (Amber)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", marginBottom: 5 }}>
-                      Pipe Diameter (NB mm)
-                    </div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                      {PIPE_DIAMETERS.map((d) => (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={() => setPipeDia(d)}
-                          style={{
-                            padding: "4px 8px",
-                            borderRadius: 5,
-                            border: pipeDia === d ? "2px solid #22d3ee" : "1px solid rgba(148,163,184,0.25)",
-                            backgroundColor: "transparent",
-                            color: "#fff",
-                            fontSize: "0.72rem",
-                            fontWeight: 700,
-                            cursor: "pointer",
-                          }}
-                        >
-                          {d}mm
-                        </button>
-                      ))}
-                    </div>
+                  <select
+                    value={pipeSystem}
+                    onChange={(e) => setPipeSystem(e.target.value as PipeSystemType)}
+                    style={{ width: "100%", padding: "6px 8px", borderRadius: 6, backgroundColor: "#1e293b", color: "#fff", border: "1px solid rgba(148,163,184,0.3)", fontSize: "0.78rem" }}
+                  >
+                    <option value="hydrant">Hydrant Wet Riser / Ring (Red MS)</option>
+                    <option value="sprinkler">Sprinkler Network (Rose/Red)</option>
+                    <option value="suction">Pump Suction Header (Blue MS)</option>
+                    <option value="fm200">FM-200 Clean Agent (Teal Sch-80)</option>
+                    <option value="alarm-loop">Fire Alarm FRLS Conduit (Amber)</option>
+                  </select>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+                    {PIPE_DIAMETERS.map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => setPipeDia(d)}
+                        style={{
+                          padding: "4px 8px",
+                          borderRadius: 5,
+                          border: pipeDia === d ? "2px solid #22d3ee" : "1px solid rgba(148,163,184,0.25)",
+                          backgroundColor: "transparent",
+                          color: "#fff",
+                          fontSize: "0.72rem",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {d}mm
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
 
-              {/* Building Structure & Custom Rooms */}
               <div style={{ borderTop: "1px solid rgba(148,163,184,0.2)", paddingTop: 12, display: "grid", gap: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.74rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase" }}>
                   <Building2 size={14} /> Building Dimensions
@@ -1449,19 +1707,19 @@ export default function Fire3DSimulator() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => addCustomRoom("electrical-room", "HT/LT Panel Room", "#b45309")}
+                    onClick={() => addCustomRoom("electrical-room", "Guard / Maint. Room", "#334155")}
                     style={{
                       padding: "5px 8px",
                       borderRadius: 6,
                       border: "1px solid rgba(148,163,184,0.28)",
-                      backgroundColor: "rgba(180,83,9,0.22)",
-                      color: "#fde68a",
+                      backgroundColor: "rgba(51,65,85,0.4)",
+                      color: "#e2e8f0",
                       fontSize: "0.72rem",
                       fontWeight: 700,
                       cursor: "pointer",
                     }}
                   >
-                    + Electrical Room
+                    + Guard / Maint. Room
                   </button>
                 </div>
               </div>
@@ -1470,42 +1728,84 @@ export default function Fire3DSimulator() {
 
           {rightTab === "hydraulics" && (
             <div>
-              <div style={{ fontSize: "0.74rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 8 }}>
-                Live Floor Residual Pressure (NBC ≥ 3.5 kg/cm²)
+              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 8 }}>
+                Floor Butterfly Valves &amp; Residual Pressure
               </div>
-              <div style={{ display: "grid", gap: 7 }}>
+              <div style={{ display: "grid", gap: 8 }}>
                 {hydraulics.map((h) => (
                   <div
                     key={h.floor}
                     style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
                       padding: "9px 10px",
                       borderRadius: 8,
                       backgroundColor: "rgba(255,255,255,0.04)",
                       border: "1px solid rgba(148,163,184,0.18)",
+                      display: "grid",
+                      gap: 6,
                     }}
                   >
-                    <div>
-                      <div style={{ fontSize: "0.8rem", fontWeight: 700 }}>{h.label}</div>
-                      <div style={{ fontSize: "0.7rem", color: "#94a3b8" }}>
-                        Static -{h.staticLossKg} &bull; Friction -{h.frictionLossKg} kg/cm²
-                      </div>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: "0.88rem", fontWeight: 800, color: h.status === "LOW" ? "#f87171" : "#38bdf8" }}>
-                        {h.residualPressureKg} kg/cm²
-                      </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <strong style={{ fontSize: "0.8rem" }}>{h.label}</strong>
                       <span
                         style={{
-                          fontSize: "0.66rem",
+                          fontSize: "0.82rem",
                           fontWeight: 800,
-                          color: h.status === "OK" ? "#4ade80" : h.status === "LOW" ? "#f87171" : "#94a3b8",
+                          color:
+                            h.status === "ISOLATED"
+                              ? "#fbbf24"
+                              : h.status === "LOW"
+                                ? "#f87171"
+                                : "#38bdf8",
                         }}
                       >
-                        {h.status}
+                        {h.residualPressureKg} kg/cm² ({h.status})
                       </span>
+                    </div>
+
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = !h.hydrantOpen;
+                          fireAudio.playValveClick(next);
+                          setHydrantValves((prev) => ({ ...prev, [h.floor]: next }));
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: "5px 7px",
+                          borderRadius: 6,
+                          border: `1px solid ${h.hydrantOpen ? "#22c55e" : "#ef4444"}`,
+                          backgroundColor: h.hydrantOpen ? "rgba(34,197,94,0.15)" : "rgba(239,68,68,0.18)",
+                          color: h.hydrantOpen ? "#86efac" : "#fca5a5",
+                          fontSize: "0.71rem",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Hydrant BV: {h.hydrantOpen ? "OPEN" : "CLOSED"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = !h.sprinklerOpen;
+                          fireAudio.playValveClick(next);
+                          setSprinklerValves((prev) => ({ ...prev, [h.floor]: next }));
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: "5px 7px",
+                          borderRadius: 6,
+                          border: `1px solid ${h.sprinklerOpen ? "#22c55e" : "#ef4444"}`,
+                          backgroundColor: h.sprinklerOpen ? "rgba(34,197,94,0.15)" : "rgba(239,68,68,0.18)",
+                          color: h.sprinklerOpen ? "#86efac" : "#fca5a5",
+                          fontSize: "0.71rem",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Sprinkler BV: {h.sprinklerOpen ? "OPEN" : "CLOSED"}
+                      </button>
                     </div>
                   </div>
                 ))}
