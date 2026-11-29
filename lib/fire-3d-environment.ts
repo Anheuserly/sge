@@ -190,8 +190,8 @@ export function createSiteEnvironment(
   isFireDrill = false
 ): THREE.Group {
   const env = new THREE.Group();
-  const plotW = Math.max(420, buildingW + 250);
-  const plotD = Math.max(330, buildingD + 220);
+  const plotW = Math.max(540, buildingW + 260);
+  const plotD = Math.max(420, buildingD + 240);
   const halfPW = plotW / 2;
   const halfPD = plotD / 2;
 
@@ -331,6 +331,68 @@ export function createSiteEnvironment(
   env.add(compassPlate);
 
   return env;
+}
+
+export function createBasementParkingLayout(
+  baseY: number,
+  floorHeight: number,
+  buildingW: number,
+  buildingD: number,
+  mats: MaterialBank
+): THREE.Group {
+  const pkg = new THREE.Group();
+  const lineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+  const yellowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+
+  // Asphalt parking floor zone (North & Central portion of Basement 1)
+  const padW = buildingW - 24;
+  const padD = buildingD * 0.48;
+  const padZ = -buildingD * 0.16;
+  const asphalt = new THREE.Mesh(
+    new THREE.BoxGeometry(padW, 0.35, padD),
+    mats.darkSteel
+  );
+  asphalt.position.set(0, baseY + 0.18, padZ);
+  asphalt.receiveShadow = true;
+  pkg.add(asphalt);
+
+  // Yellow driveway center line
+  const centerLine = new THREE.Mesh(
+    new THREE.BoxGeometry(padW - 16, 0.1, 0.8),
+    yellowMat
+  );
+  centerLine.position.set(0, baseY + 0.4, padZ);
+  pkg.add(centerLine);
+
+  // Zone A & Zone B Parking Bay Stripes + Parked Cars
+  const carColors = [0x3b82f6, 0xe2e8f0, 0x10b981, 0xf59e0b, 0x64748b, 0xef4444];
+  const bayCount = 6;
+  const spacing = Math.min(24, (padW - 36) / bayCount);
+  const startX = -((bayCount - 1) * spacing) / 2;
+
+  for (let i = 0; i <= bayCount; i++) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 14), lineMat);
+    stripe.position.set(startX - spacing / 2 + i * spacing, baseY + 0.4, padZ - 14);
+    pkg.add(stripe);
+  }
+
+  for (let i = 0; i < bayCount; i++) {
+    const car = createParkedCar(startX + i * spacing, padZ - 14, Math.PI / 2, carColors[i % carColors.length]);
+    car.position.y = baseY + 0.35;
+    pkg.add(car);
+  }
+
+  // Basement Entry Ramp (East side sloping down from Ground 0 to Basement baseY)
+  const rampLen = Math.hypot(42, floorHeight);
+  const ramp = new THREE.Mesh(
+    new THREE.BoxGeometry(rampLen, 1.2, 16),
+    mats.concrete
+  );
+  ramp.position.set(buildingW / 2 + 18, baseY + floorHeight / 2, padZ);
+  ramp.rotation.z = Math.atan2(floorHeight, 42);
+  pkg.add(ramp);
+
+  return pkg;
 }
 
 export function createStaircaseAndLiftCore(

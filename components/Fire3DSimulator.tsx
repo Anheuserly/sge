@@ -9,7 +9,10 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { jsPDF } from "jspdf";
 import {
   Activity,
+  ArrowDown,
   ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   Bell,
   BookOpen,
   Box,
@@ -23,6 +26,7 @@ import {
   Flame,
   Gauge,
   Hammer,
+  Hand,
   Maximize2,
   Minimize2,
   Plus,
@@ -34,6 +38,8 @@ import {
   VolumeX,
   XCircle,
   ZapOff,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import {
   BUILDING_PRESETS,
@@ -61,6 +67,7 @@ import {
   type MaterialBank,
 } from "@/lib/fire-3d-meshes";
 import {
+  createBasementParkingLayout,
   createSiteEnvironment,
   createStaircaseAndLiftCore,
 } from "@/lib/fire-3d-environment";
@@ -134,6 +141,7 @@ export default function Fire3DSimulator() {
   const [soundMuted, setSoundMuted] = useState<boolean>(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [walkMode, setWalkMode] = useState<boolean>(false);
+  const [handPanMode, setHandPanMode] = useState<boolean>(false);
   const [isPointerLocked, setIsPointerLocked] = useState<boolean>(false);
   const walkModeRef = useRef<boolean>(false);
   const walkKeysRef = useRef<Set<string>>(new Set());
@@ -237,6 +245,14 @@ export default function Fire3DSimulator() {
   useEffect(() => {
     isEvacuatingRef.current = isFireDrill;
   }, [isFireDrill]);
+
+  // Sync Hand Pan Mode with OrbitControls (Left-drag moves left/right/fwd/back instead of rotating)
+  useEffect(() => {
+    const ctrls = controlsRef.current;
+    if (!ctrls) return;
+    ctrls.mouseButtons.LEFT = handPanMode ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+    ctrls.touches.ONE = handPanMode ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  }, [handPanMode]);
 
   // First-Person Walkthrough (Pointer Lock + WASD)
   useEffect(() => {
@@ -629,7 +645,7 @@ export default function Fire3DSimulator() {
       )
     );
 
-    // 1. Basement Slab
+    // 1. Basement Slab + Multi-Zone Basement Parking & Ramp
     if (isolateFloor === "all" || isolateFloor === -1) {
       const baseSlab = new THREE.Mesh(
         new THREE.BoxGeometry(width + 12, 2.2, depth + 12),
@@ -638,6 +654,7 @@ export default function Fire3DSimulator() {
       baseSlab.position.set(0, baseY - 1.1, 0);
       baseSlab.receiveShadow = true;
       group.add(baseSlab);
+      group.add(createBasementParkingLayout(baseY, floorHeight, width, depth, mats));
     }
 
     // 2. Ground + Upper Floors + Columns + Curtain Walls
@@ -996,6 +1013,35 @@ export default function Fire3DSimulator() {
     ctrls.update();
   };
 
+  const panCameraStep = (dx: number, dz: number) => {
+    const cam = cameraRef.current;
+    const ctrls = controlsRef.current;
+    if (!cam || !ctrls) return;
+    const forward = new THREE.Vector3();
+    cam.getWorldDirection(forward);
+    forward.y = 0;
+    forward.normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+    const move = new THREE.Vector3()
+      .addScaledVector(right, dx)
+      .addScaledVector(forward, dz);
+    cam.position.add(move);
+    if (!walkModeRef.current) {
+      ctrls.target.add(move);
+      ctrls.update();
+    }
+  };
+
+  const zoomCameraStep = (factor: number) => {
+    const cam = cameraRef.current;
+    const ctrls = controlsRef.current;
+    if (!cam || !ctrls) return;
+    const dir = new THREE.Vector3().subVectors(ctrls.target, cam.position);
+    cam.position.addScaledVector(dir, factor);
+    ctrls.update();
+  };
+
   const handleSnapshotPng = () => {
     const renderer = rendererRef.current;
     if (!renderer) return;
@@ -1246,7 +1292,12 @@ export default function Fire3DSimulator() {
           style={{
             width: "100%",
             height: "100%",
-            cursor: buildAction === "select" ? "grab" : "crosshair",
+            cursor:
+              buildAction !== "select"
+                ? "crosshair"
+                : handPanMode
+                  ? "grab"
+                  : "default",
           }}
         />
 
@@ -1396,6 +1447,31 @@ export default function Fire3DSimulator() {
                 {rm.label}
               </button>
             ))}
+
+            <button
+              type="button"
+              onClick={() => {
+                if (walkMode) setWalkMode(false);
+                setHandPanMode((p) => !p);
+              }}
+              title="Hand Pan Mode (Drag left/right/forward/back instead of rotating)"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                padding: "4px 8px",
+                borderRadius: 6,
+                border: handPanMode && !walkMode ? "1px solid #fbbf24" : "none",
+                backgroundColor:
+                  handPanMode && !walkMode ? "#b45309" : "rgba(255,255,255,0.1)",
+                color: "#ffffff",
+                fontSize: "0.71rem",
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              <Hand size={13} /> {handPanMode ? "Hand ON" : "Hand"}
+            </button>
 
             <button
               type="button"
@@ -1999,6 +2075,24 @@ export default function Fire3DSimulator() {
               </div>
 
               <div style={{ display: "grid", gap: 8, paddingBottom: 12, userSelect: "none" }}>
+                {/* Interactive Direction & Pan Control Pad */}
+                <div style={{ padding: 10, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(148,163,184,0.2)" }}>
+                  <div style={{ fontSize: "0.71rem", fontWeight: 800, color: "#38bdf8", textTransform: "uppercase", marginBottom: 7 }}>
+                    Direction &amp; Pan Controls
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 5 }}>
+                    <button type="button" onClick={() => zoomCameraStep(0.18)} title="Zoom In" style={{ padding: "6px", borderRadius: 6, border: "1px solid rgba(148,163,184,0.25)", backgroundColor: "rgba(255,255,255,0.06)", color: "#e2e8f0", cursor: "pointer", display: "flex", justifyContent: "center" }}><ZoomIn size={14} /></button>
+                    <button type="button" onClick={() => panCameraStep(0, 26)} title="Move Forward" style={{ padding: "6px", borderRadius: 6, border: "1px solid rgba(56,189,248,0.4)", backgroundColor: "rgba(56,189,248,0.14)", color: "#bae6fd", cursor: "pointer", display: "flex", justifyContent: "center" }}><ArrowUp size={15} /></button>
+                    <button type="button" onClick={() => zoomCameraStep(-0.22)} title="Zoom Out" style={{ padding: "6px", borderRadius: 6, border: "1px solid rgba(148,163,184,0.25)", backgroundColor: "rgba(255,255,255,0.06)", color: "#e2e8f0", cursor: "pointer", display: "flex", justifyContent: "center" }}><ZoomOut size={14} /></button>
+                    <button type="button" onClick={() => panCameraStep(-26, 0)} title="Move Left" style={{ padding: "6px", borderRadius: 6, border: "1px solid rgba(56,189,248,0.4)", backgroundColor: "rgba(56,189,248,0.14)", color: "#bae6fd", cursor: "pointer", display: "flex", justifyContent: "center" }}><ArrowLeft size={15} /></button>
+                    <button type="button" onClick={() => setHandPanMode((p) => !p)} title="Toggle Hand Pan" style={{ padding: "6px", borderRadius: 6, border: handPanMode ? "1px solid #fbbf24" : "1px solid rgba(148,163,184,0.25)", backgroundColor: handPanMode ? "#b45309" : "rgba(255,255,255,0.06)", color: "#fff", cursor: "pointer", display: "flex", justifyContent: "center" }}><Hand size={14} /></button>
+                    <button type="button" onClick={() => panCameraStep(26, 0)} title="Move Right" style={{ padding: "6px", borderRadius: 6, border: "1px solid rgba(56,189,248,0.4)", backgroundColor: "rgba(56,189,248,0.14)", color: "#bae6fd", cursor: "pointer", display: "flex", justifyContent: "center" }}><ArrowRight size={15} /></button>
+                    <div />
+                    <button type="button" onClick={() => panCameraStep(0, -26)} title="Move Back" style={{ padding: "6px", borderRadius: 6, border: "1px solid rgba(56,189,248,0.4)", backgroundColor: "rgba(56,189,248,0.14)", color: "#bae6fd", cursor: "pointer", display: "flex", justifyContent: "center" }}><ArrowDown size={15} /></button>
+                    <div />
+                  </div>
+                </div>
+
                 <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <Eye size={14} color="#38bdf8" /> X-Ray Glass Walls

@@ -494,18 +494,40 @@ function buildPresetNodesAndPipes(
   const baseY = -floorHeight;
   const topY = floors * floorHeight;
 
-  // Architectural Zones (Pump Room, Guard/Maintenance Room, Staircase, Server Room)
+  // Architectural Zones (Basement Pump House + Multi-Zone Basement Parking, Guard Room, Staircase)
   zones.push(
     {
       id: "zone-pump-room",
-      label: "Basement Fire Pump House",
+      label: "Basement 1 — Fire Pump House",
       floor: -1,
       x: 0,
-      z: halfD - 20,
-      width: width - 16,
-      depth: 34,
+      z: halfD - 22,
+      width: width - 20,
+      depth: 38,
       color: "#1e293b",
       kind: "pump-room",
+    },
+    {
+      id: "zone-basement-park-a",
+      label: "Basement 1 — Parking Zone A",
+      floor: -1,
+      x: -halfW * 0.42,
+      z: -16,
+      width: width * 0.38,
+      depth: depth * 0.42,
+      color: "#334155",
+      kind: "partition",
+    },
+    {
+      id: "zone-basement-park-b",
+      label: "Basement 1 — Parking Zone B",
+      floor: -1,
+      x: halfW * 0.42,
+      z: -16,
+      width: width * 0.38,
+      depth: depth * 0.42,
+      color: "#334155",
+      kind: "partition",
     },
     {
       id: "zone-guard-room",
@@ -1090,15 +1112,63 @@ function buildPresetNodesAndPipes(
     },
     {
       id: "jet-fan-1",
-      label: "Basement Smoke Exhaust Jet Fan (12 ACH)",
+      label: "Basement Parking Smoke Exhaust Jet Fan A (12 ACH)",
       category: "architecture",
       kind: "jet-fan",
       floor: -1,
-      x: 0,
+      x: -36,
       y: baseY + floorHeight - 4,
-      z: -10,
-      spec: "250°C 2-Hr Rated Impulse Smoke Exhaust Jet Fan",
+      z: -18,
+      spec: "250°C 2-Hr Rated Impulse Smoke Exhaust Jet Fan (Parking Zone A)",
       codeRef: "NBC Part-IV Cl. 3.4.6",
+    },
+    {
+      id: "jet-fan-2",
+      label: "Basement Parking Smoke Exhaust Jet Fan B (12 ACH)",
+      category: "architecture",
+      kind: "jet-fan",
+      floor: -1,
+      x: 36,
+      y: baseY + floorHeight - 4,
+      z: -18,
+      spec: "250°C 2-Hr Rated Impulse Smoke Exhaust Jet Fan (Parking Zone B)",
+      codeRef: "NBC Part-IV Cl. 3.4.6",
+    },
+    {
+      id: "lv-basement",
+      label: "Basement Parking Hydrant & Hose Box (B1)",
+      category: "hydrant",
+      kind: "landing-valve",
+      floor: -1,
+      x: riserX + 8,
+      y: baseY,
+      z: riserZ + 6,
+      spec: "Basement 63mm Landing Valve + 2×15m RRL Hoses + 30m Hose Reel",
+      codeRef: "IS 5290 / NBC Part-IV",
+    },
+    {
+      id: "spr-basement-1",
+      label: "Basement Parking Upright Sprinkler (B1-A)",
+      category: "sprinkler",
+      kind: "sprinkler-upright",
+      floor: -1,
+      x: -40,
+      y: baseY + floorHeight - 3,
+      z: -24,
+      spec: "IS 15105 Ordinary Hazard Basement Parking Upright Sprinkler",
+      codeRef: "IS 15105 / NBC Part-IV",
+    },
+    {
+      id: "spr-basement-2",
+      label: "Basement Parking Upright Sprinkler (B1-B)",
+      category: "sprinkler",
+      kind: "sprinkler-upright",
+      floor: -1,
+      x: 40,
+      y: baseY + floorHeight - 3,
+      z: -24,
+      spec: "IS 15105 Ordinary Hazard Basement Parking Upright Sprinkler",
+      codeRef: "IS 15105 / NBC Part-IV",
     },
     {
       id: "transformer-hvws-1",
@@ -1119,16 +1189,16 @@ function buildPresetNodesAndPipes(
 
 export const BUILDING_PRESETS: BuildingPreset[] = [
   (() => {
-    const { nodes, pipes, zones } = buildPresetNodesAndPipes(4, 34, 150, 96, true, true);
+    const { nodes, pipes, zones } = buildPresetNodesAndPipes(4, 38, 220, 140, true, true);
     return {
       id: "commercial-highrise",
       name: "Commercial Office Tower",
       nbcGroup: "NBC Group E (Business)",
-      subtitle: "Basement Pump Room + G+3 Floors + Terrace OHT + Yard Ring",
+      subtitle: "Basement 1 (Pump Room + Multi-Zone Parking) + G+3 + Terrace OHT",
       floors: 4,
-      floorHeight: 34,
-      width: 150,
-      depth: 96,
+      floorHeight: 38,
+      width: 220,
+      depth: 140,
       ugtLitres: 150000,
       ohtLitres: 20000,
       mainPumpSpec: "2280 LPM @ 70m Head (50 HP Electric)",
@@ -1140,16 +1210,16 @@ export const BUILDING_PRESETS: BuildingPreset[] = [
     };
   })(),
   (() => {
-    const { nodes, pipes, zones } = buildPresetNodesAndPipes(3, 36, 160, 100, true, true);
+    const { nodes, pipes, zones } = buildPresetNodesAndPipes(3, 40, 230, 145, true, true);
     return {
       id: "hospital",
       name: "Multi-Speciality Hospital",
       nbcGroup: "NBC Group C-1 (Institutional / Healthcare)",
-      subtitle: "ICU Clean-Agent Suppression + Clinical Wet Riser + Sprinklers",
+      subtitle: "Basement 1 Parking & Pump Room + ICU Clean-Agent + Sprinklers",
       floors: 3,
-      floorHeight: 36,
-      width: 160,
-      depth: 100,
+      floorHeight: 40,
+      width: 230,
+      depth: 145,
       ugtLitres: 200000,
       ohtLitres: 25000,
       mainPumpSpec: "2850 LPM @ 70m Head (75 HP Electric)",
@@ -1161,16 +1231,16 @@ export const BUILDING_PRESETS: BuildingPreset[] = [
     };
   })(),
   (() => {
-    const { nodes, pipes, zones } = buildPresetNodesAndPipes(2, 46, 180, 110, false, true, true);
+    const { nodes, pipes, zones } = buildPresetNodesAndPipes(2, 48, 250, 160, false, true, true);
     return {
       id: "industrial-warehouse",
       name: "Industrial Plant / Warehouse",
       nbcGroup: "NBC Group G / H (Industrial & Storage)",
-      subtitle: "High-Bay Sprinklers + Heavy Yard Hydrant Ring + 2850 LPM Pump House",
+      subtitle: "Wide High-Bay Sprinklers + Heavy Yard Ring + 2850 LPM Pump House",
       floors: 2,
-      floorHeight: 46,
-      width: 180,
-      depth: 110,
+      floorHeight: 48,
+      width: 250,
+      depth: 160,
       ugtLitres: 250000,
       ohtLitres: 20000,
       mainPumpSpec: "2850 LPM @ 70m Head (75 HP Electric)",
@@ -1182,16 +1252,16 @@ export const BUILDING_PRESETS: BuildingPreset[] = [
     };
   })(),
   (() => {
-    const { nodes, pipes, zones } = buildPresetNodesAndPipes(3, 38, 170, 105, true, true);
+    const { nodes, pipes, zones } = buildPresetNodesAndPipes(3, 42, 240, 150, true, true);
     return {
       id: "shopping-mall",
       name: "Shopping Mall / Retail Complex",
       nbcGroup: "NBC Group D (Assembly / Mercantile)",
-      subtitle: "High-Density Sprinklers + Addressable FAS + Atrium Hydrants",
+      subtitle: "Multi-Zone Basement Parking + High-Density Sprinklers + Atrium",
       floors: 3,
-      floorHeight: 38,
-      width: 170,
-      depth: 105,
+      floorHeight: 42,
+      width: 240,
+      depth: 150,
       ugtLitres: 200000,
       ohtLitres: 25000,
       mainPumpSpec: "2850 LPM @ 80m Head (90 HP Electric)",
