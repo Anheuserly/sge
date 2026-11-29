@@ -51,12 +51,12 @@ const calculationEngines = [
     color: "#114232",
   },
   {
-    title: "3D Fire Fighting & Alarm Simulator",
-    code: "3D Interactive • NBC Part 4 • IS 2189",
-    desc: "Orbit 360° across Commercial, Hospital, Industrial & Mall buildings: inspect Pumps, Wet Risers, Sprinklers, FACP, FM-200, place equipment & run live Fire Drills.",
-    href: "/tools/fire-3d-simulator",
+    title: "SGE FireStudio — 3D Fire & MEP Builder",
+    code: "WebGL 3D • NBC Part 4 • IS 2189",
+    desc: "Build custom buildings, route 3D pipes, place 25+ fire fighting assemblies, run live Fire Drills with water/smoke effects, and export NOC audits & BOQ.",
+    href: "/tools/firestudio",
     icon: Flame,
-    badge: "3D Simulator",
+    badge: "3D Studio",
     color: "#9f2d20",
   },
   {

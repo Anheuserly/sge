@@ -1,0 +1,752 @@
+import * as THREE from "three";
+import type { PipeSegment3D, PipeSystemType, SimNode3D } from "./fire-3d-data";
+
+export interface MaterialBank {
+  hydrantPipe: THREE.MeshStandardMaterial;
+  sprinklerPipe: THREE.MeshStandardMaterial;
+  suctionPipe: THREE.MeshStandardMaterial;
+  fm200Pipe: THREE.MeshStandardMaterial;
+  alarmConduit: THREE.MeshStandardMaterial;
+  darkSteel: THREE.MeshStandardMaterial;
+  stainless: THREE.MeshStandardMaterial;
+  brass: THREE.MeshStandardMaterial;
+  concrete: THREE.MeshStandardMaterial;
+  tankWater: THREE.MeshStandardMaterial;
+  dieselGreen: THREE.MeshStandardMaterial;
+  motorBlue: THREE.MeshStandardMaterial;
+  cabinetRed: THREE.MeshStandardMaterial;
+  whitePlastic: THREE.MeshStandardMaterial;
+  glass: THREE.MeshPhysicalMaterial;
+  ledGreen: THREE.MeshStandardMaterial;
+  ledRed: THREE.MeshStandardMaterial;
+  ledAmber: THREE.MeshStandardMaterial;
+}
+
+export function createMaterialBank(): MaterialBank {
+  return {
+    hydrantPipe: new THREE.MeshStandardMaterial({
+      color: 0xc81e1e,
+      metalness: 0.55,
+      roughness: 0.32,
+    }),
+    sprinklerPipe: new THREE.MeshStandardMaterial({
+      color: 0xe11d48,
+      metalness: 0.52,
+      roughness: 0.34,
+    }),
+    suctionPipe: new THREE.MeshStandardMaterial({
+      color: 0x1d4ed8,
+      metalness: 0.5,
+      roughness: 0.35,
+    }),
+    fm200Pipe: new THREE.MeshStandardMaterial({
+      color: 0x0f766e,
+      metalness: 0.65,
+      roughness: 0.28,
+    }),
+    alarmConduit: new THREE.MeshStandardMaterial({
+      color: 0xd97706,
+      metalness: 0.35,
+      roughness: 0.45,
+    }),
+    darkSteel: new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      metalness: 0.72,
+      roughness: 0.35,
+    }),
+    stainless: new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      metalness: 0.85,
+      roughness: 0.22,
+    }),
+    brass: new THREE.MeshStandardMaterial({
+      color: 0xd97706,
+      metalness: 0.86,
+      roughness: 0.24,
+    }),
+    concrete: new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      metalness: 0.05,
+      roughness: 0.86,
+    }),
+    tankWater: new THREE.MeshStandardMaterial({
+      color: 0x0284c7,
+      metalness: 0.1,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.72,
+    }),
+    dieselGreen: new THREE.MeshStandardMaterial({
+      color: 0x15803d,
+      metalness: 0.55,
+      roughness: 0.35,
+    }),
+    motorBlue: new THREE.MeshStandardMaterial({
+      color: 0x1e40af,
+      metalness: 0.58,
+      roughness: 0.32,
+    }),
+    cabinetRed: new THREE.MeshStandardMaterial({
+      color: 0x991b1b,
+      metalness: 0.45,
+      roughness: 0.36,
+    }),
+    whitePlastic: new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      metalness: 0.08,
+      roughness: 0.45,
+    }),
+    glass: new THREE.MeshPhysicalMaterial({
+      color: 0x93c5fd,
+      metalness: 0.05,
+      roughness: 0.1,
+      transparent: true,
+      opacity: 0.2,
+      depthWrite: false,
+    }),
+    ledGreen: new THREE.MeshStandardMaterial({
+      color: 0x22c55e,
+      emissive: 0x22c55e,
+      emissiveIntensity: 1.3,
+    }),
+    ledRed: new THREE.MeshStandardMaterial({
+      color: 0xef4444,
+      emissive: 0xef4444,
+      emissiveIntensity: 1.5,
+    }),
+    ledAmber: new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 1.3,
+    }),
+  };
+}
+
+export function getPipeMaterial(system: PipeSystemType, mats: MaterialBank) {
+  switch (system) {
+    case "hydrant":
+      return mats.hydrantPipe;
+    case "sprinkler":
+      return mats.sprinklerPipe;
+    case "suction":
+      return mats.suctionPipe;
+    case "fm200":
+      return mats.fm200Pipe;
+    case "alarm-loop":
+      return mats.alarmConduit;
+  }
+}
+
+export function createPipeAssembly(
+  pipe: PipeSegment3D,
+  mats: MaterialBank
+): THREE.Group {
+  const group = new THREE.Group();
+  group.userData = { pipeId: pipe.id };
+
+  const start = new THREE.Vector3(...pipe.from);
+  const end = new THREE.Vector3(...pipe.to);
+  const delta = new THREE.Vector3().subVectors(end, start);
+  const length = delta.length();
+  if (length < 0.05) return group;
+
+  const radius = Math.max(0.32, Math.min(2.1, pipe.diaMm / 95));
+  const mat = getPipeMaterial(pipe.system, mats);
+
+  // Main cylinder
+  const cylGeo = new THREE.CylinderGeometry(radius, radius, length, 16);
+  const cyl = new THREE.Mesh(cylGeo, mat);
+  cyl.castShadow = true;
+  cyl.receiveShadow = true;
+
+  const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+  cyl.position.copy(mid);
+  cyl.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    delta.clone().normalize()
+  );
+  group.add(cyl);
+
+  // End elbow / flange couplings
+  const flangeGeo = new THREE.CylinderGeometry(
+    radius * 1.48,
+    radius * 1.48,
+    0.75,
+    14
+  );
+  const jointGeo = new THREE.SphereGeometry(radius * 1.18, 12, 12);
+
+  for (const pt of [start, end]) {
+    const joint = new THREE.Mesh(jointGeo, mat);
+    joint.position.copy(pt);
+    joint.castShadow = true;
+    group.add(joint);
+
+    const flange = new THREE.Mesh(flangeGeo, mats.darkSteel);
+    flange.position.copy(pt);
+    flange.quaternion.copy(cyl.quaternion);
+    group.add(flange);
+  }
+
+  // Intermediate grooved couplings / pipe hangers on longer runs
+  if (length > 28 && pipe.system !== "alarm-loop") {
+    const steps = Math.floor(length / 28);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / (steps + 1);
+      const pos = new THREE.Vector3().lerpVectors(start, end, t);
+      const collar = new THREE.Mesh(flangeGeo, mats.darkSteel);
+      collar.position.copy(pos);
+      collar.quaternion.copy(cyl.quaternion);
+      group.add(collar);
+    }
+  }
+
+  return group;
+}
+
+export function createEquipmentAssembly(
+  node: SimNode3D,
+  mats: MaterialBank,
+  options: { isSelected?: boolean; isAlarmActive?: boolean } = {}
+): THREE.Group {
+  const group = new THREE.Group();
+  group.position.set(node.x, node.y, node.z);
+  if (node.rotationY) group.rotation.y = node.rotationY;
+  group.userData = { nodeId: node.id };
+
+  const kind = node.kind || inferKindFromNode(node);
+
+  switch (kind) {
+    case "ugt-tank":
+    case "oht-tank": {
+      const w = kind === "ugt-tank" ? 26 : 18;
+      const h = kind === "ugt-tank" ? 16 : 13;
+      const d = kind === "ugt-tank" ? 18 : 14;
+
+      const shell = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        kind === "ugt-tank" ? mats.concrete : mats.stainless
+      );
+      shell.position.y = h / 2;
+      shell.castShadow = true;
+      shell.receiveShadow = true;
+      group.add(shell);
+
+      // Sight-glass water level column
+      const waterCol = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.6, 0.6, h * 0.78, 10),
+        mats.tankWater
+      );
+      waterCol.position.set(w / 2 + 0.7, h * 0.48, 0);
+      group.add(waterCol);
+
+      // Top inspection hatch
+      const hatch = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.2, 2.2, 1.2, 14),
+        mats.darkSteel
+      );
+      hatch.position.set(-w * 0.2, h + 0.6, 0);
+      group.add(hatch);
+      break;
+    }
+
+    case "pump-electric":
+    case "pump-booster": {
+      const s = kind === "pump-booster" ? 0.8 : 1;
+      // Concrete inertia plinth
+      const plinth = new THREE.Mesh(
+        new THREE.BoxGeometry(14 * s, 2 * s, 8 * s),
+        mats.concrete
+      );
+      plinth.position.y = 1 * s;
+      plinth.receiveShadow = true;
+      group.add(plinth);
+
+      // Electric motor body
+      const motor = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.6 * s, 2.6 * s, 6.5 * s, 16),
+        mats.motorBlue
+      );
+      motor.rotation.z = Math.PI / 2;
+      motor.position.set(-2.4 * s, 4.8 * s, 0);
+      motor.castShadow = true;
+      group.add(motor);
+
+      // Coupling guard
+      const guard = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.5 * s, 1.5 * s, 2 * s, 12),
+        mats.brass
+      );
+      guard.rotation.z = Math.PI / 2;
+      guard.position.set(1.6 * s, 4.8 * s, 0);
+      group.add(guard);
+
+      // Centrifugal volute casing (red)
+      const volute = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.1 * s, 3.1 * s, 2.6 * s, 18),
+        mats.hydrantPipe
+      );
+      volute.rotation.x = Math.PI / 2;
+      volute.position.set(4.2 * s, 4.8 * s, 0);
+      volute.castShadow = true;
+      group.add(volute);
+
+      // Discharge flange vertical stub
+      const stub = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1 * s, 1.1 * s, 3.5 * s, 12),
+        mats.hydrantPipe
+      );
+      stub.position.set(4.2 * s, 7.6 * s, 0);
+      group.add(stub);
+      break;
+    }
+
+    case "pump-jockey": {
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(6, 1.6, 6),
+        mats.concrete
+      );
+      base.position.y = 0.8;
+      group.add(base);
+
+      // Vertical multistage stainless stack
+      const stack = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.6, 1.8, 6.5, 16),
+        mats.stainless
+      );
+      stack.position.y = 4.8;
+      stack.castShadow = true;
+      group.add(stack);
+
+      // Top motor
+      const motor = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.0, 2.0, 4.2, 16),
+        mats.motorBlue
+      );
+      motor.position.y = 10.2;
+      motor.castShadow = true;
+      group.add(motor);
+      break;
+    }
+
+    case "pump-diesel": {
+      const skid = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 1.8, 9),
+        mats.darkSteel
+      );
+      skid.position.y = 0.9;
+      group.add(skid);
+
+      // Engine block (industrial green)
+      const engine = new THREE.Mesh(
+        new THREE.BoxGeometry(8, 5.2, 5.2),
+        mats.dieselGreen
+      );
+      engine.position.set(-2.5, 4.4, 0);
+      engine.castShadow = true;
+      group.add(engine);
+
+      // Radiator grille
+      const rad = new THREE.Mesh(
+        new THREE.BoxGeometry(1.4, 5.6, 5.6),
+        mats.darkSteel
+      );
+      rad.position.set(-7.1, 4.6, 0);
+      group.add(rad);
+
+      // Vertical exhaust muffler
+      const exhaust = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.6, 0.6, 7.5, 12),
+        mats.stainless
+      );
+      exhaust.position.set(-1.5, 9.5, -1.8);
+      group.add(exhaust);
+
+      // Pump volute
+      const volute = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.0, 3.0, 2.6, 16),
+        mats.hydrantPipe
+      );
+      volute.rotation.x = Math.PI / 2;
+      volute.position.set(4.5, 4.4, 0);
+      group.add(volute);
+      break;
+    }
+
+    case "pump-panel": {
+      const cab = new THREE.Mesh(
+        new THREE.BoxGeometry(9, 12, 4.5),
+        mats.cabinetRed
+      );
+      cab.position.set(-3, 6, 0);
+      cab.castShadow = true;
+      group.add(cab);
+
+      const led = new THREE.Mesh(
+        new THREE.SphereGeometry(0.5, 8, 8),
+        options.isAlarmActive ? mats.ledRed : mats.ledGreen
+      );
+      led.position.set(-3, 10, 2.4);
+      group.add(led);
+
+      // Air Cushion Vessel
+      const vessel = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.2, 2.2, 9.5, 16),
+        mats.hydrantPipe
+      );
+      vessel.position.set(5, 4.8, 0);
+      vessel.castShadow = true;
+      group.add(vessel);
+      break;
+    }
+
+    case "landing-valve": {
+      // Fire Hose Cabinet (FHC)
+      const fhc = new THREE.Mesh(
+        new THREE.BoxGeometry(6.5, 8.5, 3.2),
+        mats.cabinetRed
+      );
+      fhc.position.set(0, 6.5, 0);
+      fhc.castShadow = true;
+      group.add(fhc);
+
+      // Hose Reel Drum inside/side
+      const reel = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.0, 2.0, 1.6, 16),
+        mats.hydrantPipe
+      );
+      reel.rotation.x = Math.PI / 2;
+      reel.position.set(0, 6.5, 1.4);
+      group.add(reel);
+
+      // Brass landing valve & handwheel
+      const valve = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.7, 0.7, 2.2, 10),
+        mats.brass
+      );
+      valve.position.set(-4.2, 6, 0);
+      group.add(valve);
+
+      const wheel = new THREE.Mesh(
+        new THREE.TorusGeometry(1.1, 0.2, 8, 16),
+        mats.darkSteel
+      );
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(-4.2, 7.2, 0);
+      group.add(wheel);
+      break;
+    }
+
+    case "yard-hydrant":
+    case "fb-inlet": {
+      const col = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1, 1.4, 7.5, 14),
+        mats.hydrantPipe
+      );
+      col.position.y = 3.75;
+      col.castShadow = true;
+      group.add(col);
+
+      const outlet = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.65, 0.65, 3.8, 12),
+        mats.brass
+      );
+      outlet.rotation.z = Math.PI / 2;
+      outlet.position.set(0, 6.0, 0);
+      group.add(outlet);
+
+      if (kind === "fb-inlet") {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(5.2, 5.2, 2.5),
+          mats.cabinetRed
+        );
+        box.position.set(0, 4.5, 0);
+        group.add(box);
+      }
+      break;
+    }
+
+    case "butterfly-valve":
+    case "alarm-valve": {
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.1, 2.1, 3.2, 14),
+        mats.hydrantPipe
+      );
+      body.position.y = 4;
+      group.add(body);
+
+      const wheel = new THREE.Mesh(
+        new THREE.TorusGeometry(1.6, 0.25, 8, 16),
+        mats.darkSteel
+      );
+      wheel.position.set(2.2, 4.5, 0);
+      wheel.rotation.y = Math.PI / 2;
+      group.add(wheel);
+
+      if (kind === "alarm-valve") {
+        const gong = new THREE.Mesh(
+          new THREE.SphereGeometry(1.4, 12, 12),
+          mats.brass
+        );
+        gong.position.set(-2.5, 5.5, 0);
+        group.add(gong);
+      }
+      break;
+    }
+
+    case "sprinkler-pendent":
+    case "sprinkler-upright": {
+      const dir = kind === "sprinkler-upright" ? 1 : -1;
+      // Escutcheon ceiling plate
+      const plate = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.5, 1.5, 0.4, 14),
+        mats.stainless
+      );
+      group.add(plate);
+
+      // Brass body + deflector
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.65, 2.2, 10),
+        mats.brass
+      );
+      body.position.y = dir * 1.2;
+      group.add(body);
+
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 8, 8),
+        mats.ledRed
+      );
+      bulb.position.y = dir * 2.1;
+      group.add(bulb);
+
+      const deflector = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.2, 1.2, 0.25, 12),
+        mats.brass
+      );
+      deflector.position.y = dir * 2.7;
+      group.add(deflector);
+      break;
+    }
+
+    case "flow-switch": {
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 2.2, 2.2),
+        mats.cabinetRed
+      );
+      box.position.y = 1.4;
+      group.add(box);
+      break;
+    }
+
+    case "facp": {
+      const cab = new THREE.Mesh(
+        new THREE.BoxGeometry(6.5, 8.5, 2.4),
+        mats.cabinetRed
+      );
+      cab.position.y = 10;
+      cab.castShadow = true;
+      group.add(cab);
+
+      const lcd = new THREE.Mesh(
+        new THREE.BoxGeometry(3.6, 1.8, 0.3),
+        options.isAlarmActive ? mats.ledRed : mats.ledGreen
+      );
+      lcd.position.set(0, 11.4, 1.25);
+      group.add(lcd);
+      break;
+    }
+
+    case "smoke-detector":
+    case "heat-detector":
+    case "beam-detector": {
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.8, 2.0, 0.7, 16),
+        mats.whitePlastic
+      );
+      base.position.y = -0.35;
+      group.add(base);
+
+      const chamber = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.3, 1.5, 0.8, 16),
+        mats.whitePlastic
+      );
+      chamber.position.y = -1.0;
+      group.add(chamber);
+
+      const led = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 8, 8),
+        options.isAlarmActive ? mats.ledRed : mats.ledGreen
+      );
+      led.position.set(0.9, -1.35, 0);
+      group.add(led);
+      break;
+    }
+
+    case "mcp":
+    case "hooter-strobe": {
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 2.8, 1.2),
+        mats.cabinetRed
+      );
+      group.add(box);
+      if (kind === "hooter-strobe") {
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(0.85, 10, 10),
+          options.isAlarmActive ? mats.ledRed : mats.ledAmber
+        );
+        dome.position.z = 0.7;
+        group.add(dome);
+      } else {
+        const glass = new THREE.Mesh(
+          new THREE.BoxGeometry(1.3, 1.3, 0.2),
+          mats.whitePlastic
+        );
+        glass.position.z = 0.65;
+        group.add(glass);
+      }
+      break;
+    }
+
+    case "fm200-bank": {
+      const rack = new THREE.Mesh(
+        new THREE.BoxGeometry(14, 1.0, 5.5),
+        mats.darkSteel
+      );
+      rack.position.y = 0.5;
+      group.add(rack);
+
+      for (let i = -1.5; i <= 1.5; i += 1) {
+        const cyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.3, 1.3, 12, 16),
+          mats.hydrantPipe
+        );
+        cyl.position.set(i * 3.2, 7.0, 0);
+        cyl.castShadow = true;
+        group.add(cyl);
+
+        const valve = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.45, 1.5, 10),
+          mats.brass
+        );
+        valve.position.set(i * 3.2, 13.7, 0);
+        group.add(valve);
+      }
+
+      // Common manifold bar
+      const bar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5, 0.5, 12, 12),
+        mats.fm200Pipe
+      );
+      bar.rotation.z = Math.PI / 2;
+      bar.position.set(0, 15, 0);
+      group.add(bar);
+      break;
+    }
+
+    case "extinguisher-stand": {
+      const tray = new THREE.Mesh(
+        new THREE.BoxGeometry(6.5, 0.6, 3.2),
+        mats.darkSteel
+      );
+      tray.position.y = 0.3;
+      group.add(tray);
+
+      for (const offset of [-1.6, 1.6]) {
+        const cyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.0, 1.0, 5.8, 14),
+          mats.hydrantPipe
+        );
+        cyl.position.set(offset, 3.5, 0);
+        cyl.castShadow = true;
+        group.add(cyl);
+
+        const neck = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.35, 0.35, 1.0, 10),
+          mats.brass
+        );
+        neck.position.set(offset, 6.8, 0);
+        group.add(neck);
+      }
+      break;
+    }
+
+    case "fire-door": {
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(8.5, 16, 1.4),
+        mats.darkSteel
+      );
+      frame.position.y = 8;
+      group.add(frame);
+
+      const leaf = new THREE.Mesh(
+        new THREE.BoxGeometry(7.2, 15, 0.8),
+        mats.cabinetRed
+      );
+      leaf.position.y = 7.8;
+      group.add(leaf);
+
+      const bar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.25, 5.5, 8),
+        mats.stainless
+      );
+      bar.rotation.z = Math.PI / 2;
+      bar.position.set(0, 7.5, 0.65);
+      group.add(bar);
+      break;
+    }
+
+    case "pressurization-fan": {
+      const drum = new THREE.Mesh(
+        new THREE.CylinderGeometry(4.2, 4.2, 5.5, 18),
+        mats.darkSteel
+      );
+      drum.rotation.z = Math.PI / 2;
+      drum.position.y = 4.8;
+      drum.castShadow = true;
+      group.add(drum);
+
+      const hub = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.5, 1.5, 6.0, 12),
+        mats.motorBlue
+      );
+      hub.rotation.z = Math.PI / 2;
+      hub.position.y = 4.8;
+      group.add(hub);
+      break;
+    }
+  }
+
+  // Highlight ring when selected
+  if (options.isSelected) {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(4.5, 5.6, 24),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        side: THREE.DoubleSide,
+      })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.4;
+    group.add(ring);
+  }
+
+  return group;
+}
+
+function inferKindFromNode(node: SimNode3D) {
+  if (node.id.includes("ugt")) return "ugt-tank";
+  if (node.id.includes("oht")) return "oht-tank";
+  if (node.id.includes("jockey")) return "pump-jockey";
+  if (node.id.includes("diesel")) return "pump-diesel";
+  if (node.id.includes("booster")) return "pump-booster";
+  if (node.id.includes("main")) return "pump-electric";
+  if (node.id.includes("facp")) return "facp";
+  if (node.id.includes("gas")) return "fm200-bank";
+  if (node.id.includes("yard")) return "yard-hydrant";
+  if (node.id.includes("lv")) return "landing-valve";
+  if (node.id.includes("mcp")) return "mcp";
+  if (node.id.includes("sd")) return "smoke-detector";
+  if (node.category === "sprinkler") return "sprinkler-pendent";
+  if (node.category === "extinguisher") return "extinguisher-stand";
+  return "landing-valve";
+}

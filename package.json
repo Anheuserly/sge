@@ -9,13 +9,15 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@types/three": "^0.187.0",
     "html2canvas": "^1.4.1",
     "jose": "^6.2.12",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.73.0",
     "next": "16.1.6",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",

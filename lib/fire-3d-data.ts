@@ -2,7 +2,8 @@ export type BuildingTypeId =
   | "commercial-highrise"
   | "hospital"
   | "industrial-warehouse"
-  | "shopping-mall";
+  | "shopping-mall"
+  | "custom-site";
 
 export type EquipmentCategory =
   | "pump"
@@ -11,7 +12,35 @@ export type EquipmentCategory =
   | "sprinkler"
   | "alarm"
   | "suppression"
-  | "extinguisher";
+  | "extinguisher"
+  | "architecture";
+
+export type EquipmentKind =
+  | "ugt-tank"
+  | "oht-tank"
+  | "pump-electric"
+  | "pump-jockey"
+  | "pump-diesel"
+  | "pump-booster"
+  | "pump-panel"
+  | "landing-valve"
+  | "yard-hydrant"
+  | "fb-inlet"
+  | "butterfly-valve"
+  | "alarm-valve"
+  | "sprinkler-pendent"
+  | "sprinkler-upright"
+  | "flow-switch"
+  | "facp"
+  | "smoke-detector"
+  | "heat-detector"
+  | "mcp"
+  | "hooter-strobe"
+  | "beam-detector"
+  | "fm200-bank"
+  | "extinguisher-stand"
+  | "fire-door"
+  | "pressurization-fan";
 
 export type SimulationMode =
   | "standby"
@@ -19,14 +48,23 @@ export type SimulationMode =
   | "fire-electric"
   | "fire-diesel";
 
+export type PipeSystemType =
+  | "hydrant"
+  | "sprinkler"
+  | "suction"
+  | "fm200"
+  | "alarm-loop";
+
 export interface SimNode3D {
   id: string;
   label: string;
   category: EquipmentCategory;
+  kind?: EquipmentKind;
   floor: number; // -1 = basement/yard, 0 = ground, 1..N = upper floors, 99 = terrace
-  x: number; // -120..120
-  y: number; // vertical world units
-  z: number; // -80..80
+  x: number;
+  y: number;
+  z: number;
+  rotationY?: number;
   spec: string;
   codeRef: string;
 }
@@ -34,10 +72,22 @@ export interface SimNode3D {
 export interface PipeSegment3D {
   id: string;
   label: string;
-  system: "hydrant" | "sprinkler" | "alarm-loop";
+  system: PipeSystemType;
   from: [number, number, number];
   to: [number, number, number];
   diaMm: number;
+}
+
+export interface BuildingZone3D {
+  id: string;
+  label: string;
+  floor: number;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  color: string;
+  kind: "pump-room" | "server-room" | "staircase" | "electrical-room" | "partition";
 }
 
 export interface BuildingPreset {
@@ -56,7 +106,272 @@ export interface BuildingPreset {
   dieselPumpSpec: string;
   nodes: SimNode3D[];
   pipes: PipeSegment3D[];
+  zones: BuildingZone3D[];
 }
+
+export interface EquipmentCatalogItem {
+  kind: EquipmentKind;
+  label: string;
+  shortLabel: string;
+  category: EquipmentCategory;
+  mountType: "floor" | "ceiling" | "wall";
+  defaultSpec: string;
+  codeRef: string;
+  unitLabel: string;
+}
+
+export const EQUIPMENT_CATALOG: EquipmentCatalogItem[] = [
+  {
+    kind: "pump-electric",
+    label: "Main Electric Fire Pump",
+    shortLabel: "Electric Pump",
+    category: "pump",
+    mountType: "floor",
+    defaultSpec: "2280 LPM @ 70m Head Centrifugal Horizontal Split-Case + Star-Delta Panel",
+    codeRef: "IS 12469 / NBC Part-IV",
+    unitLabel: "Set",
+  },
+  {
+    kind: "pump-jockey",
+    label: "Jockey Pressure Pump",
+    shortLabel: "Jockey Pump",
+    category: "pump",
+    mountType: "floor",
+    defaultSpec: "180 LPM @ 70m Head Vertical Multistage Pressure Maintenance Pump",
+    codeRef: "NBC 2016 Part-IV",
+    unitLabel: "Set",
+  },
+  {
+    kind: "pump-diesel",
+    label: "Diesel Standby Fire Pump",
+    shortLabel: "Diesel Pump",
+    category: "pump",
+    mountType: "floor",
+    defaultSpec: "2280 LPM @ 70m Head Dual-Battery Auto-Start Engine + Day Fuel Tank",
+    codeRef: "IS 12469 / NFPA 20",
+    unitLabel: "Set",
+  },
+  {
+    kind: "pump-panel",
+    label: "Fire Pump Control Panel & Air Vessel",
+    shortLabel: "Pump Panel",
+    category: "pump",
+    mountType: "floor",
+    defaultSpec: "IP54 Main Fire Pump MCC Panel + Pressure Switches + 300L Air Vessel",
+    codeRef: "IS 8623 / NBC Part-IV",
+    unitLabel: "Set",
+  },
+  {
+    kind: "ugt-tank",
+    label: "Underground Fire Tank (UGT)",
+    shortLabel: "UGT Tank",
+    category: "tank",
+    mountType: "floor",
+    defaultSpec: "1,50,000 L RCC Static Fire Reserve Tank with Vortex Inhibitor",
+    codeRef: "NBC 2016 Part-IV Table 7",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "oht-tank",
+    label: "Terrace Overhead Fire Tank (OHT)",
+    shortLabel: "OHT Tank",
+    category: "tank",
+    mountType: "floor",
+    defaultSpec: "20,000 L Terrace Fire Reserve Tank + Level Indicator",
+    codeRef: "NBC 2016 Part-IV",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "pump-booster",
+    label: "Terrace Fire Booster Pump",
+    shortLabel: "Booster Pump",
+    category: "pump",
+    mountType: "floor",
+    defaultSpec: "900 LPM / 3.5 kg/cm² Terrace Booster Pump with Flow Switch",
+    codeRef: "NBC 2016 Part-IV",
+    unitLabel: "Set",
+  },
+  {
+    kind: "landing-valve",
+    label: "Landing Valve & Hose Reel Cabinet",
+    shortLabel: "Landing Valve",
+    category: "hydrant",
+    mountType: "floor",
+    defaultSpec: "63mm Gunmetal Single/Double Landing Valve + 30m Hose Reel + FHC Box",
+    codeRef: "IS 5290 / IS 884",
+    unitLabel: "Set",
+  },
+  {
+    kind: "yard-hydrant",
+    label: "External Yard Hydrant Pillar",
+    shortLabel: "Yard Hydrant",
+    category: "hydrant",
+    mountType: "floor",
+    defaultSpec: "80mm Standpost Yard Hydrant + Twin 63mm Hose Cabinet",
+    codeRef: "IS 5290 / IS 908",
+    unitLabel: "Set",
+  },
+  {
+    kind: "fb-inlet",
+    label: "Fire Brigade 4-Way Inlet",
+    shortLabel: "4-Way Inlet",
+    category: "hydrant",
+    mountType: "floor",
+    defaultSpec: "150mm 4-Way Collecting Head Breeching Inlet + NRV",
+    codeRef: "IS 904 / NBC Part-IV",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "butterfly-valve",
+    label: "Isolation Butterfly Valve",
+    shortLabel: "Butterfly Valve",
+    category: "hydrant",
+    mountType: "floor",
+    defaultSpec: "PN16 Wafer/Flanged Butterfly Valve with Gear Handwheel & Tamper Switch",
+    codeRef: "IS 13095",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "alarm-valve",
+    label: "Wet Alarm Control Valve Assembly",
+    shortLabel: "Alarm Valve",
+    category: "sprinkler",
+    mountType: "floor",
+    defaultSpec: "100mm/150mm Wet Alarm Valve + Retard Chamber + Water Motor Gong",
+    codeRef: "IS 15105 / UL Listed",
+    unitLabel: "Set",
+  },
+  {
+    kind: "sprinkler-pendent",
+    label: "Pendent Sprinkler (68°C Red Bulb)",
+    shortLabel: "Sprinkler",
+    category: "sprinkler",
+    mountType: "ceiling",
+    defaultSpec: "UL/FM 15mm Brass Pendent Sprinkler (68°C Red Glass Bulb, K-80)",
+    codeRef: "IS 15105 / NFPA 13",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "sprinkler-upright",
+    label: "High-Bay Upright Sprinkler",
+    shortLabel: "Upright Spr.",
+    category: "sprinkler",
+    mountType: "ceiling",
+    defaultSpec: "UL/FM 15mm Brass Upright Sprinkler (79°C/93°C, K-115)",
+    codeRef: "IS 15105 / NFPA 13",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "flow-switch",
+    label: "Zone Flow Switch & Test Valve",
+    shortLabel: "Flow Switch",
+    category: "sprinkler",
+    mountType: "ceiling",
+    defaultSpec: "Vane-Type Zone Water Flow Detector + 25mm Inspector Test & Drain",
+    codeRef: "IS 15105 / NFPA 13",
+    unitLabel: "Set",
+  },
+  {
+    kind: "facp",
+    label: "Addressable FACP Panel",
+    shortLabel: "FACP Panel",
+    category: "alarm",
+    mountType: "wall",
+    defaultSpec: "2-Loop Addressable Fire Alarm Control Panel + 24V Battery + Mimic",
+    codeRef: "IS 2189 / EN 54",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "smoke-detector",
+    label: "Optical Smoke Detector",
+    shortLabel: "Smoke Det.",
+    category: "alarm",
+    mountType: "ceiling",
+    defaultSpec: "Addressable Photoelectric Smoke Detector on FRLS 2C×1.5 sq.mm Loop",
+    codeRef: "IS 2189 / EN 54-7",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "heat-detector",
+    label: "ROR / Fixed Heat Detector",
+    shortLabel: "Heat Det.",
+    category: "alarm",
+    mountType: "ceiling",
+    defaultSpec: "Addressable Rate-of-Rise + 57°C Fixed Temp Heat Detector",
+    codeRef: "IS 2189 / EN 54-5",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "beam-detector",
+    label: "Reflective Beam Smoke Detector",
+    shortLabel: "Beam Det.",
+    category: "alarm",
+    mountType: "wall",
+    defaultSpec: "Long-Range Optical Beam Smoke Detector (10–100m High-Bay)",
+    codeRef: "IS 2189 / EN 54-12",
+    unitLabel: "Set",
+  },
+  {
+    kind: "mcp",
+    label: "Manual Call Point (MCP)",
+    shortLabel: "MCP",
+    category: "alarm",
+    mountType: "wall",
+    defaultSpec: "Addressable Red Break-Glass Manual Call Point with Isolator",
+    codeRef: "IS 2189 / EN 54-11",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "hooter-strobe",
+    label: "Hooter-cum-Strobe Sounder",
+    shortLabel: "Hooter",
+    category: "alarm",
+    mountType: "wall",
+    defaultSpec: "24V DC 95dB Electronic Sounder with High-Intensity Red Strobe",
+    codeRef: "IS 2189 / EN 54-3",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "fm200-bank",
+    label: "FM-200 / Novec 1230 Cylinder Bank",
+    shortLabel: "FM-200 Bank",
+    category: "suppression",
+    mountType: "floor",
+    defaultSpec: "Clean Agent Seamless Cylinder Bank + Solenoid Actuator + PRD Vent",
+    codeRef: "NFPA 2001 / ISO 14520",
+    unitLabel: "Bank",
+  },
+  {
+    kind: "extinguisher-stand",
+    label: "ABC 6kg & CO2 4.5kg Extinguishers",
+    shortLabel: "Extinguisher",
+    category: "extinguisher",
+    mountType: "floor",
+    defaultSpec: "IS:15683 ABC Stored Pressure 6 kg + CO2 4.5 kg Twin Stand",
+    codeRef: "IS 15683 / IS 2190",
+    unitLabel: "Set",
+  },
+  {
+    kind: "fire-door",
+    label: "120-Min Fire Rated Door",
+    shortLabel: "Fire Door",
+    category: "architecture",
+    mountType: "floor",
+    defaultSpec: "2-Hour Fire Rated Galvanized Steel Door + Panic Bar + Vision Glass",
+    codeRef: "IS 3614 / NBC Part-IV",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "pressurization-fan",
+    label: "Staircase Pressurization Fan",
+    shortLabel: "Press. Fan",
+    category: "architecture",
+    mountType: "floor",
+    defaultSpec: "Axial Flow Staircase Pressurization Fan (50 Pa Differential)",
+    codeRef: "NBC 2016 Part-IV",
+    unitLabel: "Set",
+  },
+];
 
 function buildPresetNodesAndPipes(
   floors: number,
@@ -64,10 +379,12 @@ function buildPresetNodesAndPipes(
   width: number,
   depth: number,
   includeGasSuppression: boolean,
-  includeYardHydrants: boolean
-): { nodes: SimNode3D[]; pipes: PipeSegment3D[] } {
+  includeYardHydrants: boolean,
+  isHighBay = false
+): { nodes: SimNode3D[]; pipes: PipeSegment3D[]; zones: BuildingZone3D[] } {
   const nodes: SimNode3D[] = [];
   const pipes: PipeSegment3D[] = [];
+  const zones: BuildingZone3D[] = [];
 
   const halfW = width / 2;
   const halfD = depth / 2;
@@ -78,16 +395,57 @@ function buildPresetNodesAndPipes(
   const baseY = -floorHeight;
   const topY = floors * floorHeight;
 
+  // Architectural Zones (Pump Room, Staircase, Server Room)
+  zones.push(
+    {
+      id: "zone-pump-room",
+      label: "Basement Fire Pump House",
+      floor: -1,
+      x: 0,
+      z: halfD - 20,
+      width: width - 16,
+      depth: 34,
+      color: "#1e293b",
+      kind: "pump-room",
+    },
+    {
+      id: "zone-staircase",
+      label: "Fire Escape Staircase Core",
+      floor: 0,
+      x: riserX + 2,
+      z: riserZ + 2,
+      width: 26,
+      depth: 24,
+      color: "#475569",
+      kind: "staircase",
+    }
+  );
+
+  if (includeGasSuppression) {
+    zones.push({
+      id: "zone-server-room",
+      label: "Server / Electrical Panel Room",
+      floor: 0,
+      x: halfW - 24,
+      z: -halfD + 20,
+      width: 34,
+      depth: 28,
+      color: "#0f766e",
+      kind: "server-room",
+    });
+  }
+
   // Basement / Ground Pump Room Equipment
   nodes.push(
     {
       id: "ugt-1",
       label: "Underground Fire Tank (UGT)",
       category: "tank",
+      kind: "ugt-tank",
       floor: -1,
-      x: -halfW + 28,
-      y: baseY + 12,
-      z: halfD - 20,
+      x: -halfW + 26,
+      y: baseY,
+      z: halfD - 22,
       spec: "RCC Static Fire Reserve Tank with Vortex Inhibitor & Level Sensor",
       codeRef: "NBC 2016 Part-IV Table 7",
     },
@@ -95,9 +453,10 @@ function buildPresetNodesAndPipes(
       id: "pump-main",
       label: "Main Electric Fire Pump",
       category: "pump",
+      kind: "pump-electric",
       floor: -1,
-      x: -16,
-      y: baseY + 8,
+      x: -18,
+      y: baseY,
       z: halfD - 22,
       spec: "Centrifugal Horizontal Split-Case / End-Suction, Star-Delta Panel",
       codeRef: "IS 12469 / NBC Part-IV",
@@ -106,9 +465,10 @@ function buildPresetNodesAndPipes(
       id: "pump-jockey",
       label: "Jockey Pump (Auto Pressure)",
       category: "pump",
+      kind: "pump-jockey",
       floor: -1,
-      x: 4,
-      y: baseY + 8,
+      x: 2,
+      y: baseY,
       z: halfD - 22,
       spec: "Vertical Multistage Pressure Maintenance Pump (Cut-in 6.5 kg/cm²)",
       codeRef: "NBC 2016 Part-IV",
@@ -117,21 +477,47 @@ function buildPresetNodesAndPipes(
       id: "pump-diesel",
       label: "Diesel Standby Fire Pump",
       category: "pump",
+      kind: "pump-diesel",
       floor: -1,
       x: 24,
-      y: baseY + 8,
+      y: baseY,
       z: halfD - 22,
       spec: "12V/24V Dual Battery Auto-Start Engine Pump + Day Fuel Tank",
       codeRef: "IS 12469 / NFPA 20",
     },
     {
+      id: "pump-panel",
+      label: "Fire Pump MCC Panel & Air Vessel",
+      category: "pump",
+      kind: "pump-panel",
+      floor: -1,
+      x: 48,
+      y: baseY,
+      z: halfD - 22,
+      spec: "Auto-Mains Failure MCC Panel + Pressure Switches + Air Cushion Vessel",
+      codeRef: "IS 8623 / NBC Part-IV",
+    },
+    {
+      id: "alarm-valve-1",
+      label: "Wet Alarm Control Valve",
+      category: "sprinkler",
+      kind: "alarm-valve",
+      floor: -1,
+      x: sprRiserX,
+      y: baseY,
+      z: sprRiserZ + 8,
+      spec: "100mm Wet Alarm Valve + Retard Chamber + Water Motor Gong",
+      codeRef: "IS 15105 / UL Listed",
+    },
+    {
       id: "facp-main",
       label: "Addressable FACP Panel",
       category: "alarm",
+      kind: "facp",
       floor: 0,
-      x: halfW - 18,
-      y: 12,
-      z: halfD - 14,
+      x: halfW - 14,
+      y: 0,
+      z: halfD - 10,
       spec: "2-Loop Addressable Fire Alarm Control Panel + Battery Backup + Repeater",
       codeRef: "IS 2189 / EN 54",
     }
@@ -142,12 +528,21 @@ function buildPresetNodesAndPipes(
       id: "gas-bank",
       label: "FM-200 / Novec 1230 Bank",
       category: "suppression",
+      kind: "fm200-bank",
       floor: 0,
       x: halfW - 22,
-      y: 12,
+      y: 0,
       z: -halfD + 18,
       spec: "Clean Agent Cylinder Bank + Solenoid Actuator + Discharge Nozzles (Server/Panel Room)",
       codeRef: "NFPA 2001 / ISO 14520",
+    });
+    pipes.push({
+      id: "fm200-manifold-pipe",
+      label: "FM-200 High-Pressure Discharge Pipe (40mm Sch 80)",
+      system: "fm200",
+      from: [halfW - 22, 16, -halfD + 18],
+      to: [halfW - 22, floorHeight - 4, -halfD + 20],
+      diaMm: 40,
     });
   }
 
@@ -157,9 +552,10 @@ function buildPresetNodesAndPipes(
         id: "yard-hyd-1",
         label: "External Yard Hydrant (North)",
         category: "hydrant",
+        kind: "yard-hydrant",
         floor: 0,
         x: -halfW - 18,
-        y: 8,
+        y: 0,
         z: 0,
         spec: "63 mm Instantaneous Single-Headed Standpost Hydrant + Hose Cabinet",
         codeRef: "IS 5290 / IS 908",
@@ -168,26 +564,77 @@ function buildPresetNodesAndPipes(
         id: "yard-hyd-2",
         label: "Fire Brigade 4-Way Inlet",
         category: "hydrant",
+        kind: "fb-inlet",
         floor: 0,
         x: halfW + 18,
-        y: 8,
+        y: 0,
         z: halfD - 10,
         spec: "4-Way Collecting Head Breeching Inlet at Main Gate",
         codeRef: "IS 904 / NBC Part-IV",
       }
     );
-    pipes.push({
-      id: "yard-ring-1",
-      label: "External Hydrant Ring Main (150mm MS)",
-      system: "hydrant",
-      from: [-halfW - 18, 4, 0],
-      to: [riserX, 4, riserZ],
-      diaMm: 150,
-    });
+    pipes.push(
+      {
+        id: "yard-ring-1",
+        label: "External Hydrant Ring Main (150mm MS)",
+        system: "hydrant",
+        from: [-halfW - 18, 2, 0],
+        to: [riserX, 2, riserZ],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-2",
+        label: "Fire Brigade Inlet Tie-In (150mm MS)",
+        system: "hydrant",
+        from: [halfW + 18, 2, halfD - 10],
+        to: [riserX, 2, halfD - 10],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-3",
+        label: "Hydrant Ring Tie-In North (150mm MS)",
+        system: "hydrant",
+        from: [riserX, 2, halfD - 10],
+        to: [riserX, 2, riserZ],
+        diaMm: 150,
+      }
+    );
   }
 
-  // Vertical Wet Riser & Sprinkler Riser
+  // Suction + Delivery Headers + Vertical Risers
   pipes.push(
+    {
+      id: "suction-header",
+      label: "Pump Room Suction Header (200mm MS)",
+      system: "suction",
+      from: [-halfW + 26, baseY + 8, halfD - 22],
+      to: [24, baseY + 8, halfD - 22],
+      diaMm: 200,
+    },
+    {
+      id: "delivery-header-1",
+      label: "Pump Delivery Manifold (150mm MS)",
+      system: "hydrant",
+      from: [-18, baseY + 14, halfD - 14],
+      to: [24, baseY + 14, halfD - 14],
+      diaMm: 150,
+    },
+    {
+      id: "header-pump",
+      label: "Pump Header to Riser Shaft (150mm MS)",
+      system: "hydrant",
+      from: [-18, baseY + 14, halfD - 14],
+      to: [riserX, baseY + 14, riserZ],
+      diaMm: 150,
+    },
+    {
+      id: "header-sprinkler-feed",
+      label: "Delivery Header to Sprinkler Alarm Valve (100mm MS)",
+      system: "sprinkler",
+      from: [riserX, baseY + 14, riserZ],
+      to: [sprRiserX, baseY + 14, sprRiserZ],
+      diaMm: 100,
+    },
     {
       id: "riser-hydrant",
       label: "150mm MS Heavy Class Wet Riser",
@@ -203,101 +650,133 @@ function buildPresetNodesAndPipes(
       from: [sprRiserX, baseY + 8, sprRiserZ],
       to: [sprRiserX, topY + 6, sprRiserZ],
       diaMm: 100,
-    },
-    {
-      id: "header-pump",
-      label: "Pump Room Suction/Delivery Header (200mm)",
-      system: "hydrant",
-      from: [-halfW + 28, baseY + 10, halfD - 22],
-      to: [riserX, baseY + 10, riserZ],
-      diaMm: 200,
     }
   );
 
   // Per-Floor Equipment (Ground 0 to floors - 1)
   for (let f = 0; f < floors; f++) {
     const fy = f * floorHeight;
-    const ceilY = fy + floorHeight - 4;
+    const ceilY = fy + floorHeight - 3;
 
-    // Landing Valve + Hose Reel + MCP + Hooter
+    // Landing Valve + Hose Reel + MCP + Hooter + Fire Door + Extinguisher
     nodes.push(
       {
         id: `lv-f${f}`,
         label: `Landing Valve & Hose Reel (F${f})`,
         category: "hydrant",
+        kind: "landing-valve",
         floor: f,
         x: riserX + 8,
-        y: fy + 10,
+        y: fy,
         z: riserZ + 6,
         spec: "Single-Headed Gunmetal Landing Valve + 30m First-Aid Hose Reel Drum + Branch Pipe",
         codeRef: "IS 5290 / IS 884",
       },
       {
         id: `mcp-f${f}`,
-        label: `MCP + Hooter Strobe (F${f})`,
+        label: `MCP (F${f})`,
         category: "alarm",
+        kind: "mcp",
         floor: f,
-        x: riserX + 20,
-        y: fy + 12,
+        x: riserX + 18,
+        y: fy + 10,
         z: riserZ + 8,
-        spec: "Addressable Break-Glass Manual Call Point + 24V DC Hooter-cum-Strobe",
+        spec: "Addressable Break-Glass Manual Call Point with Isolator",
         codeRef: "IS 2189",
+      },
+      {
+        id: `hooter-f${f}`,
+        label: `Hooter-cum-Strobe (F${f})`,
+        category: "alarm",
+        kind: "hooter-strobe",
+        floor: f,
+        x: riserX + 24,
+        y: fy + 16,
+        z: riserZ + 8,
+        spec: "24V DC 95dB Electronic Sounder with High-Intensity Strobe",
+        codeRef: "IS 2189 / EN 54-3",
+      },
+      {
+        id: `door-f${f}`,
+        label: `120-Min Fire Door (F${f})`,
+        category: "architecture",
+        kind: "fire-door",
+        floor: f,
+        x: riserX + 14,
+        y: fy,
+        z: riserZ - 6,
+        spec: "2-Hour Fire Rated Galvanized Steel Door with Panic Bar",
+        codeRef: "IS 3614 / NBC Part-IV",
       },
       {
         id: `ext-f${f}`,
         label: `ABC 6kg & CO2 4.5kg Extinguishers (F${f})`,
         category: "extinguisher",
+        kind: "extinguisher-stand",
         floor: f,
-        x: halfW - 16,
-        y: fy + 7,
+        x: halfW - 14,
+        y: fy,
         z: 0,
         spec: "IS:15683 ABC Stored Pressure 6 kg + CO2 4.5 kg Fire Extinguisher Stand",
         codeRef: "IS 15683 / IS 2190",
       }
     );
 
-    // Ceiling Sprinklers (4 per floor grid) & Smoke Detectors (2 per floor)
+    // Ceiling Sprinklers (6 per floor grid)
     const sprCoords: [number, number][] = [
       [-halfW * 0.45, -halfD * 0.35],
+      [0, -halfD * 0.35],
       [halfW * 0.45, -halfD * 0.35],
       [-halfW * 0.45, halfD * 0.35],
+      [0, halfD * 0.35],
       [halfW * 0.45, halfD * 0.35],
     ];
     sprCoords.forEach(([sx, sz], idx) => {
       nodes.push({
         id: `spr-f${f}-${idx}`,
-        label: `Sprinkler Head 68°C (F${f}-${idx + 1})`,
+        label: `${isHighBay ? "Upright" : "Pendent"} Sprinkler ${isHighBay ? "79°C" : "68°C"} (F${f}-${idx + 1})`,
         category: "sprinkler",
+        kind: isHighBay ? "sprinkler-upright" : "sprinkler-pendent",
         floor: f,
         x: sx,
         y: ceilY,
         z: sz,
-        spec: "UL/FM 15mm Brass Pendant Sprinkler (68°C Red Bulb, K-80)",
+        spec: isHighBay
+          ? "UL/FM 15mm Brass Upright Sprinkler (79°C Yellow Bulb, K-115)"
+          : "UL/FM 15mm Brass Pendent Sprinkler (68°C Red Bulb, K-80)",
         codeRef: "IS 15105 / NFPA 13",
       });
     });
 
-    // Floor Sprinkler Branch Pipes
+    // Floor Sprinkler Branch Pipes (Header + 3 Cross-Branches)
     pipes.push(
       {
         id: `spr-main-f${f}`,
-        label: `Floor ${f} Sprinkler Distribution Header`,
+        label: `Floor ${f} Sprinkler Distribution Header (65mm)`,
         system: "sprinkler",
         from: [sprRiserX, ceilY, sprRiserZ],
         to: [halfW * 0.45, ceilY, -halfD * 0.35],
         diaMm: 65,
       },
       {
-        id: `spr-branch-f${f}`,
-        label: `Floor ${f} Sprinkler Cross-Branch`,
+        id: `spr-branch-f${f}-a`,
+        label: `Floor ${f} Sprinkler Branch A (32mm)`,
         system: "sprinkler",
         from: [-halfW * 0.45, ceilY, -halfD * 0.35],
         to: [-halfW * 0.45, ceilY, halfD * 0.35],
         diaMm: 32,
       },
       {
-        id: `spr-branch2-f${f}`,
-        label: `Floor ${f} Sprinkler Cross-Branch B`,
+        id: `spr-branch-f${f}-b`,
+        label: `Floor ${f} Sprinkler Branch B (32mm)`,
+        system: "sprinkler",
+        from: [0, ceilY, -halfD * 0.35],
+        to: [0, ceilY, halfD * 0.35],
+        diaMm: 32,
+      },
+      {
+        id: `spr-branch-f${f}-c`,
+        label: `Floor ${f} Sprinkler Branch C (32mm)`,
         system: "sprinkler",
         from: [halfW * 0.45, ceilY, -halfD * 0.35],
         to: [halfW * 0.45, ceilY, halfD * 0.35],
@@ -305,14 +784,15 @@ function buildPresetNodesAndPipes(
       }
     );
 
-    // Smoke Detectors
+    // Smoke / Heat Detectors
     nodes.push(
       {
         id: `sd-f${f}-1`,
         label: `Optical Smoke Detector (F${f}-A)`,
         category: "alarm",
+        kind: "smoke-detector",
         floor: f,
-        x: -18,
+        x: -22,
         y: ceilY,
         z: 0,
         spec: "Addressable Photoelectric Smoke Detector on FRLS 2C×1.5 sq.mm Loop",
@@ -322,6 +802,7 @@ function buildPresetNodesAndPipes(
         id: `sd-f${f}-2`,
         label: `Optical Smoke Detector (F${f}-B)`,
         category: "alarm",
+        kind: "smoke-detector",
         floor: f,
         x: 24,
         y: ceilY,
@@ -330,17 +811,28 @@ function buildPresetNodesAndPipes(
         codeRef: "IS 2189 / EN 54-7",
       }
     );
+
+    // Alarm Loop Conduit
+    pipes.push({
+      id: `alarm-loop-f${f}`,
+      label: `Floor ${f} FRLS Fire Alarm Loop`,
+      system: "alarm-loop",
+      from: [-22, ceilY, 0],
+      to: [halfW - 14, ceilY, 0],
+      diaMm: 25,
+    });
   }
 
-  // Terrace OHT & Booster Pump
+  // Terrace OHT & Booster Pump & Pressurization Fan
   nodes.push(
     {
       id: "oht-1",
       label: "Terrace Overhead Fire Tank (OHT)",
       category: "tank",
+      kind: "oht-tank",
       floor: 99,
       x: -halfW + 30,
-      y: topY + 14,
+      y: topY,
       z: halfD - 20,
       spec: "Terrace Fire Reserve Tank connected to Downcomer & Booster Pump",
       codeRef: "NBC 2016 Part-IV",
@@ -349,21 +841,34 @@ function buildPresetNodesAndPipes(
       id: "pump-booster",
       label: "Terrace Fire Booster Pump",
       category: "pump",
+      kind: "pump-booster",
       floor: 99,
       x: 10,
-      y: topY + 10,
+      y: topY,
       z: halfD - 20,
       spec: "900 LPM / 3.5 kg/cm² Terrace Booster Pump with Auto Flow Switch",
+      codeRef: "NBC 2016 Part-IV",
+    },
+    {
+      id: "press-fan-1",
+      label: "Staircase Pressurization Fan",
+      category: "architecture",
+      kind: "pressurization-fan",
+      floor: 99,
+      x: riserX + 2,
+      y: topY,
+      z: riserZ + 2,
+      spec: "Axial Flow Staircase Pressurization Fan (50 Pa Differential)",
       codeRef: "NBC 2016 Part-IV",
     }
   );
 
-  return { nodes, pipes };
+  return { nodes, pipes, zones };
 }
 
 export const BUILDING_PRESETS: BuildingPreset[] = [
   (() => {
-    const { nodes, pipes } = buildPresetNodesAndPipes(4, 34, 150, 96, true, true);
+    const { nodes, pipes, zones } = buildPresetNodesAndPipes(4, 34, 150, 96, true, true);
     return {
       id: "commercial-highrise",
       name: "Commercial Office Tower",
@@ -380,10 +885,11 @@ export const BUILDING_PRESETS: BuildingPreset[] = [
       dieselPumpSpec: "2280 LPM @ 70m Head (Diesel Engine)",
       nodes,
       pipes,
+      zones,
     };
   })(),
   (() => {
-    const { nodes, pipes } = buildPresetNodesAndPipes(3, 36, 160, 100, true, true);
+    const { nodes, pipes, zones } = buildPresetNodesAndPipes(3, 36, 160, 100, true, true);
     return {
       id: "hospital",
       name: "Multi-Speciality Hospital",
@@ -400,10 +906,11 @@ export const BUILDING_PRESETS: BuildingPreset[] = [
       dieselPumpSpec: "2850 LPM @ 70m Head (Diesel Engine)",
       nodes,
       pipes,
+      zones,
     };
   })(),
   (() => {
-    const { nodes, pipes } = buildPresetNodesAndPipes(2, 46, 180, 110, false, true);
+    const { nodes, pipes, zones } = buildPresetNodesAndPipes(2, 46, 180, 110, false, true, true);
     return {
       id: "industrial-warehouse",
       name: "Industrial Plant / Warehouse",
@@ -420,10 +927,11 @@ export const BUILDING_PRESETS: BuildingPreset[] = [
       dieselPumpSpec: "2850 LPM @ 70m Head (Diesel Engine)",
       nodes,
       pipes,
+      zones,
     };
   })(),
   (() => {
-    const { nodes, pipes } = buildPresetNodesAndPipes(3, 38, 170, 105, true, true);
+    const { nodes, pipes, zones } = buildPresetNodesAndPipes(3, 38, 170, 105, true, true);
     return {
       id: "shopping-mall",
       name: "Shopping Mall / Retail Complex",
@@ -440,6 +948,206 @@ export const BUILDING_PRESETS: BuildingPreset[] = [
       dieselPumpSpec: "2850 LPM @ 80m Head (Diesel Engine)",
       nodes,
       pipes,
+      zones,
     };
   })(),
 ];
+
+export interface HydraulicReading {
+  floor: number;
+  label: string;
+  staticLossKg: number;
+  frictionLossKg: number;
+  residualPressureKg: number;
+  status: "OK" | "LOW" | "STANDBY";
+}
+
+export function computeFloorHydraulics(
+  floors: number,
+  mode: SimulationMode
+): HydraulicReading[] {
+  const basePumpPressure =
+    mode === "fire-electric" || mode === "fire-diesel"
+      ? 7.2
+      : mode === "jockey-test"
+        ? 6.6
+        : 6.2;
+
+  const flowFrictionPerFloor =
+    mode === "fire-electric" || mode === "fire-diesel" ? 0.22 : 0.03;
+
+  const readings: HydraulicReading[] = [];
+  for (let f = 0; f < floors; f++) {
+    const elevationMeters = f * 3.5;
+    const staticLossKg = Number((elevationMeters * 0.1).toFixed(2));
+    const frictionLossKg = Number(((f + 1) * flowFrictionPerFloor).toFixed(2));
+    const residual = Number(
+      Math.max(0, basePumpPressure - staticLossKg - frictionLossKg).toFixed(2)
+    );
+    readings.push({
+      floor: f,
+      label: f === 0 ? "Ground Floor" : `Floor ${f}`,
+      staticLossKg,
+      frictionLossKg,
+      residualPressureKg: residual,
+      status:
+        mode === "standby"
+          ? "STANDBY"
+          : residual >= 3.5
+            ? "OK"
+            : "LOW",
+    });
+  }
+  return readings;
+}
+
+export interface BoqRow {
+  item: string;
+  spec: string;
+  qty: number;
+  unit: string;
+}
+
+export function computeProjectBOQ(
+  nodes: SimNode3D[],
+  pipes: PipeSegment3D[]
+): BoqRow[] {
+  const rows: BoqRow[] = [];
+
+  // Group pipes by system + diaMm (convert world units ~0.1m/unit to approximate meters)
+  const pipeGroups = new Map<string, { diaMm: number; system: PipeSystemType; meters: number }>();
+  for (const p of pipes) {
+    const dx = p.to[0] - p.from[0];
+    const dy = p.to[1] - p.from[1];
+    const dz = p.to[2] - p.from[2];
+    const distMeters = Math.max(1, Math.round(Math.hypot(dx, dy, dz) * 0.12));
+    const key = `${p.system}-${p.diaMm}`;
+    const existing = pipeGroups.get(key);
+    if (existing) {
+      existing.meters += distMeters;
+    } else {
+      pipeGroups.set(key, { diaMm: p.diaMm, system: p.system, meters: distMeters });
+    }
+  }
+
+  for (const [, g] of pipeGroups) {
+    const sysName =
+      g.system === "hydrant"
+        ? "MS Heavy Class Hydrant Pipe (IS:1239/3589)"
+        : g.system === "sprinkler"
+          ? "MS/GI Sprinkler Pipe (IS:1239)"
+          : g.system === "suction"
+            ? "MS Suction Header Pipe"
+            : g.system === "fm200"
+              ? "Seamless Sch-80 FM-200 Manifold Pipe"
+              : "FRLS 2C×1.5 sq.mm Alarm Conduit";
+    rows.push({
+      item: `${g.diaMm}mm NB ${sysName}`,
+      spec: `Red Epoxy / Coded Finish`,
+      qty: g.meters,
+      unit: "Rmt",
+    });
+  }
+
+  // Group equipment nodes by kind or label
+  const nodeCounts = new Map<string, { label: string; spec: string; qty: number; unit: string }>();
+  for (const n of nodes) {
+    const catalogItem = n.kind ? EQUIPMENT_CATALOG.find((c) => c.kind === n.kind) : undefined;
+    const key = n.kind || n.category;
+    const existing = nodeCounts.get(key);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      nodeCounts.set(key, {
+        label: catalogItem?.label || n.label,
+        spec: n.codeRef,
+        qty: 1,
+        unit: catalogItem?.unitLabel || "Nos",
+      });
+    }
+  }
+
+  for (const [, v] of nodeCounts) {
+    rows.push({
+      item: v.label,
+      spec: v.spec,
+      qty: v.qty,
+      unit: v.unit,
+    });
+  }
+
+  return rows;
+}
+
+export interface NocAuditCheck {
+  id: string;
+  title: string;
+  passed: boolean;
+  detail: string;
+}
+
+export function runNbcComplianceAudit(
+  nodes: SimNode3D[],
+  pipes: PipeSegment3D[],
+  floors: number
+): NocAuditCheck[] {
+  const hasUgt = nodes.some((n) => n.kind === "ugt-tank" || n.category === "tank");
+  const hasMainPump = nodes.some((n) => n.kind === "pump-electric");
+  const hasJockey = nodes.some((n) => n.kind === "pump-jockey");
+  const hasDiesel = nodes.some((n) => n.kind === "pump-diesel");
+  const hasFacp = nodes.some((n) => n.kind === "facp");
+  const hasFbInlet = nodes.some((n) => n.kind === "fb-inlet");
+  const sprinklerCount = nodes.filter((n) => n.category === "sprinkler").length;
+  const detectorCount = nodes.filter(
+    (n) => n.kind === "smoke-detector" || n.kind === "heat-detector" || n.kind === "beam-detector"
+  ).length;
+  const hasRiser = pipes.some((p) => p.system === "hydrant" && p.diaMm >= 100);
+
+  return [
+    {
+      id: "ugt",
+      title: "Static Fire Water Storage (UGT/OHT)",
+      passed: hasUgt,
+      detail: hasUgt ? "Fire reserve tank present" : "Add UGT / OHT tank",
+    },
+    {
+      id: "pumps",
+      title: "Triple Pump Redundancy (Electric + Jockey + Diesel)",
+      passed: hasMainPump && hasJockey && hasDiesel,
+      detail:
+        hasMainPump && hasJockey && hasDiesel
+          ? "IS:12469 pump house complete"
+          : "Requires Main, Jockey & Diesel pumps",
+    },
+    {
+      id: "riser",
+      title: "Wet Riser / Hydrant Main (≥ 100mm NB)",
+      passed: hasRiser,
+      detail: hasRiser ? "Hydrant riser connected" : "Add ≥100mm hydrant riser",
+    },
+    {
+      id: "sprinklers",
+      title: `Automatic Sprinkler Coverage (${sprinklerCount} heads)`,
+      passed: sprinklerCount >= floors * 2,
+      detail:
+        sprinklerCount >= floors * 2
+          ? "Coverage meets baseline layout"
+          : `Recommended ≥ ${floors * 2} sprinkler heads`,
+    },
+    {
+      id: "fas",
+      title: `Addressable FACP & Detection (${detectorCount} detectors)`,
+      passed: hasFacp && detectorCount >= floors,
+      detail:
+        hasFacp && detectorCount >= floors
+          ? "IS:2189 detection loop active"
+          : "Needs FACP + detectors per floor",
+    },
+    {
+      id: "fb",
+      title: "Fire Brigade 4-Way Inlet",
+      passed: hasFbInlet,
+      detail: hasFbInlet ? "External breeching inlet placed" : "Add 4-Way Inlet at gate",
+    },
+  ];
+}
