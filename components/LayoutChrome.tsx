@@ -18,7 +18,8 @@ export default function LayoutChrome({
   const hideChrome =
     pathname?.startsWith("/purchase-order") ||
     pathname?.startsWith("/workspace") ||
-    pathname?.startsWith("/login");
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/tools/fire-3d-simulator");
 
   if (hideChrome) {
     return <>{children}</>;

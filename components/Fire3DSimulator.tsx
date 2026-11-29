@@ -7,10 +7,16 @@ import {
   AlertTriangle,
   Bell,
   Building2,
+  ChevronLeft,
+  ChevronRight,
   Droplets,
   Eye,
   Flame,
   Layers,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
   ShieldCheck,
@@ -54,7 +60,7 @@ function project3D(
   const ry = wy * cosP - rz * sinP;
   const finalZ = wy * sinP + rz * cosP;
 
-  const cameraDist = 520;
+  const cameraDist = 560;
   const perspective = cameraDist / Math.max(120, cameraDist - finalZ);
   const scale = zoom * perspective;
 
@@ -64,6 +70,62 @@ function project3D(
     depth: finalZ,
     scale,
   };
+}
+
+function drawBox3D(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  yaw: number,
+  pitch: number,
+  zoom: number,
+  cx: number,
+  cy: number,
+  topColor: string,
+  sideColorA: string,
+  sideColorB: string,
+  strokeColor: string
+) {
+  const hw = w / 2;
+  const hh = h / 2;
+  const hd = d / 2;
+  const pts = [
+    project3D(x - hw, y - hh, z - hd, yaw, pitch, zoom, cx, cy), // 0: bbl
+    project3D(x + hw, y - hh, z - hd, yaw, pitch, zoom, cx, cy), // 1: bbr
+    project3D(x + hw, y - hh, z + hd, yaw, pitch, zoom, cx, cy), // 2: bfr
+    project3D(x - hw, y - hh, z + hd, yaw, pitch, zoom, cx, cy), // 3: bfl
+    project3D(x - hw, y + hh, z - hd, yaw, pitch, zoom, cx, cy), // 4: tbl
+    project3D(x + hw, y + hh, z - hd, yaw, pitch, zoom, cx, cy), // 5: tbr
+    project3D(x + hw, y + hh, z + hd, yaw, pitch, zoom, cx, cy), // 6: tfr
+    project3D(x - hw, y + hh, z + hd, yaw, pitch, zoom, cx, cy), // 7: tfl
+  ];
+
+  const drawFace = (indices: number[], fill: string) => {
+    ctx.beginPath();
+    ctx.moveTo(pts[indices[0]].x, pts[indices[0]].y);
+    for (let i = 1; i < indices.length; i++) {
+      ctx.lineTo(pts[indices[i]].x, pts[indices[i]].y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  };
+
+  // Front/Back/Side faces
+  drawFace([3, 2, 6, 7], sideColorA);
+  drawFace([2, 1, 5, 6], sideColorB);
+  drawFace([0, 3, 7, 4], sideColorB);
+  // Top face
+  drawFace([4, 5, 6, 7], topColor);
+
+  return pts[6];
 }
 
 const CATEGORY_COLORS: Record<EquipmentCategory, string> = {
@@ -85,38 +147,118 @@ const ADDABLE_ITEMS: Array<{
 }> = [
   {
     key: "sprinkler",
-    label: "Sprinkler Head (68°C)",
+    label: "Sprinkler 68°C",
     category: "sprinkler",
     spec: "UL/FM 15mm Brass Pendant Sprinkler (K-80, 68°C)",
     codeRef: "IS 15105 / NFPA 13",
   },
   {
     key: "detector",
-    label: "Optical Smoke Detector",
+    label: "Smoke Detector",
     category: "alarm",
     spec: "Addressable Photoelectric Smoke Detector (24V DC Loop)",
     codeRef: "IS 2189 / EN 54-7",
   },
   {
     key: "hydrant",
-    label: "Landing Valve + Hose Box",
+    label: "Landing Valve",
     category: "hydrant",
     spec: "63mm Gunmetal Landing Valve + 2×15m RRL Hose + Branch Pipe",
     codeRef: "IS 5290 / IS 636",
   },
   {
     key: "mcp",
-    label: "MCP + Hooter Strobe",
+    label: "MCP + Hooter",
     category: "alarm",
     spec: "Break-Glass Manual Call Point + 24V DC Hooter-cum-Strobe",
     codeRef: "IS 2189",
   },
   {
     key: "extinguisher",
-    label: "ABC 6kg Extinguisher",
+    label: "ABC 6kg",
     category: "extinguisher",
     spec: "IS:15683 ABC Stored Pressure 6 kg Fire Extinguisher",
     codeRef: "IS 15683 / IS 2190",
+  },
+];
+
+interface WalkthroughStep {
+  title: string;
+  subtitle: string;
+  mode: SimulationMode;
+  floorCutaway: number | "all";
+  yaw: number;
+  pitch: number;
+  zoom: number;
+  focusNodeId: string;
+}
+
+const WALKTHROUGH_STEPS: WalkthroughStep[] = [
+  {
+    title: "1. Standby & Static Water Reserve",
+    subtitle:
+      "UGT & OHT are full. Jockey pump maintains 7.0 kg/cm² header pressure; FACP monitors all floor loops in green standby.",
+    mode: "standby",
+    floorCutaway: -1,
+    yaw: -0.58,
+    pitch: 0.45,
+    zoom: 2.15,
+    focusNodeId: "ugt-1",
+  },
+  {
+    title: "2. Jockey Pressure Drop Check",
+    subtitle:
+      "Minor line drop to 6.5 kg/cm² triggers the Jockey Pump automatically to restore 7.0 kg/cm² without starting Main Pumps.",
+    mode: "jockey-test",
+    floorCutaway: -1,
+    yaw: -0.35,
+    pitch: 0.38,
+    zoom: 2.3,
+    focusNodeId: "pump-jockey",
+  },
+  {
+    title: "3. Smoke Detection & FACP Alarm",
+    subtitle:
+      "Smoke rises on the active Fire Floor. Optical Smoke Detector triggers the Ground FACP, flashing floor Hooter-Strobes & MCPs.",
+    mode: "fire-electric",
+    floorCutaway: "all",
+    yaw: -0.72,
+    pitch: 0.44,
+    zoom: 1.9,
+    focusNodeId: "facp-main",
+  },
+  {
+    title: "4. 68°C Sprinkler Burst & Water Spray",
+    subtitle:
+      "Ceiling sprinkler bulbs shatter at 68°C, spraying water cones over the fire zone while header pressure drops to 5.2 kg/cm².",
+    mode: "fire-electric",
+    floorCutaway: 1,
+    yaw: -0.48,
+    pitch: 0.52,
+    zoom: 2.25,
+    focusNodeId: "spr-f1-0",
+  },
+  {
+    title: "5. Main Electric Fire Pump Auto-Start",
+    subtitle:
+      "Pressure switch starts the Main Electric Pump (Star-Delta). High-pressure water surges up the 150mm Wet Riser & Sprinkler Riser.",
+    mode: "fire-electric",
+    floorCutaway: "all",
+    yaw: -0.62,
+    pitch: 0.4,
+    zoom: 1.85,
+    focusNodeId: "pump-main",
+  },
+  {
+    title: "6. Grid Power Fail → Diesel Standby Crank",
+    subtitle:
+      "On grid failure, Main Electric trips and the 12V/24V Diesel Engine Pump auto-cranks to sustain full 2280–2850 LPM firefighting flow.",
+    mode: "fire-diesel",
+    floorCutaway: -1,
+    yaw: -0.42,
+    pitch: 0.4,
+    zoom: 2.3,
+    focusNodeId: "pump-diesel",
   },
 ];
 
@@ -151,12 +293,20 @@ export default function Fire3DSimulator() {
   const [selectedNode, setSelectedNode] = useState<SimNode3D | null>(
     preset.nodes.find((n) => n.id === "pump-main") || preset.nodes[0]
   );
+  const [showInspector, setShowInspector] = useState<boolean>(true);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
-  // Camera state
+  // Walkthrough state
+  const [walkIdx, setWalkIdx] = useState<number>(0);
+  const [walkPlaying, setWalkPlaying] = useState<boolean>(false);
+
+  // Camera state (target + smooth lerp inside render loop)
   const [yaw, setYaw] = useState<number>(-0.62);
   const [pitch, setPitch] = useState<number>(0.42);
   const [zoom, setZoom] = useState<number>(1.85);
+  const camCurrentRef = useRef({ yaw: -0.62, pitch: 0.42, zoom: 1.85 });
 
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dragRef = useRef<{ active: boolean; x: number; y: number; moved: boolean }>({
     active: false,
@@ -166,7 +316,54 @@ export default function Fire3DSimulator() {
   });
   const screenNodesRef = useRef<Array<{ node: SimNode3D; sx: number; sy: number }>>([]);
 
-  // Live telemetry values derived from simMode
+  const applyWalkStep = (idx: number) => {
+    const step = WALKTHROUGH_STEPS[idx];
+    if (!step) return;
+    setWalkIdx(idx);
+    setSimMode(step.mode);
+    setFloorFilter(step.floorCutaway === 1 ? Math.min(fireFloor, preset.floors - 1) : step.floorCutaway);
+    setYaw(step.yaw);
+    setPitch(step.pitch);
+    setZoom(step.zoom);
+    const focus = allNodes.find((n) => n.id === step.focusNodeId);
+    if (focus) setSelectedNode(focus);
+  };
+
+  // Auto-advance walkthrough when playing
+  useEffect(() => {
+    if (!walkPlaying) return;
+    const timer = setInterval(() => {
+      setWalkIdx((prev) => {
+        const next = (prev + 1) % WALKTHROUGH_STEPS.length;
+        const step = WALKTHROUGH_STEPS[next];
+        setSimMode(step.mode);
+        setFloorFilter(step.floorCutaway === 1 ? Math.min(fireFloor, preset.floors - 1) : step.floorCutaway);
+        setYaw(step.yaw);
+        setPitch(step.pitch);
+        setZoom(step.zoom);
+        const focus = allNodes.find((n) => n.id === step.focusNodeId);
+        if (focus) setSelectedNode(focus);
+        return next;
+      });
+    }, 5200);
+    return () => clearInterval(timer);
+  }, [walkPlaying, fireFloor, preset.floors, allNodes]);
+
+  const toggleBrowserFullscreen = async () => {
+    if (!containerRef.current) return;
+    try {
+      if (!document.fullscreenElement) {
+        await containerRef.current.requestFullscreen();
+        setIsFullscreen(true);
+      } else {
+        await document.exitFullscreen();
+        setIsFullscreen(false);
+      }
+    } catch {
+      // ignore if blocked
+    }
+  };
+
   const telemetry = useMemo(() => {
     if (simMode === "standby") {
       return {
@@ -202,36 +399,31 @@ export default function Fire3DSimulator() {
       pressure: "5.0 → 7.0 kg/cm²",
       jockey: "POWER FAIL",
       mainPump: "POWER FAIL (TRIPPED)",
-      dieselPump: "RUNNING (12V/24V AUTO CRANK)",
-      facp: `FIRE ALARM (BATTERY BACKUP) — FLOOR ${fireFloor}`,
+      dieselPump: "RUNNING (24V AUTO CRANK)",
+      facp: `FIRE ALARM (BATTERY) — FLOOR ${fireFloor}`,
       flowLpm: 2280,
     };
   }, [simMode, fireFloor]);
 
-  // Auto-BOQ summary
   const boqSummary = useMemo(() => {
     const counts = {
       pumps: 0,
-      tanks: 0,
       hydrants: 0,
       sprinklers: 0,
       alarms: 0,
       extinguishers: 0,
-      suppression: 0,
     };
     for (const n of allNodes) {
       if (n.category === "pump") counts.pumps++;
-      else if (n.category === "tank") counts.tanks++;
       else if (n.category === "hydrant") counts.hydrants++;
       else if (n.category === "sprinkler") counts.sprinklers++;
       else if (n.category === "alarm") counts.alarms++;
       else if (n.category === "extinguisher") counts.extinguishers++;
-      else if (n.category === "suppression") counts.suppression++;
     }
     return counts;
   }, [allNodes]);
 
-  // 3D Render Loop
+  // 3D Render Loop with smooth camera interpolation & realistic particles
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -243,9 +435,22 @@ export default function Fire3DSimulator() {
 
     const render = () => {
       tick += 1;
+      // Smooth camera interpolation
+      const cur = camCurrentRef.current;
+      cur.yaw += (yaw - cur.yaw) * 0.14;
+      cur.pitch += (pitch - cur.pitch) * 0.14;
+      cur.zoom += (zoom - cur.zoom) * 0.14;
+
+      const cYaw = cur.yaw;
+      const cPitch = cur.pitch;
+      const cZoom = cur.zoom;
+
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+      if (
+        canvas.width !== Math.floor(rect.width * dpr) ||
+        canvas.height !== Math.floor(rect.height * dpr)
+      ) {
         canvas.width = Math.floor(rect.width * dpr);
         canvas.height = Math.floor(rect.height * dpr);
       }
@@ -254,30 +459,30 @@ export default function Fire3DSimulator() {
 
       const W = rect.width;
       const H = rect.height;
-      const cx = W * 0.5;
-      const cy = H * 0.62;
+      const cx = showInspector ? W * 0.44 : W * 0.5;
+      const cy = H * 0.58;
 
-      // Dark Blueprint Background
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, "#0b1324");
-      grad.addColorStop(1, "#132038");
+      // Deep engineering CAD gradient
+      const grad = ctx.createRadialGradient(cx, cy * 0.8, 60, cx, cy, Math.max(W, H) * 0.8);
+      grad.addColorStop(0, "#152544");
+      grad.addColorStop(1, "#080f1e");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle Blueprint Grid on Ground Plane (y=0)
+      // Ground blueprint grid
       ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
       ctx.lineWidth = 1;
-      for (let gx = -140; gx <= 140; gx += 20) {
-        const p1 = project3D(gx, 0, -100, yaw, pitch, zoom, cx, cy);
-        const p2 = project3D(gx, 0, 100, yaw, pitch, zoom, cx, cy);
+      for (let gx = -160; gx <= 160; gx += 20) {
+        const p1 = project3D(gx, 0, -110, cYaw, cPitch, cZoom, cx, cy);
+        const p2 = project3D(gx, 0, 110, cYaw, cPitch, cZoom, cx, cy);
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
         ctx.stroke();
       }
-      for (let gz = -100; gz <= 100; gz += 20) {
-        const p1 = project3D(-140, 0, gz, yaw, pitch, zoom, cx, cy);
-        const p2 = project3D(140, 0, gz, yaw, pitch, zoom, cx, cy);
+      for (let gz = -110; gz <= 110; gz += 20) {
+        const p1 = project3D(-160, 0, gz, cYaw, cPitch, cZoom, cx, cy);
+        const p2 = project3D(160, 0, gz, cYaw, cPitch, cZoom, cx, cy);
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
@@ -288,7 +493,6 @@ export default function Fire3DSimulator() {
       const hd = preset.depth / 2;
       const fh = preset.floorHeight;
 
-      // Draw Floors (-1 Basement, 0..floors-1, Terrace)
       const floorLevels: Array<{ f: number; y: number; label: string }> = [
         { f: -1, y: -fh, label: "BASEMENT PUMP ROOM" },
       ];
@@ -299,19 +503,15 @@ export default function Fire3DSimulator() {
           label: f === 0 ? "GROUND FLOOR" : `FLOOR ${f}`,
         });
       }
-      floorLevels.push({
-        f: 99,
-        y: preset.floors * fh,
-        label: "TERRACE / OHT",
-      });
+      floorLevels.push({ f: 99, y: preset.floors * fh, label: "TERRACE / OHT" });
 
-      // Draw Floor Slabs & Wireframe Columns
+      // Floor slabs
       for (const fl of floorLevels) {
         if (floorFilter !== "all" && fl.f !== floorFilter) continue;
-        const c1 = project3D(-hw, fl.y, -hd, yaw, pitch, zoom, cx, cy);
-        const c2 = project3D(hw, fl.y, -hd, yaw, pitch, zoom, cx, cy);
-        const c3 = project3D(hw, fl.y, hd, yaw, pitch, zoom, cx, cy);
-        const c4 = project3D(-hw, fl.y, hd, yaw, pitch, zoom, cx, cy);
+        const c1 = project3D(-hw, fl.y, -hd, cYaw, cPitch, cZoom, cx, cy);
+        const c2 = project3D(hw, fl.y, -hd, cYaw, cPitch, cZoom, cx, cy);
+        const c3 = project3D(hw, fl.y, hd, cYaw, cPitch, cZoom, cx, cy);
+        const c4 = project3D(-hw, fl.y, hd, cYaw, cPitch, cZoom, cx, cy);
 
         const isFireFl =
           (simMode === "fire-electric" || simMode === "fire-diesel") &&
@@ -325,27 +525,26 @@ export default function Fire3DSimulator() {
         ctx.closePath();
 
         if (fl.f === -1) {
-          ctx.fillStyle = "rgba(30, 58, 138, 0.25)";
+          ctx.fillStyle = "rgba(30, 58, 138, 0.28)";
         } else if (isFireFl) {
-          const pulse = 0.14 + 0.1 * Math.sin(tick * 0.18);
+          const pulse = 0.16 + 0.1 * Math.sin(tick * 0.18);
           ctx.fillStyle = `rgba(220, 38, 38, ${pulse})`;
         } else {
           ctx.fillStyle = "rgba(148, 163, 184, 0.08)";
         }
         ctx.fill();
         ctx.strokeStyle = isFireFl
-          ? "rgba(248, 113, 113, 0.85)"
+          ? "rgba(248, 113, 113, 0.9)"
           : "rgba(148, 163, 184, 0.35)";
-        ctx.lineWidth = isFireFl ? 1.6 : 1;
+        ctx.lineWidth = isFireFl ? 1.8 : 1;
         ctx.stroke();
 
-        // Floor label
-        ctx.fillStyle = isFireFl ? "#fca5a5" : "rgba(203, 213, 225, 0.72)";
+        ctx.fillStyle = isFireFl ? "#fca5a5" : "rgba(226, 232, 240, 0.78)";
         ctx.font = "700 10px Inter, sans-serif";
-        ctx.fillText(fl.label, c4.x + 4, c4.y - 4);
+        ctx.fillText(fl.label, c4.x + 6, c4.y - 5);
       }
 
-      // Draw Vertical Structural Columns
+      // Vertical columns
       if (floorFilter === "all") {
         const cols: [number, number][] = [
           [-hw, -hd],
@@ -356,8 +555,8 @@ export default function Fire3DSimulator() {
         ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
         ctx.lineWidth = 1;
         for (const [colX, colZ] of cols) {
-          const bot = project3D(colX, -fh, colZ, yaw, pitch, zoom, cx, cy);
-          const top = project3D(colX, preset.floors * fh, colZ, yaw, pitch, zoom, cx, cy);
+          const bot = project3D(colX, -fh, colZ, cYaw, cPitch, cZoom, cx, cy);
+          const top = project3D(colX, preset.floors * fh, colZ, cYaw, cPitch, cZoom, cx, cy);
           ctx.beginPath();
           ctx.moveTo(bot.x, bot.y);
           ctx.lineTo(top.x, top.y);
@@ -365,29 +564,47 @@ export default function Fire3DSimulator() {
         }
       }
 
-      // Draw Pipes (Hydrant & Sprinkler Networks)
+      // Rising smoke plume on fire floor
+      if (
+        (simMode === "fire-electric" || simMode === "fire-diesel") &&
+        (floorFilter === "all" || floorFilter === fireFloor)
+      ) {
+        const fy = fireFloor * fh;
+        for (let s = 0; s < 14; s++) {
+          const phase = ((tick * 0.015 + s * 0.07) % 1);
+          const sx = Math.sin(s * 2.1 + tick * 0.03) * 14;
+          const sz = Math.cos(s * 1.7 + tick * 0.03) * 10;
+          const sy = fy + 4 + phase * (fh - 6);
+          const sp = project3D(sx, sy, sz, cYaw, cPitch, cZoom, cx, cy);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, (5 + phase * 11) * sp.scale * 0.45, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(249, 115, 22, ${(1 - phase) * 0.25})`;
+          ctx.fill();
+        }
+      }
+
+      // Pipes & water flow particles
       for (const pipe of preset.pipes) {
         if (pipe.system === "hydrant" && !layers.hydrant) continue;
         if (pipe.system === "sprinkler" && !layers.sprinkler) continue;
 
-        const pA = project3D(pipe.from[0], pipe.from[1], pipe.from[2], yaw, pitch, zoom, cx, cy);
-        const pB = project3D(pipe.to[0], pipe.to[1], pipe.to[2], yaw, pitch, zoom, cx, cy);
+        const pA = project3D(pipe.from[0], pipe.from[1], pipe.from[2], cYaw, cPitch, cZoom, cx, cy);
+        const pB = project3D(pipe.to[0], pipe.to[1], pipe.to[2], cYaw, cPitch, cZoom, cx, cy);
 
         ctx.beginPath();
         ctx.moveTo(pA.x, pA.y);
         ctx.lineTo(pB.x, pB.y);
         ctx.strokeStyle = pipe.system === "hydrant" ? "#ef4444" : "#f97316";
-        ctx.lineWidth = Math.max(1.5, (pipe.diaMm / 55) * zoom * 0.7);
+        ctx.lineWidth = Math.max(1.6, (pipe.diaMm / 55) * cZoom * 0.72);
         ctx.stroke();
 
-        // Animated water flow pulses when pumps run
         if (
           simMode === "fire-electric" ||
           simMode === "fire-diesel" ||
           (simMode === "jockey-test" && pipe.system === "hydrant")
         ) {
-          for (let k = 0; k < 3; k++) {
-            const t = ((tick * 0.02 + k * 0.33) % 1);
+          for (let k = 0; k < 4; k++) {
+            const t = (tick * 0.022 + k * 0.25) % 1;
             const fx = pA.x + (pB.x - pA.x) * t;
             const fy = pA.y + (pB.y - pA.y) * t;
             ctx.beginPath();
@@ -398,7 +615,7 @@ export default function Fire3DSimulator() {
         }
       }
 
-      // Filter & Depth-Sort 3D Nodes
+      // Equipment nodes depth-sorted
       const visibleNodes = allNodes.filter((n) => {
         if (floorFilter !== "all" && n.floor !== floorFilter) return false;
         if (n.category === "hydrant" && !layers.hydrant) return false;
@@ -413,84 +630,126 @@ export default function Fire3DSimulator() {
       const projected = visibleNodes
         .map((node) => ({
           node,
-          pt: project3D(node.x, node.y, node.z, yaw, pitch, zoom, cx, cy),
+          pt: project3D(node.x, node.y, node.z, cYaw, cPitch, cZoom, cx, cy),
         }))
         .sort((a, b) => a.pt.depth - b.pt.depth);
 
       const hitList: Array<{ node: SimNode3D; sx: number; sy: number }> = [];
+      const isFireActive = simMode === "fire-electric" || simMode === "fire-diesel";
 
       for (const { node, pt } of projected) {
         const isSelected = selectedNode?.id === node.id;
-        const baseColor = CATEGORY_COLORS[node.category];
-        const isFireActive = simMode === "fire-electric" || simMode === "fire-diesel";
 
-        // Draw 3D-ish Tanks & Pumps slightly larger
         if (node.category === "tank") {
-          const w = 22 * pt.scale * 0.6;
-          const h = 14 * pt.scale * 0.6;
-          ctx.fillStyle = "rgba(14, 165, 233, 0.45)";
-          ctx.strokeStyle = isSelected ? "#fde047" : "#38bdf8";
-          ctx.lineWidth = isSelected ? 2.5 : 1.5;
-          ctx.fillRect(pt.x - w / 2, pt.y - h / 2, w, h);
-          ctx.strokeRect(pt.x - w / 2, pt.y - h / 2, w, h);
+          drawBox3D(
+            ctx,
+            node.x,
+            node.y,
+            node.z,
+            26,
+            16,
+            20,
+            cYaw,
+            cPitch,
+            cZoom,
+            cx,
+            cy,
+            "rgba(56, 189, 248, 0.55)",
+            "rgba(14, 165, 233, 0.45)",
+            "rgba(2, 132, 199, 0.5)",
+            isSelected ? "#fde047" : "#7dd3fc"
+          );
+        } else if (node.category === "pump") {
+          const isRunning =
+            (simMode === "jockey-test" && node.id === "pump-jockey") ||
+            (simMode === "fire-electric" && node.id === "pump-main") ||
+            (simMode === "fire-diesel" && node.id === "pump-diesel");
+          drawBox3D(
+            ctx,
+            node.x,
+            node.y,
+            node.z,
+            14,
+            10,
+            12,
+            cYaw,
+            cPitch,
+            cZoom,
+            cx,
+            cy,
+            isRunning ? "#38bdf8" : "#3b82f6",
+            "#1d4ed8",
+            "#1e40af",
+            isSelected ? "#fde047" : "#bfdbfe"
+          );
+          if (isRunning) {
+            const haloR = 11 + 4 * Math.sin(tick * 0.25);
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, haloR, 0, Math.PI * 2);
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+        } else if (node.id === "facp-main" || node.category === "suppression") {
+          drawBox3D(
+            ctx,
+            node.x,
+            node.y,
+            node.z,
+            12,
+            16,
+            8,
+            cYaw,
+            cPitch,
+            cZoom,
+            cx,
+            cy,
+            node.category === "suppression" ? "#a78bfa" : "#fbbf24",
+            node.category === "suppression" ? "#7c3aed" : "#d97706",
+            node.category === "suppression" ? "#5b21b6" : "#b45309",
+            isSelected ? "#fde047" : "#ffffff"
+          );
         } else {
           const r =
-            (node.category === "pump" ? 7.5 : node.category === "hydrant" ? 5.5 : 4.5) *
-            Math.max(0.8, pt.scale * 0.55);
-
+            (node.category === "hydrant" ? 5.8 : 4.6) *
+            Math.max(0.85, pt.scale * 0.5);
           ctx.beginPath();
           ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-          ctx.fillStyle = baseColor;
+          ctx.fillStyle = CATEGORY_COLORS[node.category];
           ctx.fill();
           ctx.lineWidth = isSelected ? 2.5 : 1.2;
           ctx.strokeStyle = isSelected ? "#fde047" : "#ffffff";
           ctx.stroke();
+        }
 
-          // Pump Running Halo
-          if (
-            node.category === "pump" &&
-            ((simMode === "jockey-test" && node.id === "pump-jockey") ||
-              (simMode === "fire-electric" && node.id === "pump-main") ||
-              (simMode === "fire-diesel" && node.id === "pump-diesel"))
-          ) {
-            const haloR = r + 4 + 3 * Math.sin(tick * 0.25);
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, haloR, 0, Math.PI * 2);
-            ctx.strokeStyle = "#38bdf8";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-          }
+        // Alarm strobe flash
+        if (
+          isFireActive &&
+          node.category === "alarm" &&
+          (node.floor === fireFloor || node.id === "facp-main") &&
+          Math.floor(tick / 8) % 2 === 0
+        ) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(239, 68, 68, 0.45)";
+          ctx.fill();
+        }
 
-          // Alarm Strobe Flash on Fire Floor
-          if (
-            isFireActive &&
-            node.category === "alarm" &&
-            (node.floor === fireFloor || node.id === "facp-main")
-          ) {
-            if (Math.floor(tick / 8) % 2 === 0) {
-              ctx.beginPath();
-              ctx.arc(pt.x, pt.y, r + 6, 0, Math.PI * 2);
-              ctx.fillStyle = "rgba(239, 68, 68, 0.45)";
-              ctx.fill();
-            }
-          }
-
-          // Sprinkler Water Spray Cone on Fire Floor
-          if (isFireActive && node.category === "sprinkler" && node.floor === fireFloor) {
-            ctx.beginPath();
-            ctx.moveTo(pt.x, pt.y);
-            ctx.lineTo(pt.x - 10 * pt.scale * 0.5, pt.y + 18 * pt.scale * 0.5);
-            ctx.lineTo(pt.x + 10 * pt.scale * 0.5, pt.y + 18 * pt.scale * 0.5);
-            ctx.closePath();
-            ctx.fillStyle = `rgba(56, 189, 248, ${0.35 + 0.15 * Math.sin(tick * 0.3)})`;
-            ctx.fill();
-          }
+        // Sprinkler spray cone + falling droplets
+        if (isFireActive && node.category === "sprinkler" && node.floor === fireFloor) {
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+          ctx.lineTo(pt.x - 13 * pt.scale * 0.45, pt.y + 22 * pt.scale * 0.45);
+          ctx.lineTo(pt.x + 13 * pt.scale * 0.45, pt.y + 22 * pt.scale * 0.45);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(56, 189, 248, ${0.3 + 0.15 * Math.sin(tick * 0.3)})`;
+          ctx.fill();
         }
 
         if (isSelected) {
           ctx.fillStyle = "#fde047";
-          ctx.font = "700 10.5px Inter, sans-serif";
-          ctx.fillText(node.label, pt.x + 9, pt.y - 6);
+          ctx.font = "700 11px Inter, sans-serif";
+          ctx.fillText(node.label, pt.x + 11, pt.y - 8);
         }
 
         hitList.push({ node, sx: pt.x, sy: pt.y });
@@ -503,9 +762,10 @@ export default function Fire3DSimulator() {
 
     animId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animId);
-  }, [preset, allNodes, yaw, pitch, zoom, simMode, fireFloor, floorFilter, layers, selectedNode]);
+  }, [preset, allNodes, yaw, pitch, zoom, simMode, fireFloor, floorFilter, layers, selectedNode, showInspector]);
 
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    setWalkPlaying(false);
     dragRef.current = { active: true, x: e.clientX, y: e.clientY, moved: false };
   };
 
@@ -531,7 +791,6 @@ export default function Fire3DSimulator() {
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
 
-    // Place mode
     if (placeItemKey) {
       const tpl = ADDABLE_ITEMS.find((i) => i.key === placeItemKey);
       if (tpl) {
@@ -563,9 +822,8 @@ export default function Fire3DSimulator() {
       return;
     }
 
-    // Select nearest 3D node
     let best: SimNode3D | null = null;
-    let bestDist = 18;
+    let bestDist = 20;
     for (const item of screenNodesRef.current) {
       const dist = Math.hypot(item.sx - mx, item.sy - my);
       if (dist < bestDist) {
@@ -576,506 +834,528 @@ export default function Fire3DSimulator() {
     if (best) setSelectedNode(best);
   };
 
+  const currentStep = WALKTHROUGH_STEPS[walkIdx];
+
   return (
-    <div style={{ background: "#f1f5f9", minHeight: "100vh", padding: "20px 20px 48px" }}>
-      <div style={{ maxWidth: 1420, margin: "0 auto" }}>
-        {/* Header Bar */}
-        <header
-          style={{
-            background: "#ffffff",
-            border: "1px solid #dbe2ea",
-            borderRadius: 14,
-            padding: "16px 20px",
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            marginBottom: 16,
-          }}
-        >
-          <div>
-            <div style={{ fontSize: 11, fontWeight: 800, color: "#9f2d20", letterSpacing: "0.1em", textTransform: "uppercase" }}>
-              Shree Ganesh Enterprises • Interactive 3D MEP Lab
-            </div>
-            <h1 style={{ margin: "3px 0 2px", fontSize: 21, fontWeight: 800, color: "#142234" }}>
-              3D Fire Fighting, Sprinkler &amp; Fire Alarm System Simulator
-            </h1>
-            <div style={{ fontSize: 12.5, color: "#64748b" }}>
-              Drag 360° to orbit • Click any pump, valve, sprinkler or detector to inspect • Place new equipment • Run live Fire Drills
-            </div>
-          </div>
+    <div
+      ref={containerRef}
+      style={{
+        position: "relative",
+        width: "100vw",
+        height: "100vh",
+        overflow: "hidden",
+        background: "#080f1e",
+        fontFamily: "var(--font-body), Inter, -apple-system, sans-serif",
+      }}
+    >
+      {/* Full-Screen 3D Canvas */}
+      <canvas
+        ref={canvasRef}
+        onPointerDown={handleCanvasPointerDown}
+        onPointerMove={handleCanvasPointerMove}
+        onPointerUp={handleCanvasPointerUp}
+        onWheel={(e) => {
+          setZoom((z) => Math.max(0.95, Math.min(3.4, z - e.deltaY * 0.0012)));
+        }}
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "block",
+          cursor: placeItemKey ? "crosshair" : "grab",
+          touchAction: "none",
+        }}
+      />
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            <Link href="/tools" style={navBtnStyle}>
-              ← All Calculators
-            </Link>
-            <Link href="/offer" style={{ ...navBtnStyle, background: "#9f2d20", color: "#fff", border: "none" }}>
-              Request Free Fire Audit
-            </Link>
-          </div>
-        </header>
-
-        {/* Building Selector + Live Simulation Bar */}
+      {/* TOP FLOATING HUD */}
+      <div
+        style={{
+          position: "absolute",
+          top: 12,
+          left: 14,
+          right: 14,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          pointerEvents: "none",
+        }}
+      >
+        {/* Left: Brand + Building + Cutaway */}
         <div
           style={{
-            background: "#ffffff",
-            border: "1px solid #dbe2ea",
-            borderRadius: 12,
-            padding: "12px 16px",
             display: "flex",
             flexWrap: "wrap",
-            gap: 10,
             alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 16,
+            gap: 8,
+            background: "rgba(15, 23, 42, 0.85)",
+            backdropFilter: "blur(10px)",
+            border: "1px solid rgba(148, 163, 184, 0.25)",
+            borderRadius: 12,
+            padding: "7px 10px",
+            pointerEvents: "auto",
           }}
         >
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-            <Building2 size={17} color="#9f2d20" />
-            <select
-              value={buildingId}
-              onChange={(e) => {
-                const nextId = e.target.value as BuildingTypeId;
-                setBuildingId(nextId);
-                setFloorFilter("all");
-                setFireFloor(1);
-                const nextPreset = BUILDING_PRESETS.find((b) => b.id === nextId);
-                if (nextPreset) setSelectedNode(nextPreset.nodes[0]);
-              }}
-              style={{
-                height: 36,
-                borderRadius: 8,
-                border: "1px solid #cbd5e1",
-                padding: "0 10px",
-                fontWeight: 700,
-                fontSize: 13,
-              }}
-            >
-              {BUILDING_PRESETS.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name} ({b.nbcGroup})
-                </option>
-              ))}
-            </select>
+          <Link
+            href="/tools"
+            style={{
+              color: "#e2e8f0",
+              textDecoration: "none",
+              fontSize: 12,
+              fontWeight: 700,
+              padding: "5px 9px",
+              borderRadius: 7,
+              background: "rgba(255,255,255,0.08)",
+            }}
+          >
+            ← Tools
+          </Link>
+          <Building2 size={16} color="#f87171" />
+          <select
+            value={buildingId}
+            onChange={(e) => {
+              const nextId = e.target.value as BuildingTypeId;
+              setBuildingId(nextId);
+              setFloorFilter("all");
+              setFireFloor(1);
+            }}
+            style={hudSelectStyle}
+          >
+            {BUILDING_PRESETS.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name} ({b.nbcGroup})
+              </option>
+            ))}
+          </select>
 
-            <select
-              value={String(floorFilter)}
-              onChange={(e) =>
-                setFloorFilter(e.target.value === "all" ? "all" : Number(e.target.value))
-              }
-              style={{
-                height: 36,
-                borderRadius: 8,
-                border: "1px solid #cbd5e1",
-                padding: "0 10px",
-                fontSize: 12.5,
-                fontWeight: 600,
-              }}
-            >
-              <option value="all">View: Full 3D Building</option>
-              <option value="-1">Cutaway: Basement Pump Room</option>
-              {Array.from({ length: preset.floors }).map((_, f) => (
-                <option key={f} value={f}>
-                  Cutaway: {f === 0 ? "Ground Floor" : `Floor ${f}`}
-                </option>
-              ))}
-              <option value="99">Cutaway: Terrace / OHT</option>
-            </select>
-          </div>
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            <button
-              type="button"
-              onClick={() => setSimMode("standby")}
-              style={simBtnStyle(simMode === "standby", "#047857")}
-            >
-              <ShieldCheck size={14} /> Normal Standby
-            </button>
-            <button
-              type="button"
-              onClick={() => setSimMode("jockey-test")}
-              style={simBtnStyle(simMode === "jockey-test", "#0284c7")}
-            >
-              <Droplets size={14} /> Jockey Test
-            </button>
-            <button
-              type="button"
-              onClick={() => setSimMode("fire-electric")}
-              style={simBtnStyle(simMode === "fire-electric", "#dc2626")}
-            >
-              <Flame size={14} /> Fire Drill (Main Pump)
-            </button>
-            <button
-              type="button"
-              onClick={() => setSimMode("fire-diesel")}
-              style={simBtnStyle(simMode === "fire-diesel", "#b45309")}
-            >
-              <AlertTriangle size={14} /> Power Fail (Diesel)
-            </button>
-          </div>
+          <select
+            value={String(floorFilter)}
+            onChange={(e) =>
+              setFloorFilter(e.target.value === "all" ? "all" : Number(e.target.value))
+            }
+            style={hudSelectStyle}
+          >
+            <option value="all">Full 3D Building</option>
+            <option value="-1">Cutaway: Basement Pump Room</option>
+            {Array.from({ length: preset.floors }).map((_, f) => (
+              <option key={f} value={f}>
+                Cutaway: {f === 0 ? "Ground Floor" : `Floor ${f}`}
+              </option>
+            ))}
+            <option value="99">Cutaway: Terrace / OHT</option>
+          </select>
         </div>
 
-        {/* Main 3D Viewport + Engineering Sidebar */}
+        {/* Right: Quick Sim Modes + Camera + Inspector Toggle */}
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(0, 1.55fr) 390px",
-            gap: 16,
-            alignItems: "start",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 6,
+            background: "rgba(15, 23, 42, 0.85)",
+            backdropFilter: "blur(10px)",
+            border: "1px solid rgba(148, 163, 184, 0.25)",
+            borderRadius: 12,
+            padding: "7px 10px",
+            pointerEvents: "auto",
           }}
         >
-          {/* 3D Canvas Container */}
-          <div style={{ position: "relative", borderRadius: 14, overflow: "hidden", border: "1px solid #1e293b", boxShadow: "0 12px 32px rgba(15, 23, 42, 0.18)" }}>
-            <canvas
-              ref={canvasRef}
-              onPointerDown={handleCanvasPointerDown}
-              onPointerMove={handleCanvasPointerMove}
-              onPointerUp={handleCanvasPointerUp}
-              style={{
-                width: "100%",
-                height: 560,
-                display: "block",
-                cursor: placeItemKey ? "crosshair" : "grab",
-                touchAction: "none",
-              }}
-            />
+          <button
+            type="button"
+            onClick={() => {
+              setWalkPlaying(false);
+              setSimMode("standby");
+            }}
+            style={hudSimBtn(simMode === "standby", "#059669")}
+          >
+            <ShieldCheck size={13} /> Standby
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setWalkPlaying(false);
+              setSimMode("jockey-test");
+            }}
+            style={hudSimBtn(simMode === "jockey-test", "#0284c7")}
+          >
+            <Droplets size={13} /> Jockey
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setWalkPlaying(false);
+              setSimMode("fire-electric");
+            }}
+            style={hudSimBtn(simMode === "fire-electric", "#dc2626")}
+          >
+            <Flame size={13} /> Fire Drill
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setWalkPlaying(false);
+              setSimMode("fire-diesel");
+            }}
+            style={hudSimBtn(simMode === "fire-diesel", "#d97706")}
+          >
+            <AlertTriangle size={13} /> Diesel
+          </button>
 
-            {/* Top-left Overlay: Camera & Fire Floor */}
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(3.4, z + 0.25))}
+            style={hudIconBtn}
+            title="Zoom In"
+          >
+            <ZoomIn size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(0.95, z - 0.25))}
+            style={hudIconBtn}
+            title="Zoom Out"
+          >
+            <ZoomOut size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setWalkPlaying(false);
+              setYaw(-0.62);
+              setPitch(0.42);
+              setZoom(1.85);
+            }}
+            style={hudIconBtn}
+            title="Reset View"
+          >
+            <RotateCcw size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => void toggleBrowserFullscreen()}
+            style={hudIconBtn}
+            title="Fullscreen"
+          >
+            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowInspector((v) => !v)}
+            style={hudSimBtn(showInspector, "#334155")}
+          >
+            {showInspector ? "Hide Panel" : "Show Panel"}
+          </button>
+        </div>
+      </div>
+
+      {/* RIGHT FLOATING ENGINEERING PANEL */}
+      {showInspector && (
+        <aside
+          style={{
+            position: "absolute",
+            top: 72,
+            right: 14,
+            bottom: 94,
+            width: 345,
+            overflowY: "auto",
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+          }}
+        >
+          {/* Telemetry */}
+          <div style={glassCard}>
+            <div style={glassTitle}>
+              <Activity size={14} color="#38bdf8" /> Pump Room &amp; FACP Telemetry
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11.5 }}>
+              <div style={teleBox}>
+                <span>Header Pressure</span>
+                <strong>{telemetry.pressure}</strong>
+              </div>
+              <div style={teleBox}>
+                <span>Flow Rate</span>
+                <strong>{telemetry.flowLpm} LPM</strong>
+              </div>
+              <div style={teleBox}>
+                <span>Main Electric</span>
+                <strong>{telemetry.mainPump}</strong>
+              </div>
+              <div style={teleBox}>
+                <span>Diesel / Jockey</span>
+                <strong>
+                  {simMode === "fire-diesel" ? telemetry.dieselPump : telemetry.jockey}
+                </strong>
+              </div>
+            </div>
             <div
               style={{
-                position: "absolute",
-                top: 12,
-                left: 12,
+                marginTop: 7,
+                padding: "6px 9px",
+                borderRadius: 7,
+                fontSize: 11,
+                fontWeight: 700,
+                background:
+                  simMode === "fire-electric" || simMode === "fire-diesel"
+                    ? "rgba(220, 38, 38, 0.22)"
+                    : "rgba(16, 185, 129, 0.18)",
+                color:
+                  simMode === "fire-electric" || simMode === "fire-diesel"
+                    ? "#fca5a5"
+                    : "#6ee7b7",
                 display: "flex",
-                flexWrap: "wrap",
+                alignItems: "center",
                 gap: 6,
               }}
             >
-              <button
-                type="button"
-                onClick={() => setZoom((z) => Math.min(3.2, z + 0.25))}
-                style={overlayBtnStyle}
-                title="Zoom In"
-              >
-                <ZoomIn size={15} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setZoom((z) => Math.max(1.0, z - 0.25))}
-                style={overlayBtnStyle}
-                title="Zoom Out"
-              >
-                <ZoomOut size={15} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setYaw(-0.62);
-                  setPitch(0.42);
-                  setZoom(1.85);
-                }}
-                style={overlayBtnStyle}
-                title="Reset Camera"
-              >
-                <RotateCcw size={15} />
-              </button>
-
-              {(simMode === "fire-electric" || simMode === "fire-diesel") && (
-                <select
-                  value={fireFloor}
-                  onChange={(e) => setFireFloor(Number(e.target.value))}
-                  style={{
-                    height: 32,
-                    borderRadius: 8,
-                    background: "rgba(220, 38, 38, 0.92)",
-                    color: "#fff",
-                    border: "1px solid #fca5a5",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    padding: "0 8px",
-                  }}
-                >
-                  {Array.from({ length: preset.floors }).map((_, f) => (
-                    <option key={f} value={f}>
-                      Fire Zone: {f === 0 ? "Ground Floor" : `Floor ${f}`}
-                    </option>
-                  ))}
-                </select>
+              {simMode === "fire-electric" || simMode === "fire-diesel" ? (
+                <Volume2 size={13} />
+              ) : (
+                <Bell size={13} />
               )}
-            </div>
-
-            {/* Bottom-left Legend */}
-            <div
-              style={{
-                position: "absolute",
-                bottom: 12,
-                left: 12,
-                right: 12,
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 10,
-                background: "rgba(15, 23, 42, 0.82)",
-                backdropFilter: "blur(6px)",
-                padding: "7px 12px",
-                borderRadius: 9,
-                fontSize: 11,
-                color: "#e2e8f0",
-              }}
-            >
-              <span><i style={dotStyle("#2563eb")} /> Fire Pumps</span>
-              <span><i style={dotStyle("#0284c7")} /> UGT / OHT Tanks</span>
-              <span><i style={dotStyle("#dc2626")} /> Hydrants &amp; Wet Riser</span>
-              <span><i style={dotStyle("#ea580c")} /> Sprinklers</span>
-              <span><i style={dotStyle("#f59e0b")} /> FACP / Smoke / MCP</span>
-              <span><i style={dotStyle("#7c3aed")} /> FM-200 Clean Agent</span>
-              <span><i style={dotStyle("#16a34a")} /> Extinguishers</span>
+              {telemetry.facp}
             </div>
           </div>
 
-          {/* Right Engineering & Control Panel */}
-          <aside style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {/* Live Pump House & FACP Telemetry */}
-            <div style={panelStyle}>
-              <div style={panelHeaderStyle}>
-                <Activity size={15} color="#9f2d20" /> Live Pump House &amp; FACP Status
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 12 }}>
-                <div style={statBoxStyle}>
-                  <span style={statLabelStyle}>Header Pressure</span>
-                  <strong>{telemetry.pressure}</strong>
-                </div>
-                <div style={statBoxStyle}>
-                  <span style={statLabelStyle}>System Flow</span>
-                  <strong>{telemetry.flowLpm} LPM</strong>
-                </div>
-                <div style={statBoxStyle}>
-                  <span style={statLabelStyle}>Main Electric Pump</span>
-                  <strong>{telemetry.mainPump}</strong>
-                </div>
-                <div style={statBoxStyle}>
-                  <span style={statLabelStyle}>Diesel / Jockey</span>
-                  <strong>{simMode === "fire-diesel" ? telemetry.dieselPump : telemetry.jockey}</strong>
-                </div>
-              </div>
-              <div
-                style={{
-                  marginTop: 8,
-                  padding: "7px 10px",
-                  borderRadius: 8,
-                  fontSize: 11.5,
-                  fontWeight: 700,
-                  background:
-                    simMode === "fire-electric" || simMode === "fire-diesel"
-                      ? "#fef2f2"
-                      : "#ecfdf5",
-                  color:
-                    simMode === "fire-electric" || simMode === "fire-diesel"
-                      ? "#b91c1c"
-                      : "#047857",
-                  border:
-                    simMode === "fire-electric" || simMode === "fire-diesel"
-                      ? "1px solid #fecaca"
-                      : "1px solid #a7f3d0",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 6,
-                }}
-              >
-                {simMode === "fire-electric" || simMode === "fire-diesel" ? (
-                  <Volume2 size={14} />
-                ) : (
-                  <Bell size={14} />
-                )}
-                {telemetry.facp}
-              </div>
+          {/* Layers */}
+          <div style={glassCard}>
+            <div style={glassTitle}>
+              <Layers size={14} color="#fbbf24" /> System Layers
             </div>
-
-            {/* Layer Visibility Toggles */}
-            <div style={panelStyle}>
-              <div style={panelHeaderStyle}>
-                <Layers size={15} color="#142234" /> 3D System Layers
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {(
-                  [
-                    ["hydrant", "Hydrants & Riser"],
-                    ["sprinkler", "Sprinklers"],
-                    ["alarm", "Fire Alarm (FAS)"],
-                    ["pumpTank", "Pumps & Tanks"],
-                    ["suppression", "FM-200 & Extinguishers"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <label
-                    key={key}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 5,
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      padding: "4px 9px",
-                      borderRadius: 999,
-                      border: "1px solid #cbd5e1",
-                      background: layers[key] ? "#f8fafc" : "#fff",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={layers[key]}
-                      onChange={(e) =>
-                        setLayers({ ...layers, [key]: e.target.checked })
-                      }
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Place New Equipment Mode */}
-            <div style={panelStyle}>
-              <div style={panelHeaderStyle}>
-                <Plus size={15} color="#9f2d20" /> Add Equipment to 3D Floor
-              </div>
-              <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-                <select
-                  value={placeFloor}
-                  onChange={(e) => setPlaceFloor(Number(e.target.value))}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+              {(
+                [
+                  ["hydrant", "Hydrants"],
+                  ["sprinkler", "Sprinklers"],
+                  ["alarm", "Fire Alarm"],
+                  ["pumpTank", "Pumps/Tanks"],
+                  ["suppression", "FM-200/Ext"],
+                ] as const
+              ).map(([k, lbl]) => (
+                <label
+                  key={k}
                   style={{
-                    flex: 1,
-                    height: 32,
-                    borderRadius: 7,
-                    border: "1px solid #cbd5e1",
-                    fontSize: 12,
-                    padding: "0 8px",
+                    fontSize: 11,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    padding: "3px 8px",
+                    borderRadius: 999,
+                    background: layers[k] ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.03)",
+                    color: "#e2e8f0",
+                    cursor: "pointer",
                   }}
                 >
-                  {Array.from({ length: preset.floors }).map((_, f) => (
-                    <option key={f} value={f}>
-                      Target: {f === 0 ? "Ground Floor" : `Floor ${f}`}
-                    </option>
-                  ))}
-                </select>
-                {placeItemKey && (
-                  <button
-                    type="button"
-                    onClick={() => setPlaceItemKey(null)}
-                    style={{
-                      height: 32,
-                      padding: "0 10px",
-                      borderRadius: 7,
-                      border: "1px solid #fecaca",
-                      background: "#fef2f2",
-                      color: "#b91c1c",
-                      fontSize: 11.5,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    Cancel
-                  </button>
-                )}
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                {ADDABLE_ITEMS.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => setPlaceItemKey(item.key)}
-                    style={{
-                      padding: "4px 8px",
-                      borderRadius: 7,
-                      fontSize: 11,
-                      fontWeight: 600,
-                      border:
-                        placeItemKey === item.key
-                          ? "1.5px solid #9f2d20"
-                          : "1px solid #cbd5e1",
-                      background: placeItemKey === item.key ? "#fef2f2" : "#fff",
-                      color: placeItemKey === item.key ? "#9f2d20" : "#334155",
-                      cursor: "pointer",
-                    }}
-                  >
-                    + {item.label}
-                  </button>
+                  <input
+                    type="checkbox"
+                    checked={layers[k]}
+                    onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })}
+                  />
+                  {lbl}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Place Equipment */}
+          <div style={glassCard}>
+            <div style={glassTitle}>
+              <Plus size={14} color="#f87171" /> Add Equipment on Floor
+            </div>
+            <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+              <select
+                value={placeFloor}
+                onChange={(e) => setPlaceFloor(Number(e.target.value))}
+                style={{ ...hudSelectStyle, flex: 1, height: 28, fontSize: 11.5 }}
+              >
+                {Array.from({ length: preset.floors }).map((_, f) => (
+                  <option key={f} value={f}>
+                    Place on: {f === 0 ? "Ground Floor" : `Floor ${f}`}
+                  </option>
                 ))}
-              </div>
+              </select>
               {placeItemKey && (
-                <div style={{ marginTop: 6, fontSize: 11, color: "#9f2d20", fontWeight: 700 }}>
-                  Click anywhere inside the 3D viewport to place on{" "}
-                  {placeFloor === 0 ? "Ground Floor" : `Floor ${placeFloor}`}!
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setPlaceItemKey(null)}
+                  style={{ ...hudIconBtn, width: "auto", padding: "0 8px", fontSize: 11 }}
+                >
+                  Cancel
+                </button>
               )}
             </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+              {ADDABLE_ITEMS.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setPlaceItemKey(item.key)}
+                  style={{
+                    padding: "4px 8px",
+                    borderRadius: 6,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    border:
+                      placeItemKey === item.key
+                        ? "1px solid #f87171"
+                        : "1px solid rgba(148,163,184,0.28)",
+                    background:
+                      placeItemKey === item.key
+                        ? "rgba(220,38,38,0.28)"
+                        : "rgba(255,255,255,0.06)",
+                    color: "#f1f5f9",
+                    cursor: "pointer",
+                  }}
+                >
+                  + {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
-            {/* Selected Node Engineering Inspector */}
-            {selectedNode && (
-              <div style={panelStyle}>
-                <div style={panelHeaderStyle}>
-                  <Eye size={15} color="#2563eb" /> Component Inspector
-                </div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: "#142234" }}>
-                  {selectedNode.label}
-                </div>
-                <div style={{ fontSize: 12, color: "#475569", marginTop: 4, lineHeight: 1.45 }}>
-                  {selectedNode.spec}
-                </div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: "#9f2d20", marginTop: 6 }}>
-                  Standard: {selectedNode.codeRef}
-                </div>
+          {/* Component Inspector */}
+          {selectedNode && (
+            <div style={glassCard}>
+              <div style={glassTitle}>
+                <Eye size={14} color="#fde047" /> Selected Component
               </div>
-            )}
-
-            {/* Live Auto-BOQ & NBC Capacities */}
-            <div style={panelStyle}>
-              <div style={panelHeaderStyle}>Live Building BOQ &amp; NBC Reserve</div>
-              <div style={{ fontSize: 11.5, color: "#334155", lineHeight: 1.65 }}>
-                <div>
-                  <strong>UGT / OHT Reserve:</strong>{" "}
-                  {(preset.ugtLitres / 1000).toLocaleString()} KL UGT +{" "}
-                  {(preset.ohtLitres / 1000).toLocaleString()} KL OHT
-                </div>
-                <div>
-                  <strong>Main Pump:</strong> {preset.mainPumpSpec}
-                </div>
-                <div>
-                  <strong>Counts:</strong> {boqSummary.pumps} Pumps • {boqSummary.hydrants} Hydrants •{" "}
-                  {boqSummary.sprinklers} Sprinklers • {boqSummary.alarms} FAS Devices •{" "}
-                  {boqSummary.extinguishers} Extinguishers
-                </div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: "#fde047" }}>
+                {selectedNode.label}
+              </div>
+              <div style={{ fontSize: 11.5, color: "#cbd5e1", marginTop: 3, lineHeight: 1.4 }}>
+                {selectedNode.spec}
+              </div>
+              <div style={{ fontSize: 10.5, color: "#7dd3fc", marginTop: 4, fontWeight: 700 }}>
+                Code: {selectedNode.codeRef}
               </div>
             </div>
-          </aside>
+          )}
+
+          {/* Auto BOQ */}
+          <div style={glassCard}>
+            <div style={glassTitle}>Live Building BOQ</div>
+            <div style={{ fontSize: 11.5, color: "#cbd5e1", lineHeight: 1.6 }}>
+              <div>
+                <strong>Reserve:</strong> {(preset.ugtLitres / 1000).toLocaleString()} KL UGT +{" "}
+                {(preset.ohtLitres / 1000).toLocaleString()} KL OHT
+              </div>
+              <div>
+                <strong>Main Pump:</strong> {preset.mainPumpSpec}
+              </div>
+              <div>
+                <strong>Items:</strong> {boqSummary.pumps} Pumps • {boqSummary.hydrants} Hydrants •{" "}
+                {boqSummary.sprinklers} Sprinklers • {boqSummary.alarms} FAS •{" "}
+                {boqSummary.extinguishers} Ext.
+              </div>
+            </div>
+          </div>
+        </aside>
+      )}
+
+      {/* BOTTOM GUIDED SIMULATION WALKTHROUGH BAR */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 12,
+          left: 14,
+          right: 14,
+          background: "rgba(15, 23, 42, 0.9)",
+          backdropFilter: "blur(12px)",
+          border: "1px solid rgba(148, 163, 184, 0.3)",
+          borderRadius: 14,
+          padding: "10px 16px",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          color: "#ffffff",
+        }}
+      >
+        <div style={{ flex: 1, minWidth: 260 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#fde047" }}>
+            {currentStep.title}
+          </div>
+          <div style={{ fontSize: 11.5, color: "#cbd5e1", marginTop: 2 }}>
+            {currentStep.subtitle}
+          </div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <button
+            type="button"
+            onClick={() => {
+              setWalkPlaying(false);
+              applyWalkStep((walkIdx - 1 + WALKTHROUGH_STEPS.length) % WALKTHROUGH_STEPS.length);
+            }}
+            style={hudIconBtn}
+            title="Previous Step"
+          >
+            <ChevronLeft size={16} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!walkPlaying) applyWalkStep(walkIdx);
+              setWalkPlaying((p) => !p);
+            }}
+            style={{
+              height: 32,
+              padding: "0 13px",
+              borderRadius: 8,
+              border: "none",
+              background: walkPlaying ? "#d97706" : "#9f2d20",
+              color: "#ffffff",
+              fontSize: 12,
+              fontWeight: 800,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
+            {walkPlaying ? <Pause size={14} /> : <Play size={14} />}
+            {walkPlaying ? "Pause Walkthrough" : "Play Guided Walkthrough"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setWalkPlaying(false);
+              applyWalkStep((walkIdx + 1) % WALKTHROUGH_STEPS.length);
+            }}
+            style={hudIconBtn}
+            title="Next Step"
+          >
+            <ChevronRight size={16} />
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
-const navBtnStyle: React.CSSProperties = {
-  height: 36,
-  padding: "0 13px",
-  borderRadius: 8,
-  border: "1px solid #cbd5e1",
-  background: "#ffffff",
-  color: "#1e293b",
-  fontSize: 12.5,
+const hudSelectStyle: React.CSSProperties = {
+  height: 30,
+  borderRadius: 7,
+  border: "1px solid rgba(148, 163, 184, 0.35)",
+  background: "#1e293b",
+  color: "#f8fafc",
+  fontSize: 12,
   fontWeight: 700,
-  textDecoration: "none",
-  display: "inline-flex",
-  alignItems: "center",
+  padding: "0 8px",
 };
 
-const simBtnStyle = (active: boolean, color: string): React.CSSProperties => ({
-  height: 34,
-  padding: "0 11px",
-  borderRadius: 8,
-  border: active ? `1.5px solid ${color}` : "1px solid #cbd5e1",
-  background: active ? color : "#ffffff",
-  color: active ? "#ffffff" : "#1e293b",
-  fontSize: 12,
+const hudSimBtn = (active: boolean, color: string): React.CSSProperties => ({
+  height: 30,
+  padding: "0 10px",
+  borderRadius: 7,
+  border: active ? `1px solid ${color}` : "1px solid rgba(148, 163, 184, 0.28)",
+  background: active ? color : "rgba(255,255,255,0.06)",
+  color: "#ffffff",
+  fontSize: 11.5,
   fontWeight: 700,
   cursor: "pointer",
   display: "inline-flex",
@@ -1083,60 +1363,46 @@ const simBtnStyle = (active: boolean, color: string): React.CSSProperties => ({
   gap: 5,
 });
 
-const overlayBtnStyle: React.CSSProperties = {
-  width: 32,
-  height: 32,
-  borderRadius: 8,
-  border: "1px solid rgba(148, 163, 184, 0.4)",
-  background: "rgba(15, 23, 42, 0.85)",
-  color: "#ffffff",
+const hudIconBtn: React.CSSProperties = {
+  width: 30,
+  height: 30,
+  borderRadius: 7,
+  border: "1px solid rgba(148, 163, 184, 0.28)",
+  background: "rgba(255,255,255,0.08)",
+  color: "#f8fafc",
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
   cursor: "pointer",
 };
 
-const dotStyle = (color: string): React.CSSProperties => ({
-  display: "inline-block",
-  width: 8,
-  height: 8,
-  borderRadius: "50%",
-  background: color,
-  marginRight: 4,
-});
-
-const panelStyle: React.CSSProperties = {
-  background: "#ffffff",
-  border: "1px solid #dbe2ea",
+const glassCard: React.CSSProperties = {
+  background: "rgba(15, 23, 42, 0.84)",
+  backdropFilter: "blur(10px)",
+  border: "1px solid rgba(148, 163, 184, 0.25)",
   borderRadius: 12,
-  padding: "12px 14px",
+  padding: "11px 12px",
+  color: "#f8fafc",
 };
 
-const panelHeaderStyle: React.CSSProperties = {
-  fontSize: 11.5,
+const glassTitle: React.CSSProperties = {
+  fontSize: 11,
   fontWeight: 800,
   textTransform: "uppercase",
   letterSpacing: "0.06em",
-  color: "#142234",
-  marginBottom: 8,
+  color: "#94a3b8",
+  marginBottom: 7,
   display: "flex",
   alignItems: "center",
   gap: 6,
 };
 
-const statBoxStyle: React.CSSProperties = {
-  background: "#f8fafc",
-  border: "1px solid #e2e8f0",
-  borderRadius: 8,
-  padding: "6px 8px",
+const teleBox: React.CSSProperties = {
+  background: "rgba(255,255,255,0.05)",
+  borderRadius: 7,
+  padding: "5px 7px",
   display: "flex",
   flexDirection: "column",
-  gap: 2,
-};
-
-const statLabelStyle: React.CSSProperties = {
-  fontSize: 10,
-  color: "#64748b",
-  fontWeight: 700,
-  textTransform: "uppercase",
+  gap: 1,
+  color: "#f8fafc",
 };

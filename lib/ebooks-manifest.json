@@ -1004,5 +1004,320 @@
     "sample": "/ebooks/samples/business-coach-daily-execution-workbook-sample.pdf",
     "pdf": "/ebooks/pdf/business-coach-daily-execution-workbook.pdf",
     "promptYaml": "docs/ebooks/business-coach-daily-execution-workbook.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-ep1",
+    "number": 25,
+    "docCode": "SGE-EB-2026-25",
+    "title": "Khud Se Milne Ka Samay — Episode 1",
+    "subtitle": "Why You Meet Everyone Except Yourself",
+    "level": "Beginner",
+    "accent": "#0D9488",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Episode 1 Focus — Why You Meet Everyone Except Yourself",
+      "Chapter 2: Why This Matters in Daily Life",
+      "Chapter 3: Guided Practice & Journaling Prompts",
+      "Chapter 4: Episode 1 Daily Action Checklist",
+      "Chapter 5: Quick Bilingual Glossary"
+    ],
+    "summary": "Episode 1 Companion Handbook from Anil Saini Business Coach's 9-part 'Khud Se Milne Ka Samay' series (4:10): Breaking the daily noise and scheduling your first 15-minute honest meeting with yourself.",
+    "audience": "Founders, working professionals, and students seeking daily calm, mental clarity, and self-awareness.",
+    "whatYouLearn": [
+      "Core takeaway from Khud Se Milne Ka Samay — Episode 1: Why You Meet Everyone Except Yourself",
+      "Practical Hinglish reflection for immediate daily mindset reset",
+      "Guided 15-minute solitude & journaling prompts for Episode 1",
+      "Action checklist and bilingual glossary for everyday practice"
+    ],
+    "sourceVideos": [
+      "खुद से मिलने का समय | Episode 1 (4:10) | 3oGoX4roTAo"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-ep1.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep1-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep1.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep1.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-ep2",
+    "number": 26,
+    "docCode": "SGE-EB-2026-26",
+    "title": "Khud Se Milne Ka Samay — Episode 2",
+    "subtitle": "The Power of Intentional Silence (Maun)",
+    "level": "Beginner",
+    "accent": "#0F766E",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Episode 2 Focus — The Power of Intentional Silence (Maun)",
+      "Chapter 2: Why This Matters in Daily Life",
+      "Chapter 3: Guided Practice & Journaling Prompts",
+      "Chapter 4: Episode 2 Daily Action Checklist",
+      "Chapter 5: Quick Bilingual Glossary"
+    ],
+    "summary": "Episode 2 Companion Handbook from Anil Saini Business Coach's 9-part 'Khud Se Milne Ka Samay' series (3:55): Using calm, deliberate silence to let noisy mental clutter settle and intuition surface.",
+    "audience": "Founders, working professionals, and students seeking daily calm, mental clarity, and self-awareness.",
+    "whatYouLearn": [
+      "Core takeaway from Khud Se Milne Ka Samay — Episode 2: The Power of Intentional Silence (Maun)",
+      "Practical Hinglish reflection for immediate daily mindset reset",
+      "Guided 15-minute solitude & journaling prompts for Episode 2",
+      "Action checklist and bilingual glossary for everyday practice"
+    ],
+    "sourceVideos": [
+      "खुद से मिलने का समय | Episode 2 (3:55) | SKR2UjF1tZg"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-ep2.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep2-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep2.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep2.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-ep3",
+    "number": 27,
+    "docCode": "SGE-EB-2026-27",
+    "title": "Khud Se Milne Ka Samay — Episode 3",
+    "subtitle": "Escaping Smartphone Noise & Overthinking",
+    "level": "Beginner",
+    "accent": "#1D4ED8",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Episode 3 Focus — Escaping Smartphone Noise & Overthinking",
+      "Chapter 2: Why This Matters in Daily Life",
+      "Chapter 3: Guided Practice & Journaling Prompts",
+      "Chapter 4: Episode 3 Daily Action Checklist",
+      "Chapter 5: Quick Bilingual Glossary"
+    ],
+    "summary": "Episode 3 Companion Handbook from Anil Saini Business Coach's 9-part 'Khud Se Milne Ka Samay' series (3:47): Reclaiming your morning clarity and bedtime peace from endless notifications and scrolling.",
+    "audience": "Founders, working professionals, and students seeking daily calm, mental clarity, and self-awareness.",
+    "whatYouLearn": [
+      "Core takeaway from Khud Se Milne Ka Samay — Episode 3: Escaping Smartphone Noise & Overthinking",
+      "Practical Hinglish reflection for immediate daily mindset reset",
+      "Guided 15-minute solitude & journaling prompts for Episode 3",
+      "Action checklist and bilingual glossary for everyday practice"
+    ],
+    "sourceVideos": [
+      "खुद से मिलने का समय | Episode 3 (3:47) | 1m1Lkj5mpZg"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-ep3.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep3-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep3.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep3.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-ep4",
+    "number": 28,
+    "docCode": "SGE-EB-2026-28",
+    "title": "Khud Se Milne Ka Samay — Episode 4",
+    "subtitle": "Present-Moment Awareness (Isi Pal Mein Jeena)",
+    "level": "Beginner",
+    "accent": "#7C3AED",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Episode 4 Focus — Present-Moment Awareness (Isi Pal Mein Jeena)",
+      "Chapter 2: Why This Matters in Daily Life",
+      "Chapter 3: Guided Practice & Journaling Prompts",
+      "Chapter 4: Episode 4 Daily Action Checklist",
+      "Chapter 5: Quick Bilingual Glossary"
+    ],
+    "summary": "Episode 4 Companion Handbook from Anil Saini Business Coach's 9-part 'Khud Se Milne Ka Samay' series (4:18): Anchoring your attention in the current breath to dissolve past regret and future anxiety.",
+    "audience": "Founders, working professionals, and students seeking daily calm, mental clarity, and self-awareness.",
+    "whatYouLearn": [
+      "Core takeaway from Khud Se Milne Ka Samay — Episode 4: Present-Moment Awareness (Isi Pal Mein Jeena)",
+      "Practical Hinglish reflection for immediate daily mindset reset",
+      "Guided 15-minute solitude & journaling prompts for Episode 4",
+      "Action checklist and bilingual glossary for everyday practice"
+    ],
+    "sourceVideos": [
+      "खुद से मिलने का समय | Episode 4 (4:18) | M53IGgb2uXE"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-ep4.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep4-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep4.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep4.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-ep5",
+    "number": 29,
+    "docCode": "SGE-EB-2026-29",
+    "title": "Khud Se Milne Ka Samay — Episode 5",
+    "subtitle": "Listening to Your Inner Voice (Antarman)",
+    "level": "Beginner",
+    "accent": "#B45309",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Episode 5 Focus — Listening to Your Inner Voice (Antarman)",
+      "Chapter 2: Why This Matters in Daily Life",
+      "Chapter 3: Guided Practice & Journaling Prompts",
+      "Chapter 4: Episode 5 Daily Action Checklist",
+      "Chapter 5: Quick Bilingual Glossary"
+    ],
+    "summary": "Episode 5 Companion Handbook from Anil Saini Business Coach's 9-part 'Khud Se Milne Ka Samay' series (4:30): Separating your authentic inner compass from social pressure and external comparisons.",
+    "audience": "Founders, working professionals, and students seeking daily calm, mental clarity, and self-awareness.",
+    "whatYouLearn": [
+      "Core takeaway from Khud Se Milne Ka Samay — Episode 5: Listening to Your Inner Voice (Antarman)",
+      "Practical Hinglish reflection for immediate daily mindset reset",
+      "Guided 15-minute solitude & journaling prompts for Episode 5",
+      "Action checklist and bilingual glossary for everyday practice"
+    ],
+    "sourceVideos": [
+      "खुद से मिलने का समय | Episode 5 (4:30) | Bx4ob-ZfL6w"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-ep5.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep5-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep5.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep5.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-ep6",
+    "number": 30,
+    "docCode": "SGE-EB-2026-30",
+    "title": "Khud Se Milne Ka Samay — Episode 6",
+    "subtitle": "End Values vs. Means Values",
+    "level": "Beginner",
+    "accent": "#DC2626",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Episode 6 Focus — End Values vs. Means Values",
+      "Chapter 2: Why This Matters in Daily Life",
+      "Chapter 3: Guided Practice & Journaling Prompts",
+      "Chapter 4: Episode 6 Daily Action Checklist",
+      "Chapter 5: Quick Bilingual Glossary"
+    ],
+    "summary": "Episode 6 Companion Handbook from Anil Saini Business Coach's 9-part 'Khud Se Milne Ka Samay' series (4:25): Understanding the difference between life's true destination (peace) and temporary tools (status).",
+    "audience": "Founders, working professionals, and students seeking daily calm, mental clarity, and self-awareness.",
+    "whatYouLearn": [
+      "Core takeaway from Khud Se Milne Ka Samay — Episode 6: End Values vs. Means Values",
+      "Practical Hinglish reflection for immediate daily mindset reset",
+      "Guided 15-minute solitude & journaling prompts for Episode 6",
+      "Action checklist and bilingual glossary for everyday practice"
+    ],
+    "sourceVideos": [
+      "खुद से मिलने का समय | Episode 6 (4:25) | EzunngIKtR8"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-ep6.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep6-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep6.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep6.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-ep7",
+    "number": 31,
+    "docCode": "SGE-EB-2026-31",
+    "title": "Khud Se Milne Ka Samay — Episode 7",
+    "subtitle": "Reconnecting with Nature (Prakriti Se Samvad)",
+    "level": "Beginner",
+    "accent": "#16A34A",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Episode 7 Focus — Reconnecting with Nature (Prakriti Se Samvad)",
+      "Chapter 2: Why This Matters in Daily Life",
+      "Chapter 3: Guided Practice & Journaling Prompts",
+      "Chapter 4: Episode 7 Daily Action Checklist",
+      "Chapter 5: Quick Bilingual Glossary"
+    ],
+    "summary": "Episode 7 Companion Handbook from Anil Saini Business Coach's 9-part 'Khud Se Milne Ka Samay' series (4:49): Restoring calm focus through morning sunlight, green trees, open sky, and unhurried rhythm.",
+    "audience": "Founders, working professionals, and students seeking daily calm, mental clarity, and self-awareness.",
+    "whatYouLearn": [
+      "Core takeaway from Khud Se Milne Ka Samay — Episode 7: Reconnecting with Nature (Prakriti Se Samvad)",
+      "Practical Hinglish reflection for immediate daily mindset reset",
+      "Guided 15-minute solitude & journaling prompts for Episode 7",
+      "Action checklist and bilingual glossary for everyday practice"
+    ],
+    "sourceVideos": [
+      "खुद से मिलने का समय | Episode 7 (4:49) | Leagkelx6AI"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-ep7.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep7-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep7.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep7.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-ep8",
+    "number": 32,
+    "docCode": "SGE-EB-2026-32",
+    "title": "Khud Se Milne Ka Samay — Episode 8",
+    "subtitle": "Emotional Reset & Letting Go Before Sleep",
+    "level": "Beginner",
+    "accent": "#BE123C",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Episode 8 Focus — Emotional Reset & Letting Go Before Sleep",
+      "Chapter 2: Why This Matters in Daily Life",
+      "Chapter 3: Guided Practice & Journaling Prompts",
+      "Chapter 4: Episode 8 Daily Action Checklist",
+      "Chapter 5: Quick Bilingual Glossary"
+    ],
+    "summary": "Episode 8 Companion Handbook from Anil Saini Business Coach's 9-part 'Khud Se Milne Ka Samay' series (4:43): Clearing daily friction, resentment, and mental heaviness so you wake up light and focused.",
+    "audience": "Founders, working professionals, and students seeking daily calm, mental clarity, and self-awareness.",
+    "whatYouLearn": [
+      "Core takeaway from Khud Se Milne Ka Samay — Episode 8: Emotional Reset & Letting Go Before Sleep",
+      "Practical Hinglish reflection for immediate daily mindset reset",
+      "Guided 15-minute solitude & journaling prompts for Episode 8",
+      "Action checklist and bilingual glossary for everyday practice"
+    ],
+    "sourceVideos": [
+      "खुद से मिलने का समय | Episode 8 (4:43) | 0DH3fKvkD7Y"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-ep8.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep8-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep8.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep8.yaml"
+  },
+  {
+    "slug": "khud-se-milne-ka-samay-ep9",
+    "number": 33,
+    "docCode": "SGE-EB-2026-33",
+    "title": "Khud Se Milne Ka Samay — Episode 9",
+    "subtitle": "Living the Daily Self-Meeting Ritual",
+    "level": "Beginner",
+    "accent": "#9F2D20",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Episode 9 Focus — Living the Daily Self-Meeting Ritual",
+      "Chapter 2: Why This Matters in Daily Life",
+      "Chapter 3: Guided Practice & Journaling Prompts",
+      "Chapter 4: Episode 9 Daily Action Checklist",
+      "Chapter 5: Quick Bilingual Glossary"
+    ],
+    "summary": "Episode 9 Companion Handbook from Anil Saini Business Coach's 9-part 'Khud Se Milne Ka Samay' series (4:45): Turning 15 minutes of daily solitude into lifelong clarity, calm leadership, and steady growth.",
+    "audience": "Founders, working professionals, and students seeking daily calm, mental clarity, and self-awareness.",
+    "whatYouLearn": [
+      "Core takeaway from Khud Se Milne Ka Samay — Episode 9: Living the Daily Self-Meeting Ritual",
+      "Practical Hinglish reflection for immediate daily mindset reset",
+      "Guided 15-minute solitude & journaling prompts for Episode 9",
+      "Action checklist and bilingual glossary for everyday practice"
+    ],
+    "sourceVideos": [
+      "खुद से मिलने का समय | Episode 9 (4:45) | iR3pLIztGu8"
+    ],
+    "cover": "/ebooks/covers/khud-se-milne-ka-samay-ep9.png",
+    "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep9-sample.pdf",
+    "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep9.pdf",
+    "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep9.yaml"
   }
 ]

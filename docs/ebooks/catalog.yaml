@@ -171,6 +171,69 @@ ebooks:
     level: Practitioner
     accent: "#0F766E"
     source_videos: ["All @anilsainibusinesscoach Frameworks, 5-Minute Rule, C1/C2/C3, D1–D5 & SHINE Worksheets"]
+  - slug: khud-se-milne-ka-samay-ep1
+    number: 25
+    title: "Khud Se Milne Ka Samay — Episode 1"
+    subtitle: "Why You Meet Everyone Except Yourself"
+    level: Beginner
+    accent: "#0D9488"
+    source_videos: ["खुद से मिलने का समय | Episode 1 (4:10) | 3oGoX4roTAo"]
+  - slug: khud-se-milne-ka-samay-ep2
+    number: 26
+    title: "Khud Se Milne Ka Samay — Episode 2"
+    subtitle: "The Power of Intentional Silence (Maun)"
+    level: Beginner
+    accent: "#0F766E"
+    source_videos: ["खुद से मिलने का समय | Episode 2 (3:55) | SKR2UjF1tZg"]
+  - slug: khud-se-milne-ka-samay-ep3
+    number: 27
+    title: "Khud Se Milne Ka Samay — Episode 3"
+    subtitle: "Escaping Smartphone Noise & Overthinking"
+    level: Beginner
+    accent: "#1D4ED8"
+    source_videos: ["खुद से मिलने का समय | Episode 3 (3:47) | 1m1Lkj5mpZg"]
+  - slug: khud-se-milne-ka-samay-ep4
+    number: 28
+    title: "Khud Se Milne Ka Samay — Episode 4"
+    subtitle: "Present-Moment Awareness (Isi Pal Mein Jeena)"
+    level: Beginner
+    accent: "#7C3AED"
+    source_videos: ["खुद से मिलने का समय | Episode 4 (4:18) | M53IGgb2uXE"]
+  - slug: khud-se-milne-ka-samay-ep5
+    number: 29
+    title: "Khud Se Milne Ka Samay — Episode 5"
+    subtitle: "Listening to Your Inner Voice (Antarman)"
+    level: Beginner
+    accent: "#B45309"
+    source_videos: ["खुद से मिलने का समय | Episode 5 (4:30) | Bx4ob-ZfL6w"]
+  - slug: khud-se-milne-ka-samay-ep6
+    number: 30
+    title: "Khud Se Milne Ka Samay — Episode 6"
+    subtitle: "End Values vs. Means Values"
+    level: Beginner
+    accent: "#DC2626"
+    source_videos: ["खुद से मिलने का समय | Episode 6 (4:25) | EzunngIKtR8"]
+  - slug: khud-se-milne-ka-samay-ep7
+    number: 31
+    title: "Khud Se Milne Ka Samay — Episode 7"
+    subtitle: "Reconnecting with Nature (Prakriti Se Samvad)"
+    level: Beginner
+    accent: "#16A34A"
+    source_videos: ["खुद से मिलने का समय | Episode 7 (4:49) | Leagkelx6AI"]
+  - slug: khud-se-milne-ka-samay-ep8
+    number: 32
+    title: "Khud Se Milne Ka Samay — Episode 8"
+    subtitle: "Emotional Reset & Letting Go Before Sleep"
+    level: Beginner
+    accent: "#BE123C"
+    source_videos: ["खुद से मिलने का समय | Episode 8 (4:43) | 0DH3fKvkD7Y"]
+  - slug: khud-se-milne-ka-samay-ep9
+    number: 33
+    title: "Khud Se Milne Ka Samay — Episode 9"
+    subtitle: "Living the Daily Self-Meeting Ritual"
+    level: Beginner
+    accent: "#9F2D20"
+    source_videos: ["खुद से मिलने का समय | Episode 9 (4:45) | iR3pLIztGu8"]
 batch_2_ideas:
   - "AMC & Preventive Maintenance Playbook for MEP (AMC MEP 24x7 App)"
   - "Emergency Response Plan & Mock Drill Kit"

@@ -20,9 +20,9 @@ type DisciplineKey =
   | "health-wealth";
 
 const DISCIPLINES: { key: DisciplineKey; label: string }[] = [
-  { key: "all", label: "All 24 Volumes" },
+  { key: "all", label: "All Volumes" },
   { key: "fire-academy", label: "Fire Academy (1–12)" },
-  { key: "business-coach", label: "Business Coach (13–24)" },
+  { key: "business-coach", label: "Business Coach (13–33)" },
   { key: "fire-design", label: "Fire & Hydraulics" },
   { key: "pumps-controls", label: "Pumps & Controls" },
   { key: "alarm-suppression", label: "Alarm & Suppression" },
@@ -58,6 +58,15 @@ const SLUG_TO_DISCIPLINE: Record<string, DisciplineKey> = {
   "online-business-ai-tools-monetization": "health-wealth",
   "relationships-parenting-generational-wisdom": "health-wealth",
   "business-coach-daily-execution-workbook": "health-wealth",
+  "khud-se-milne-ka-samay-ep1": "mindset-nlp",
+  "khud-se-milne-ka-samay-ep2": "mindset-nlp",
+  "khud-se-milne-ka-samay-ep3": "mindset-nlp",
+  "khud-se-milne-ka-samay-ep4": "mindset-nlp",
+  "khud-se-milne-ka-samay-ep5": "mindset-nlp",
+  "khud-se-milne-ka-samay-ep6": "mindset-nlp",
+  "khud-se-milne-ka-samay-ep7": "mindset-nlp",
+  "khud-se-milne-ka-samay-ep8": "mindset-nlp",
+  "khud-se-milne-ka-samay-ep9": "mindset-nlp",
 };
 
 export default function EbookShelfClient({ ebooks }: { ebooks: EbookEntry[] }) {
@@ -210,6 +219,82 @@ export default function EbookShelfClient({ ebooks }: { ebooks: EbookEntry[] }) {
           line-height: 1.42;
         }
       `}</style>
+
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.75rem",
+          padding: "0.9rem 1.15rem",
+          borderRadius: 12,
+          background: "linear-gradient(135deg, #142234 0%, #6b1d14 100%)",
+          color: "#ffffff",
+          marginBottom: "1rem",
+        }}
+      >
+        <div>
+          <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#fde68a", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            Instant Digital Bundles • 12 PDF Handbooks Each
+          </div>
+          <div style={{ fontSize: "1rem", fontWeight: 800, marginTop: 2 }}>
+            Fire &amp; MEP Engineering (₹99) • NLP, Mindset &amp; Business Mastery (₹99)
+          </div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+          <a
+            href="https://superprofile.bio/vp/fire-fighting--mep---site-engineering-12-e-books-bundle"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              padding: "0.55rem 0.95rem",
+              borderRadius: 8,
+              background: "#9f2d20",
+              border: "1px solid rgba(255,255,255,0.28)",
+              color: "#ffffff",
+              fontWeight: 800,
+              fontSize: "0.82rem",
+              textDecoration: "none",
+            }}
+          >
+            Fire &amp; MEP Bundle (₹99) →
+          </a>
+          <a
+            href="https://superprofile.bio/vp/nlp--mindset---business-mastery-12-e-books-bundle"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              padding: "0.55rem 0.95rem",
+              borderRadius: 8,
+              background: "#b45309",
+              border: "1px solid rgba(255,255,255,0.28)",
+              color: "#ffffff",
+              fontWeight: 800,
+              fontSize: "0.82rem",
+              textDecoration: "none",
+            }}
+          >
+            NLP &amp; Business Bundle (₹99) →
+          </a>
+          <a
+            href="https://superprofile.bio/coachanilsaininlp"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              padding: "0.55rem 0.9rem",
+              borderRadius: 8,
+              background: "rgba(255,255,255,0.12)",
+              color: "#ffffff",
+              fontWeight: 700,
+              fontSize: "0.82rem",
+              textDecoration: "none",
+            }}
+          >
+            Open Store
+          </a>
+        </div>
+      </div>
 
       <div className="sge-shelf-controls">
         <div className="sge-filter-tabs" role="tablist" aria-label="Filter e-books by discipline">
