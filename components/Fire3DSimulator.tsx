@@ -9,6 +9,7 @@ import {
   Activity,
   ArrowLeft,
   Bell,
+  BookOpen,
   Box,
   Building2,
   Camera,
@@ -22,6 +23,7 @@ import {
   Maximize2,
   Minimize2,
   Plus,
+  Search,
   Trash2,
   Undo2,
   Users,
@@ -58,9 +60,14 @@ import {
   createSiteEnvironment,
   createStaircaseAndLiftCore,
 } from "@/lib/fire-3d-environment";
+import {
+  BUILDING_CODES_KB,
+  getBmsCauseAndEffect,
+  type CodeDomain,
+} from "@/lib/building-codes-kb";
 import { fireAudio } from "@/lib/fire-3d-audio";
 
-type RightTab = "simulate" | "build" | "hydraulics" | "audit-boq";
+type RightTab = "simulate" | "build" | "hydraulics" | "audit-boq" | "codes-bms";
 type BuildAction = "select" | "place-equipment" | "route-pipe";
 
 const PIPE_DIAMETERS = [25, 32, 50, 65, 80, 100, 150, 200];
@@ -126,6 +133,8 @@ export default function Fire3DSimulator() {
 
   // Builder State
   const [rightTab, setRightTab] = useState<RightTab>("simulate");
+  const [kbQuery, setKbQuery] = useState<string>("");
+  const [kbDomain, setKbDomain] = useState<CodeDomain | "All">("All");
   const [buildAction, setBuildAction] = useState<BuildAction>("select");
   const [activeBuildFloor, setActiveBuildFloor] = useState<number>(0);
   const [selectedCatalogItem, setSelectedCatalogItem] = useState<EquipmentCatalogItem>(
@@ -1454,7 +1463,7 @@ export default function Fire3DSimulator() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
+            gridTemplateColumns: "repeat(5, 1fr)",
             borderBottom: "1px solid rgba(148, 163, 184, 0.2)",
             backgroundColor: "#020617",
           }}
@@ -1465,6 +1474,7 @@ export default function Fire3DSimulator() {
               { id: "build", label: "Build", icon: Hammer },
               { id: "hydraulics", label: "Valves/Bar", icon: Gauge },
               { id: "audit-boq", label: "NOC/BOQ", icon: ClipboardList },
+              { id: "codes-bms", label: "Codes/BMS", icon: BookOpen },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
@@ -2068,6 +2078,133 @@ export default function Fire3DSimulator() {
                       <strong style={{ color: "#38bdf8", whiteSpace: "nowrap" }}>
                         {r.qty} {r.unit}
                       </strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {rightTab === "codes-bms" && (
+            <>
+              {/* Live BMS Cause-and-Effect Matrix */}
+              <div>
+                <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 7 }}>
+                  Live BMS &amp; FACP Cause-and-Effect
+                </div>
+                <div style={{ display: "grid", gap: 6 }}>
+                  {getBmsCauseAndEffect(isFireDrill, activeSprinklerFlow).map((row) => (
+                    <div
+                      key={row.subsystem}
+                      style={{
+                        padding: "7px 9px",
+                        borderRadius: 7,
+                        backgroundColor: row.isTriggered ? "rgba(239,68,68,0.14)" : "rgba(255,255,255,0.03)",
+                        border: `1px solid ${row.isTriggered ? "rgba(248,113,113,0.45)" : "rgba(148,163,184,0.16)"}`,
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                        <strong style={{ fontSize: "0.75rem", color: "#f8fafc" }}>{row.subsystem}</strong>
+                        <span style={{ fontSize: "0.66rem", fontWeight: 800, color: row.isTriggered ? "#fca5a5" : "#4ade80" }}>
+                          {row.isTriggered ? "ACTIVE OVERRIDE" : "NORMAL"}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: "0.7rem", color: row.isTriggered ? "#fde047" : "#cbd5e1", marginTop: 2 }}>
+                        {row.isTriggered ? row.fireState : row.normalState}
+                      </div>
+                      <div style={{ fontSize: "0.65rem", color: "#94a3b8", marginTop: 1 }}>
+                        {row.protocol}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Searchable NBC 2016 / NFPA / BIS / Architecture / Civil Knowledge Base */}
+              <div style={{ borderTop: "1px solid rgba(148,163,184,0.2)", paddingTop: 12 }}>
+                <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 6 }}>
+                  Engineering Codes &amp; Rules ({BUILDING_CODES_KB.length} Topics)
+                </div>
+
+                <div style={{ position: "relative", marginBottom: 8 }}>
+                  <Search size={13} color="#94a3b8" style={{ position: "absolute", left: 9, top: 9 }} />
+                  <input
+                    type="text"
+                    value={kbQuery}
+                    onChange={(e) => setKbQuery(e.target.value)}
+                    placeholder="Search NBC, NFPA, travel distance, refuge..."
+                    style={{
+                      width: "100%",
+                      padding: "6px 8px 6px 28px",
+                      borderRadius: 6,
+                      backgroundColor: "#1e293b",
+                      color: "#f8fafc",
+                      border: "1px solid rgba(148,163,184,0.28)",
+                      fontSize: "0.75rem",
+                    }}
+                  />
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8 }}>
+                  {(["All", "NBC 2016", "BIS / IS", "NFPA", "BMS", "Architecture", "Civil"] as const).map((dom) => (
+                    <button
+                      key={dom}
+                      type="button"
+                      onClick={() => setKbDomain(dom)}
+                      style={{
+                        padding: "3px 7px",
+                        borderRadius: 5,
+                        border: kbDomain === dom ? "1px solid #38bdf8" : "1px solid rgba(148,163,184,0.22)",
+                        backgroundColor: kbDomain === dom ? "rgba(56,189,248,0.18)" : "transparent",
+                        color: kbDomain === dom ? "#38bdf8" : "#cbd5e1",
+                        fontSize: "0.68rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {dom}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{ display: "grid", gap: 8 }}>
+                  {BUILDING_CODES_KB.filter((entry) => {
+                    if (kbDomain !== "All" && entry.domain !== kbDomain) return false;
+                    const q = kbQuery.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      entry.title.toLowerCase().includes(q) ||
+                      entry.codeRef.toLowerCase().includes(q) ||
+                      entry.summary.toLowerCase().includes(q) ||
+                      entry.tags.some((t) => t.toLowerCase().includes(q)) ||
+                      entry.keyMetrics.some((m) => m.toLowerCase().includes(q))
+                    );
+                  }).map((entry) => (
+                    <div
+                      key={entry.id}
+                      style={{
+                        padding: "9px 10px",
+                        borderRadius: 8,
+                        backgroundColor: "rgba(255,255,255,0.03)",
+                        border: "1px solid rgba(148,163,184,0.18)",
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                        <span style={{ fontSize: "0.66rem", fontWeight: 800, color: "#38bdf8" }}>
+                          {entry.domain} &bull; {entry.codeRef}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#f8fafc", marginTop: 2 }}>
+                        {entry.title}
+                      </div>
+                      <p style={{ margin: "3px 0 5px", fontSize: "0.71rem", color: "#cbd5e1", lineHeight: 1.4 }}>
+                        {entry.summary}
+                      </p>
+                      <ul style={{ margin: 0, paddingLeft: 14, fontSize: "0.69rem", color: "#94a3b8", lineHeight: 1.45 }}>
+                        {entry.keyMetrics.map((m) => (
+                          <li key={m}>{m}</li>
+                        ))}
+                      </ul>
                     </div>
                   ))}
                 </div>
