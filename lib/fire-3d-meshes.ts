@@ -3,12 +3,37 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { CharacterActor3D, PipeSegment3D, PipeSystemType, SimNode3D } from "./fire-3d-data";
 
 const GLB_MODEL_PATHS: Partial<Record<string, { url: string; scale?: number }>> = {
+  "ugt-tank": { url: "/models/ugt-tank.glb", scale: 1 },
+  "oht-tank": { url: "/models/oht-tank.glb", scale: 1 },
   "pump-electric": { url: "/models/pump-electric.glb", scale: 1 },
   "pump-booster": { url: "/models/pump-electric.glb", scale: 0.8 },
+  "pump-jockey": { url: "/models/pump-jockey.glb", scale: 1 },
   "pump-diesel": { url: "/models/pump-diesel.glb", scale: 1 },
+  "pump-panel": { url: "/models/pump-panel.glb", scale: 1 },
+  "landing-valve": { url: "/models/landing-valve.glb", scale: 1 },
   "yard-hydrant": { url: "/models/yard-hydrant.glb", scale: 1 },
+  "fb-inlet": { url: "/models/fb-inlet.glb", scale: 1 },
+  "alarm-valve": { url: "/models/alarm-valve.glb", scale: 1 },
   "sprinkler-pendent": { url: "/models/sprinkler-pendent.glb", scale: 1 },
+  "sprinkler-upright": { url: "/models/sprinkler-upright.glb", scale: 1 },
+  "flow-switch": { url: "/models/flow-switch.glb", scale: 1 },
+  facp: { url: "/models/facp.glb", scale: 1 },
+  "annunciation-panel": { url: "/models/annunciation-panel.glb", scale: 1 },
+  "smoke-detector": { url: "/models/smoke-detector.glb", scale: 1 },
+  "heat-detector": { url: "/models/heat-detector.glb", scale: 1 },
+  "beam-detector": { url: "/models/beam-detector.glb", scale: 1 },
+  mcp: { url: "/models/mcp.glb", scale: 1 },
+  "hooter-strobe": { url: "/models/hooter-strobe.glb", scale: 1 },
+  "fm200-bank": { url: "/models/fm200-bank.glb", scale: 1 },
   "extinguisher-stand": { url: "/models/extinguisher-stand.glb", scale: 1 },
+  "fire-door": { url: "/models/fire-door.glb", scale: 1 },
+  "hose-door": { url: "/models/hose-door.glb", scale: 1 },
+  "pressurization-fan": { url: "/models/pressurization-fan.glb", scale: 1 },
+  "jet-fan": { url: "/models/jet-fan.glb", scale: 1 },
+  "fire-damper": { url: "/models/fire-damper.glb", scale: 1 },
+  "pa-speaker": { url: "/models/pa-speaker.glb", scale: 1 },
+  "orifice-plate": { url: "/models/orifice-plate.glb", scale: 1 },
+  "transformer-hvws": { url: "/models/transformer-hvws.glb", scale: 1 },
 };
 
 const glbTemplateCache = new Map<string, THREE.Group>();
