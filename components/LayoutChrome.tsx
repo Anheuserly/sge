@@ -19,7 +19,8 @@ export default function LayoutChrome({
     pathname?.startsWith("/purchase-order") ||
     pathname?.startsWith("/workspace") ||
     pathname?.startsWith("/login") ||
-    pathname?.startsWith("/tools/fire-3d-simulator");
+    pathname?.startsWith("/tools/fire-3d-simulator") ||
+    pathname?.startsWith("/sgeboard");
 
   if (hideChrome) {
     return <>{children}</>;

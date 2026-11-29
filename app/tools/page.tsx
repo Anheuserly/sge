@@ -19,6 +19,7 @@ import {
   BookOpen,
   Ruler,
   ArrowRight,
+  PenTool,
 } from "lucide-react";
 import { company } from "@/lib/content";
 
@@ -40,6 +41,15 @@ export const metadata: Metadata = {
 };
 
 const calculationEngines = [
+  {
+    title: "SGE Board — Whiteboard & Green Chalkboard",
+    code: "Fullscreen • Multi-Page • PNG Export",
+    desc: "Fullscreen interactive teaching & engineering board with Whiteboard, Green Chalkboard, Blueprint & Blackboard modes, pencil size, shapes, text, grids, and undo/redo.",
+    href: "/sgeboard",
+    icon: PenTool,
+    badge: "Live Board",
+    color: "#114232",
+  },
   {
     title: "3D Fire Fighting & Alarm Simulator",
     code: "3D Interactive • NBC Part 4 • IS 2189",
