@@ -4,7 +4,8 @@ export type CodeDomain =
   | "BIS / IS"
   | "BMS"
   | "Architecture"
-  | "Civil";
+  | "Civil"
+  | "Electrical";
 
 export interface EngineeringRuleEntry {
   id: string;
@@ -229,6 +230,41 @@ export const BUILDING_CODES_KB: EngineeringRuleEntry[] = [
       "UGT Waterproofing: Food-grade epoxy / crystalline waterproofing + anti-vortex plate",
     ],
     tags: ["civil", "rcc", "compartment", "fire stop", "shaft", "slab", "waterproofing"],
+  },
+
+  // ELECTRICAL & FIRE-SURVIVAL CABLES
+  {
+    id: "elec-fs-cables-feeder",
+    domain: "Electrical",
+    codeRef: "NBC 2016 / IS 7098 / BS 6387 CWZ",
+    title: "Independent Fire Feeder & Fire-Survival (FS / FRLS) Cables",
+    summary:
+      "Essential fire pumps, fireman lifts, and pressurization fans must tap upstream of the main LT breaker using Fire-Survival armoured cables.",
+    keyMetrics: [
+      "Upstream Tap: Fire feeder tapped BEFORE main building LT isolator",
+      "Pump / Lift Feeders: Fire-Survival (FS) cable rated 950°C for 3 hrs (BS 6387 CWZ)",
+      "FACP Loop Cable: 2C × 1.5 sq.mm FRLS / Fire-Survival screened twisted pair",
+      "Pump MCC: IP54 Star-Delta/Soft-Starter with NO overload auto-trip (alarm only)",
+      "Backup: DG AMF transfer ≤ 10–15 s; Emergency exit lighting ≥ 90 min",
+    ],
+    tags: ["electrical", "cable", "frls", "fire survival", "mcc", "feeder", "dg", "earthing"],
+  },
+
+  // CURTAIN SYSTEMS & SMOKE EXTRACTION
+  {
+    id: "curtain-smoke-systems",
+    domain: "NBC 2016",
+    codeRef: "NBC Part 4 / EN 1634-1 / IS 15105",
+    title: "Fire & Smoke Curtains, Water Drenchers & 12 ACH Smoke Exhaust",
+    summary:
+      "Automatic roller fire/smoke curtains and deluge water curtains protect atriums, escalators, and open compartments where walls cannot be built.",
+    keyMetrics: [
+      "Roller Fire Curtain: 60 / 120 / 240-min rated, gravity failsafe drop on FACP signal",
+      "Water Curtain (Drencher): ~37 LPM/linear meter via Deluge Valve",
+      "Basement Smoke Exhaust: 6 ACH normal CO / 12 ACH emergency (250°C 2-hr fans)",
+      "Kitchen Hoods: UL 300 Wet Chemical K-Class automatic suppression",
+    ],
+    tags: ["curtain", "smoke curtain", "fire curtain", "drencher", "atrium", "12 ach", "kitchen"],
   },
 ];
 

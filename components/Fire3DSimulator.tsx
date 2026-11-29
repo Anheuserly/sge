@@ -2146,7 +2146,7 @@ export default function Fire3DSimulator() {
                 </div>
 
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8 }}>
-                  {(["All", "NBC 2016", "BIS / IS", "NFPA", "BMS", "Architecture", "Civil"] as const).map((dom) => (
+                  {(["All", "NBC 2016", "BIS / IS", "NFPA", "BMS", "Electrical", "Architecture", "Civil"] as const).map((dom) => (
                     <button
                       key={dom}
                       type="button"
