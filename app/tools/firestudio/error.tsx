@@ -64,6 +64,19 @@ export default function FireStudioError({
         >
           Back to Tools
         </Link>
+        <Link
+          href="/about#contact"
+          style={{
+            padding: "0.65rem 1.2rem",
+            borderRadius: 8,
+            border: "1px solid rgba(248,113,113,0.4)",
+            color: "#fca5a5",
+            fontWeight: 700,
+            textDecoration: "none",
+          }}
+        >
+          Report Issue
+        </Link>
       </div>
     </div>
   );

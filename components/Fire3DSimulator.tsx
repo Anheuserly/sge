@@ -96,6 +96,8 @@ export default function Fire3DSimulator() {
   const dynamicGroupRef = useRef<THREE.Group | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState<boolean>(false);
+  const [sceneVersion, setSceneVersion] = useState<number>(0);
+  const perfElRef = useRef<HTMLSpanElement | null>(null);
 
   const flowDotsRef = useRef<
     { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; offset: number }[]
@@ -409,40 +411,68 @@ export default function Fire3DSimulator() {
     if (!container) return;
 
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const initW = Math.max(320, container.clientWidth);
+    const initH = Math.max(240, container.clientHeight);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xcbd5e1);
     scene.fog = new THREE.FogExp2(0xcbd5e1, 0.00075);
     sceneRef.current = scene;
 
     // Tightened camera near/far ratio reduces Z-fighting on staircases & slabs
-    const camera = new THREE.PerspectiveCamera(
-      46,
-      container.clientWidth / Math.max(1, container.clientHeight),
-      2,
-      1200
-    );
+    const camera = new THREE.PerspectiveCamera(46, initW / initH, 2, 1200);
     camera.position.set(270, 210, 310);
     cameraRef.current = camera;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: !isMobile,
-        powerPreference: "high-performance",
-        preserveDrawingBuffer: true,
+    // 2-Tier WebGLRenderer creation: try high-performance first, then safe default fallback
+    let renderer: THREE.WebGLRenderer | null = null;
+    let lastErr = "";
+    const testCanvas = document.createElement("canvas");
+    const hasWebGL = Boolean(
+      typeof window !== "undefined" &&
+        window.WebGLRenderingContext &&
+        (testCanvas.getContext("webgl2") ||
+          testCanvas.getContext("webgl") ||
+          testCanvas.getContext("experimental-webgl"))
+    );
+
+    if (hasWebGL) {
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: !isMobile,
+          powerPreference: "high-performance",
+          preserveDrawingBuffer: true,
+        });
+      } catch (e1) {
+        lastErr = e1 instanceof Error ? e1.message : String(e1);
+        try {
+          renderer = new THREE.WebGLRenderer({
+            antialias: false,
+            powerPreference: "default",
+            preserveDrawingBuffer: true,
+            failIfMajorPerformanceCaveat: false,
+          });
+        } catch (e2) {
+          lastErr = e2 instanceof Error ? e2.message : String(e2);
+          renderer = null;
+        }
+      }
+    } else {
+      lastErr = "WebGLRenderingContext is unavailable or disabled on this browser/GPU.";
+    }
+
+    if (!renderer) {
+      console.error("FireStudio WebGL init failed:", {
+        error: lastErr,
+        ua: typeof navigator !== "undefined" ? navigator.userAgent : "ssr",
+        size: `${initW}x${initH}`,
       });
-    } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "WebGL 3D context could not be initialized on this device.";
-      queueMicrotask(() => setWebglError(msg));
+      queueMicrotask(() => setWebglError(lastErr));
       return;
     }
 
     const maxPixelRatio = isMobile ? 1.5 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(initW, initH);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -456,6 +486,7 @@ export default function Fire3DSimulator() {
     };
     const onContextRestored = () => {
       setContextLost(false);
+      setSceneVersion((v) => v + 1);
     };
     renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
     renderer.domElement.addEventListener("webglcontextrestored", onContextRestored, false);
@@ -521,14 +552,21 @@ export default function Fire3DSimulator() {
     dynamicGroupRef.current = dynamicGroup;
 
     const handleResize = () => {
-      if (!container) return;
-      camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
+      if (!container || !renderer) return;
+      const w = Math.max(320, container.clientWidth);
+      const h = Math.max(240, container.clientHeight);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setSize(w, h);
     };
     window.addEventListener("resize", handleResize);
+    const resizeObs =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(handleResize) : null;
+    resizeObs?.observe(container);
 
     let animId = 0;
+    let fpsFrames = 0;
+    let fpsLastTime = performance.now();
     const clock = new THREE.Clock();
     const forward = new THREE.Vector3();
     const right = new THREE.Vector3();
@@ -609,13 +647,26 @@ export default function Fire3DSimulator() {
         compassElRef.current.textContent = `${cardinal} ${deg}° • ${elev}`;
       }
 
-      renderer.render(scene, camera);
+      if (renderer) {
+        renderer.render(scene, camera);
+        fpsFrames += 1;
+        const nowMs = performance.now();
+        if (nowMs - fpsLastTime >= 1000) {
+          if (perfElRef.current) {
+            const fps = Math.round((fpsFrames * 1000) / (nowMs - fpsLastTime));
+            perfElRef.current.textContent = `${fps} FPS • ${renderer.info.render.calls} draws`;
+          }
+          fpsFrames = 0;
+          fpsLastTime = nowMs;
+        }
+      }
     };
     animate();
 
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
+      resizeObs?.disconnect();
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
       disposeObject(dynamicGroup, sharedMatSetRef.current);
@@ -625,7 +676,13 @@ export default function Fire3DSimulator() {
       }
       if (envTexture) envTexture.dispose();
       controls.dispose();
+      try {
+        renderer.forceContextLoss();
+      } catch {
+        // ignore
+      }
       renderer.dispose();
+      fireAudio.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
@@ -910,6 +967,7 @@ export default function Fire3DSimulator() {
     pipeStartPt,
     pipes,
     presetId,
+    sceneVersion,
     selectedNodeId,
     showCharacters,
     showPipeFlow,
@@ -1341,6 +1399,8 @@ export default function Fire3DSimulator() {
         <div
           ref={mountRef}
           onClick={handleCanvasClick}
+          role="region"
+          aria-label="SGE FireStudio 3D Interactive Fire Fighting and MEP Simulator"
           style={{
             width: "100%",
             height: "100%",
@@ -1739,12 +1799,12 @@ export default function Fire3DSimulator() {
               </div>
             </div>
 
-            {/* Live Direction Compass & Elevation HUD */}
+            {/* Live Direction Compass, Elevation & Performance HUD */}
             <div
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                gap: 6,
+                gap: 8,
                 padding: "6px 11px",
                 borderRadius: 9,
                 backgroundColor: "rgba(15, 23, 42, 0.86)",
@@ -1759,6 +1819,10 @@ export default function Fire3DSimulator() {
             >
               <Compass size={14} />
               <span ref={compassElRef}>NW 315° • Ground</span>
+              <span style={{ color: "#475569" }}>|</span>
+              <span ref={perfElRef} style={{ color: "#94a3b8", fontSize: "0.69rem" }}>
+                -- FPS
+              </span>
             </div>
           </div>
 

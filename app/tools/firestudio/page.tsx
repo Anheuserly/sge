@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Fire3DSimulator from "@/components/Fire3DSimulator";
+import FireStudioLoader from "./FireStudioLoader";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/tools/firestudio" },
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function FireStudioPage() {
   return (
     <main id="main-content">
-      <Fire3DSimulator />
+      <FireStudioLoader />
     </main>
   );
 }

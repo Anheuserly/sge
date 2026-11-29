@@ -305,6 +305,14 @@ class FireAudioEngine {
     this.activeSources = [];
     this.activeNodes = [];
   }
+
+  public dispose() {
+    this.stopLoops();
+    if (this.ctx) {
+      this.ctx.close().catch(() => {});
+      this.ctx = null;
+    }
+  }
 }
 
 export const fireAudio = new FireAudioEngine();
