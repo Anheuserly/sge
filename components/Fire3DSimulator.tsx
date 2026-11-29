@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
+import { jsPDF } from "jspdf";
 import {
   Activity,
   ArrowLeft,
@@ -35,6 +36,7 @@ import {
 import {
   BUILDING_PRESETS,
   EQUIPMENT_CATALOG,
+  autoPopulateFloorSafetyDevices,
   buildCharactersForPreset,
   computeFloorHydraulics,
   computeProjectBOQ,
@@ -536,19 +538,20 @@ export default function Fire3DSimulator() {
     const isPumpRunning = failover.activePump !== "none";
     const baseY = -floorHeight;
 
-    // 0. Large Land Plot, Gates A/B/C/D, Guard Cabin, Parking & Trees
+    // 0. Large Land Plot, Gates A/B/C/D, Guard Cabin, Parking, Trees & Fire Tender
     if (isolateFloor === "all") {
-      group.add(createSiteEnvironment(width, depth, mats));
+      group.add(createSiteEnvironment(width, depth, mats, isFireDrill));
     }
 
-    // 0b. Emergency Exit Staircase + Lift Shaft & Cabin + Terrace LMR
+    // 0b. Emergency Exit Staircase + Lift Shaft & Recall + Refuge Area + Terrace LMR
     group.add(
       createStaircaseAndLiftCore(
         floors,
         floorHeight,
         -width / 2 + 18,
         -depth / 2 + 16,
-        mats
+        mats,
+        isFireDrill
       )
     );
 
@@ -926,6 +929,60 @@ export default function Fire3DSimulator() {
     a.click();
   };
 
+  const handleAutoPlaceSafety = (isOrdinaryHazard: boolean) => {
+    pushUndo();
+    const generated = autoPopulateFloorSafetyDevices(
+      floors,
+      floorHeight,
+      width,
+      depth,
+      isOrdinaryHazard
+    );
+    setNodes((prev) => [...prev, ...generated]);
+  };
+
+  const handleSaveProjectJson = () => {
+    const payload = {
+      presetId,
+      floors,
+      floorHeight,
+      width,
+      depth,
+      nodes,
+      pipes,
+      zones,
+    };
+    localStorage.setItem("sge-firestudio-saved", JSON.stringify(payload));
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sge-firestudio-site-${presetId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleLoadProjectJson = () => {
+    const raw = localStorage.getItem("sge-firestudio-saved");
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      if (typeof data.floors === "number") setFloors(data.floors);
+      if (typeof data.floorHeight === "number") setFloorHeight(data.floorHeight);
+      if (typeof data.width === "number") setWidth(data.width);
+      if (typeof data.depth === "number") setDepth(data.depth);
+      if (Array.isArray(data.nodes)) setNodes(data.nodes);
+      if (Array.isArray(data.pipes)) setPipes(data.pipes);
+      if (Array.isArray(data.zones)) setZones(data.zones);
+      setPresetId("custom-site");
+      setSimMode("standby");
+    } catch {
+      // ignore invalid saved json
+    }
+  };
+
   const handleExportGlb = () => {
     const group = dynamicGroupRef.current;
     if (!group) return;
@@ -1029,6 +1086,64 @@ export default function Fire3DSimulator() {
 
   const boqRows = useMemo(() => computeProjectBOQ(nodes, pipes), [nodes, pipes]);
   const passedCount = nocAudit.filter((c) => c.passed).length;
+
+  const handleExportNocPdf = () => {
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text("SGE FireStudio — NBC 2016 Fire NOC & BOQ Report", 14, 18);
+    doc.setFontSize(10);
+    doc.text(
+      `Site: ${presetId} | Floors: ${floors} | Audit Score: ${passedCount}/${nocAudit.length} Passed`,
+      14,
+      25
+    );
+
+    const renderer = rendererRef.current;
+    if (renderer) {
+      const imgData = renderer.domElement.toDataURL("image/png");
+      doc.addImage(imgData, "PNG", 14, 30, 180, 92);
+    }
+
+    let y = 130;
+    doc.setFontSize(11);
+    doc.text("NBC 2016 Compliance Checks:", 14, y);
+    y += 6;
+    doc.setFontSize(9);
+    for (const c of nocAudit) {
+      doc.text(`[${c.passed ? "PASS" : "FAIL"}] ${c.title} — ${c.detail}`, 14, y);
+      y += 5;
+    }
+
+    y += 4;
+    doc.setFontSize(11);
+    doc.text("Floor Hydraulic Summary:", 14, y);
+    y += 6;
+    doc.setFontSize(9);
+    for (const h of hydraulics) {
+      doc.text(
+        `${h.label}: ${h.residualPressureKg} kg/cm² | Vel: ${h.velocityMs} m/s | Status: ${h.status}`,
+        14,
+        y
+      );
+      y += 5;
+    }
+
+    doc.addPage();
+    doc.setFontSize(12);
+    doc.text(`Bill of Quantities (${boqRows.length} Items)`, 14, 18);
+    let by = 26;
+    doc.setFontSize(9);
+    for (const r of boqRows) {
+      if (by > 280) {
+        doc.addPage();
+        by = 18;
+      }
+      doc.text(`${r.item} — ${r.qty} ${r.unit} (${r.spec})`, 14, by);
+      by += 5.5;
+    }
+
+    doc.save(`sge-fire-noc-report-${presetId}.pdf`);
+  };
 
   const closedValveCount =
     Object.values(hydrantValves).filter((v) => v === false).length +
@@ -1904,6 +2019,85 @@ export default function Fire3DSimulator() {
                     + Guard / Maint. Room
                   </button>
                 </div>
+
+                {/* Auto-Populate IS 15105 & IS 2189 + Save/Load */}
+                <div style={{ display: "grid", gap: 6, paddingTop: 6 }}>
+                  <div style={{ fontSize: "0.71rem", fontWeight: 800, color: "#38bdf8", textTransform: "uppercase" }}>
+                    Smart Auto-Layout (IS 15105 / IS 2189)
+                  </div>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button
+                      type="button"
+                      onClick={() => handleAutoPlaceSafety(false)}
+                      style={{
+                        flex: 1,
+                        padding: "6px 7px",
+                        borderRadius: 6,
+                        border: "1px solid rgba(56,189,248,0.4)",
+                        backgroundColor: "rgba(56,189,248,0.14)",
+                        color: "#bae6fd",
+                        fontSize: "0.71rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Auto Light (21m²)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAutoPlaceSafety(true)}
+                      style={{
+                        flex: 1,
+                        padding: "6px 7px",
+                        borderRadius: 6,
+                        border: "1px solid rgba(249,115,22,0.4)",
+                        backgroundColor: "rgba(249,115,22,0.14)",
+                        color: "#fed7aa",
+                        fontSize: "0.71rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Auto Ord. (12m²)
+                    </button>
+                  </div>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button
+                      type="button"
+                      onClick={handleSaveProjectJson}
+                      style={{
+                        flex: 1,
+                        padding: "6px 7px",
+                        borderRadius: 6,
+                        border: "1px solid rgba(148,163,184,0.28)",
+                        backgroundColor: "rgba(255,255,255,0.06)",
+                        color: "#e2e8f0",
+                        fontSize: "0.71rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Save Site (.JSON)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleLoadProjectJson}
+                      style={{
+                        flex: 1,
+                        padding: "6px 7px",
+                        borderRadius: 6,
+                        border: "1px solid rgba(148,163,184,0.28)",
+                        backgroundColor: "rgba(255,255,255,0.06)",
+                        color: "#e2e8f0",
+                        fontSize: "0.71rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Load Last Saved
+                    </button>
+                  </div>
+                </div>
               </div>
             </>
           )}
@@ -1911,7 +2105,7 @@ export default function Fire3DSimulator() {
           {rightTab === "hydraulics" && (
             <div>
               <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 8 }}>
-                Floor Butterfly Valves &amp; Residual Pressure
+                Floor Butterfly Valves, Pressure &amp; Velocity (≤ 5 m/s)
               </div>
               <div style={{ display: "grid", gap: 8 }}>
                 {hydraulics.map((h) => (
@@ -1927,13 +2121,18 @@ export default function Fire3DSimulator() {
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <strong style={{ fontSize: "0.8rem" }}>{h.label}</strong>
+                      <div>
+                        <strong style={{ fontSize: "0.8rem" }}>{h.label}</strong>
+                        <div style={{ fontSize: "0.68rem", color: "#94a3b8" }}>
+                          Vel: {h.velocityMs} m/s {h.overPressure ? "• Install PRV / Orifice" : ""}
+                        </div>
+                      </div>
                       <span
                         style={{
-                          fontSize: "0.82rem",
+                          fontSize: "0.8rem",
                           fontWeight: 800,
                           color:
-                            h.status === "ISOLATED"
+                            h.status === "ISOLATED" || h.status === "HIGH (>7.0)"
                               ? "#fbbf24"
                               : h.status === "LOW"
                                 ? "#f87171"
@@ -2039,25 +2238,46 @@ export default function Fire3DSimulator() {
                   <span style={{ fontSize: "0.74rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase" }}>
                     Live BOQ Takeoff ({boqRows.length} Items)
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleExportBoqCsv}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                      padding: "4px 9px",
-                      borderRadius: 6,
-                      border: "none",
-                      backgroundColor: "#2563eb",
-                      color: "#fff",
-                      fontSize: "0.72rem",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    <Download size={12} /> Export CSV
-                  </button>
+                  <div style={{ display: "flex", gap: 5 }}>
+                    <button
+                      type="button"
+                      onClick={handleExportNocPdf}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        padding: "4px 8px",
+                        borderRadius: 6,
+                        border: "none",
+                        backgroundColor: "#9f2d20",
+                        color: "#fff",
+                        fontSize: "0.71rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Download size={12} /> NOC PDF
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportBoqCsv}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        padding: "4px 8px",
+                        borderRadius: 6,
+                        border: "none",
+                        backgroundColor: "#2563eb",
+                        color: "#fff",
+                        fontSize: "0.71rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Download size={12} /> CSV
+                    </button>
+                  </div>
                 </div>
                 <div style={{ display: "grid", gap: 5, maxHeight: 220, overflowY: "auto" }}>
                   {boqRows.map((r, i) => (

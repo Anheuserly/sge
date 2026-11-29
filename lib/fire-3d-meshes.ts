@@ -818,6 +818,154 @@ export function createEquipmentAssembly(
       group.add(hub);
       break;
     }
+
+    case "fire-curtain": {
+      const headbox = new THREE.Mesh(
+        new THREE.BoxGeometry(24, 2.2, 2.2),
+        mats.stainless
+      );
+      group.add(headbox);
+
+      // Curtain drops down automatically during Fire Drill
+      if (options.isAlarmActive) {
+        const dropMat = new THREE.MeshStandardMaterial({
+          color: 0x94a3b8,
+          metalness: 0.35,
+          roughness: 0.65,
+          transparent: true,
+          opacity: 0.88,
+        });
+        const curtain = new THREE.Mesh(
+          new THREE.BoxGeometry(23, 26, 0.35),
+          dropMat
+        );
+        curtain.position.y = -13;
+        group.add(curtain);
+
+        const bottomBar = new THREE.Mesh(
+          new THREE.BoxGeometry(23.2, 1.0, 0.9),
+          mats.darkSteel
+        );
+        bottomBar.position.y = -26;
+        group.add(bottomBar);
+      }
+      break;
+    }
+
+    case "water-curtain": {
+      const bar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.6, 0.6, 18, 12),
+        mats.hydrantPipe
+      );
+      bar.rotation.z = Math.PI / 2;
+      group.add(bar);
+
+      if (options.isAlarmActive) {
+        const sheet = new THREE.Mesh(
+          new THREE.PlaneGeometry(18, 25),
+          mats.tankWater
+        );
+        sheet.position.y = -12.5;
+        sheet.material.side = THREE.DoubleSide;
+        group.add(sheet);
+      }
+      break;
+    }
+
+    case "jet-fan": {
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.1, 2.1, 7.5, 16),
+        mats.darkSteel
+      );
+      body.rotation.z = Math.PI / 2;
+      group.add(body);
+
+      const cone = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.4, 2.1, 1.8, 16),
+        mats.ledAmber
+      );
+      cone.rotation.z = Math.PI / 2;
+      cone.position.x = 4.4;
+      group.add(cone);
+      break;
+    }
+
+    case "fire-damper": {
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(6, 4.5, 2.2),
+        mats.stainless
+      );
+      group.add(frame);
+
+      const actuator = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 2.0, 1.6),
+        options.isAlarmActive ? mats.ledRed : mats.cabinetRed
+      );
+      actuator.position.set(3.6, 0, 0);
+      group.add(actuator);
+      break;
+    }
+
+    case "pa-speaker": {
+      const spk = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 3.2, 1.4),
+        mats.whitePlastic
+      );
+      group.add(spk);
+
+      const grille = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.9, 0.9, 0.3, 12),
+        mats.darkSteel
+      );
+      grille.rotation.x = Math.PI / 2;
+      grille.position.z = 0.7;
+      group.add(grille);
+      break;
+    }
+
+    case "orifice-plate": {
+      const flange = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.4, 2.4, 1.0, 16),
+        mats.stainless
+      );
+      flange.position.y = 2.5;
+      group.add(flange);
+
+      const tag = new THREE.Mesh(
+        new THREE.BoxGeometry(0.4, 2.4, 1.2),
+        mats.brass
+      );
+      tag.position.set(2.5, 2.5, 0);
+      group.add(tag);
+      break;
+    }
+
+    case "transformer-hvws": {
+      const plinth = new THREE.Mesh(
+        new THREE.BoxGeometry(18, 1.8, 14),
+        mats.concrete
+      );
+      plinth.position.y = 0.9;
+      group.add(plinth);
+
+      const tank = new THREE.Mesh(
+        new THREE.BoxGeometry(11, 9, 8),
+        mats.darkSteel
+      );
+      tank.position.y = 6.3;
+      tank.castShadow = true;
+      group.add(tank);
+
+      // Red HVWS spray ring around transformer
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(8.2, 0.45, 8, 20),
+        mats.hydrantPipe
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 11.2;
+      group.add(ring);
+      break;
+    }
   }
 
   // Highlight ring when selected

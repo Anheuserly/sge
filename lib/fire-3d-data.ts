@@ -42,7 +42,14 @@ export type EquipmentKind =
   | "extinguisher-stand"
   | "fire-door"
   | "hose-door"
-  | "pressurization-fan";
+  | "pressurization-fan"
+  | "fire-curtain"
+  | "water-curtain"
+  | "jet-fan"
+  | "fire-damper"
+  | "pa-speaker"
+  | "orifice-plate"
+  | "transformer-hvws";
 
 export type SimulationMode =
   | "standby"
@@ -391,6 +398,76 @@ export const EQUIPMENT_CATALOG: EquipmentCatalogItem[] = [
     mountType: "floor",
     defaultSpec: "Axial Flow Staircase Pressurization Fan (50 Pa Differential)",
     codeRef: "NBC 2016 Part-IV",
+    unitLabel: "Set",
+  },
+  {
+    kind: "fire-curtain",
+    label: "Automatic Roller Fire / Smoke Curtain",
+    shortLabel: "Fire Curtain",
+    category: "architecture",
+    mountType: "ceiling",
+    defaultSpec: "120-Min Gravity Failsafe Automatic Roller Fire & Smoke Curtain",
+    codeRef: "NBC Part-IV / EN 1634-1",
+    unitLabel: "Set",
+  },
+  {
+    kind: "water-curtain",
+    label: "Deluge Water Curtain / Drencher",
+    shortLabel: "Water Curtain",
+    category: "sprinkler",
+    mountType: "ceiling",
+    defaultSpec: "Open Drencher Nozzle Header + Deluge Valve (37 LPM/m)",
+    codeRef: "IS 15105 / NBC Part-IV",
+    unitLabel: "Set",
+  },
+  {
+    kind: "jet-fan",
+    label: "Basement Smoke Exhaust / Jet Fan",
+    shortLabel: "Jet Fan",
+    category: "architecture",
+    mountType: "ceiling",
+    defaultSpec: "250°C 2-Hr Rated Impulse Jet Fan (6 ACH / 12 ACH Smoke Exhaust)",
+    codeRef: "NBC Part-IV Cl. 3.4.6",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "fire-damper",
+    label: "Motorized Fire & Smoke Damper",
+    shortLabel: "Fire Damper",
+    category: "architecture",
+    mountType: "ceiling",
+    defaultSpec: "120-Min BMS-Controlled Motorized Fire/Smoke Damper + End Switch",
+    codeRef: "NBC Part-IV / UL 555",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "pa-speaker",
+    label: "PA / Voice Evacuation Speaker",
+    shortLabel: "PA Speaker",
+    category: "alarm",
+    mountType: "wall",
+    defaultSpec: "6W/100V Line Fire-Rated Voice Evacuation Ceiling/Wall Speaker",
+    codeRef: "IS 2189 / EN 54-24",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "orifice-plate",
+    label: "Pressure Reducing Orifice Plate / PRV",
+    shortLabel: "PRV / Orifice",
+    category: "hydrant",
+    mountType: "floor",
+    defaultSpec: "SS304 Pressure-Reducing Orifice Plate / PRV (Cap ≤ 7.0 kg/cm²)",
+    codeRef: "IS 3844 / NBC Part-IV",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "transformer-hvws",
+    label: "Transformer Yard + HVWS Deluge",
+    shortLabel: "Transf. HVWS",
+    category: "suppression",
+    mountType: "floor",
+    defaultSpec: "Outdoor/Indoor Oil Transformer + Baffled Soak Pit + IS 15325 HVWS Ring",
+    codeRef: "IS 15325 / CEA Regs",
     unitLabel: "Set",
   },
 ];
@@ -998,6 +1075,42 @@ function buildPresetNodesAndPipes(
       z: riserZ + 2,
       spec: "Axial Flow Staircase Pressurization Fan (50 Pa Differential)",
       codeRef: "NBC 2016 Part-IV",
+    },
+    {
+      id: "fire-curtain-1",
+      label: "Automatic Roller Fire & Smoke Curtain (Lobby)",
+      category: "architecture",
+      kind: "fire-curtain",
+      floor: 0,
+      x: 0,
+      y: floorHeight - 3,
+      z: halfD - 6,
+      spec: "120-Min Gravity Failsafe Roller Fire Curtain (Drops on FACP Alarm)",
+      codeRef: "NBC Part-IV / EN 1634-1",
+    },
+    {
+      id: "jet-fan-1",
+      label: "Basement Smoke Exhaust Jet Fan (12 ACH)",
+      category: "architecture",
+      kind: "jet-fan",
+      floor: -1,
+      x: 0,
+      y: baseY + floorHeight - 4,
+      z: -10,
+      spec: "250°C 2-Hr Rated Impulse Smoke Exhaust Jet Fan",
+      codeRef: "NBC Part-IV Cl. 3.4.6",
+    },
+    {
+      id: "transformer-hvws-1",
+      label: "Transformer Yard + HVWS Deluge",
+      category: "suppression",
+      kind: "transformer-hvws",
+      floor: 0,
+      x: halfW + 32,
+      y: 0,
+      z: -halfD + 16,
+      spec: "1000 kVA Oil Transformer + Baffled Soak Pit + IS 15325 HVWS Ring",
+      codeRef: "IS 15325 / CEA Regs",
     }
   );
 
@@ -1328,9 +1441,11 @@ export interface HydraulicReading {
   staticLossKg: number;
   frictionLossKg: number;
   residualPressureKg: number;
+  velocityMs: number;
+  overPressure: boolean;
   hydrantOpen: boolean;
   sprinklerOpen: boolean;
-  status: "OK" | "LOW" | "STANDBY" | "ISOLATED";
+  status: "OK" | "LOW" | "HIGH (>7.0)" | "STANDBY" | "ISOLATED";
 }
 
 export function computeFloorHydraulics(
@@ -1354,6 +1469,14 @@ export function computeFloorHydraulics(
       Math.max(0, basePumpPressure - staticLossKg - frictionLossKg).toFixed(2)
     );
     const residual = hydrantOpen ? rawResidual : 0;
+    const overPressure = hydrantOpen && residual > 7.0;
+    const velocityMs = !hydrantOpen
+      ? 0
+      : isFire
+        ? Number((3.4 - f * 0.12).toFixed(2))
+        : mode === "jockey-test"
+          ? 0.45
+          : 0;
 
     readings.push({
       floor: f,
@@ -1361,15 +1484,19 @@ export function computeFloorHydraulics(
       staticLossKg,
       frictionLossKg,
       residualPressureKg: residual,
+      velocityMs,
+      overPressure,
       hydrantOpen,
       sprinklerOpen,
       status: !hydrantOpen
         ? "ISOLATED"
         : mode === "standby"
           ? "STANDBY"
-          : residual >= 3.5
-            ? "OK"
-            : "LOW",
+          : overPressure
+            ? "HIGH (>7.0)"
+            : residual >= 3.5
+              ? "OK"
+              : "LOW",
     });
   }
   return readings;
@@ -1460,6 +1587,63 @@ export interface NocAuditCheck {
   detail: string;
 }
 
+export function autoPopulateFloorSafetyDevices(
+  floors: number,
+  floorHeight: number,
+  width: number,
+  depth: number,
+  isOrdinaryHazard = false
+): SimNode3D[] {
+  const added: SimNode3D[] = [];
+  const halfW = width / 2;
+  const halfD = depth / 2;
+  const stepX = isOrdinaryHazard ? 32 : 42;
+  const stepZ = isOrdinaryHazard ? 28 : 36;
+
+  for (let f = 0; f < floors; f++) {
+    const ceilY = f * floorHeight + floorHeight - 3;
+    let idx = 0;
+    for (let x = -halfW + 22; x <= halfW - 18; x += stepX) {
+      for (let z = -halfD + 18; z <= halfD - 18; z += stepZ) {
+        idx += 1;
+        added.push({
+          id: `auto-spr-f${f}-${idx}-${Date.now()}`,
+          label: `Auto Sprinkler (${isOrdinaryHazard ? "12m² OH" : "21m² LH"} F${f}-${idx})`,
+          category: "sprinkler",
+          kind: "sprinkler-pendent",
+          floor: f,
+          x: Math.round(x),
+          y: ceilY,
+          z: Math.round(z),
+          spec: isOrdinaryHazard
+            ? "IS 15105 Ordinary Hazard (≤12 m²/head, 68°C Red Bulb)"
+            : "IS 15105 Light Hazard (≤21 m²/head, 68°C Red Bulb)",
+          codeRef: "IS 15105:2021",
+        });
+      }
+    }
+
+    // Smoke detectors (IS 2189: 50-80 m2)
+    let dIdx = 0;
+    for (let x = -halfW + 28; x <= halfW - 24; x += 50) {
+      dIdx += 1;
+      added.push({
+        id: `auto-sd-f${f}-${dIdx}-${Date.now()}`,
+        label: `Auto Smoke Detector (IS 2189 F${f}-${dIdx})`,
+        category: "alarm",
+        kind: "smoke-detector",
+        floor: f,
+        x: Math.round(x),
+        y: ceilY,
+        z: 0,
+        spec: "IS 2189 Addressable Optical Smoke Detector (50–80 m² coverage)",
+        codeRef: "IS 2189 / EN 54-7",
+      });
+    }
+  }
+  return added;
+}
+
 export function runNbcComplianceAudit(
   nodes: SimNode3D[],
   pipes: PipeSegment3D[],
@@ -1470,7 +1654,13 @@ export function runNbcComplianceAudit(
   const hasJockey = nodes.some((n) => n.kind === "pump-jockey");
   const hasDiesel = nodes.some((n) => n.kind === "pump-diesel");
   const hasFacp = nodes.some((n) => n.kind === "facp");
+  const hasAnnunc = nodes.some((n) => n.kind === "annunciation-panel");
   const hasFbInlet = nodes.some((n) => n.kind === "fb-inlet");
+  const hasFireDoor = nodes.some((n) => n.kind === "fire-door");
+  const hasHoseDoor = nodes.some((n) => n.kind === "hose-door");
+  const hasPressOrCurtain = nodes.some(
+    (n) => n.kind === "pressurization-fan" || n.kind === "fire-curtain" || n.kind === "jet-fan"
+  );
   const sprinklerCount = nodes.filter((n) => n.category === "sprinkler").length;
   const detectorCount = nodes.filter(
     (n) => n.kind === "smoke-detector" || n.kind === "heat-detector" || n.kind === "beam-detector"
@@ -1480,9 +1670,9 @@ export function runNbcComplianceAudit(
   return [
     {
       id: "ugt",
-      title: "Static Fire Water Storage (UGT/OHT)",
+      title: "2-Compartment Fire Water Storage (UGT/OHT)",
       passed: hasUgt,
-      detail: hasUgt ? "Fire reserve tank present" : "Add UGT / OHT tank",
+      detail: hasUgt ? "NBC Table 7 tank reserve present" : "Add UGT / OHT tank",
     },
     {
       id: "pumps",
@@ -1490,18 +1680,18 @@ export function runNbcComplianceAudit(
       passed: hasMainPump && hasJockey && hasDiesel,
       detail:
         hasMainPump && hasJockey && hasDiesel
-          ? "IS:12469 pump house complete"
+          ? "IS:12469 / IS:15301 pump house complete"
           : "Requires Main, Jockey & Diesel pumps",
     },
     {
       id: "riser",
-      title: "Wet Riser / Hydrant Main (≥ 100mm NB)",
+      title: "Wet Riser / Hydrant Main (≥ 100mm NB, ≤ 5 m/s)",
       passed: hasRiser,
       detail: hasRiser ? "Hydrant riser connected" : "Add ≥100mm hydrant riser",
     },
     {
       id: "sprinklers",
-      title: `Automatic Sprinkler Coverage (${sprinklerCount} heads)`,
+      title: `IS 15105 Sprinkler Coverage (${sprinklerCount} heads)`,
       passed: sprinklerCount >= floors * 2,
       detail:
         sprinklerCount >= floors * 2
@@ -1510,18 +1700,41 @@ export function runNbcComplianceAudit(
     },
     {
       id: "fas",
-      title: `Addressable FACP & Detection (${detectorCount} detectors)`,
+      title: `IS 2189 FACP & Detection (${detectorCount} detectors)`,
       passed: hasFacp && detectorCount >= floors,
       detail:
         hasFacp && detectorCount >= floors
-          ? "IS:2189 detection loop active"
+          ? "Addressable detection loop active"
           : "Needs FACP + detectors per floor",
     },
     {
+      id: "annunc",
+      title: "Guard Room Annunciation Repeater Panel",
+      passed: hasAnnunc,
+      detail: hasAnnunc ? "24×7 Guard Room repeater active" : "Add Annunciation Panel",
+    },
+    {
       id: "fb",
-      title: "Fire Brigade 4-Way Inlet",
+      title: "Fire Brigade 4-Way Inlet & Ring Main",
       passed: hasFbInlet,
-      detail: hasFbInlet ? "External breeching inlet placed" : "Add 4-Way Inlet at gate",
+      detail: hasFbInlet ? "External 4-Way inlet at Gate/Road" : "Add 4-Way Inlet",
+    },
+    {
+      id: "doors",
+      title: "120-Min Fire Doors & Riser Hose Shaft Doors",
+      passed: hasFireDoor && hasHoseDoor,
+      detail:
+        hasFireDoor && hasHoseDoor
+          ? "IS 3614 fire & hose doors installed"
+          : "Add Fire Doors & Hose Doors",
+    },
+    {
+      id: "smoke",
+      title: "Pressurization / Smoke Curtains / Exhaust",
+      passed: hasPressOrCurtain,
+      detail: hasPressOrCurtain
+        ? "Smoke containment / +50 Pa fan active"
+        : "Add Pressurization Fan / Fire Curtain",
     },
   ];
 }

@@ -134,10 +134,60 @@ function createGateAssembly(
   return gate;
 }
 
+function createFireTender(x: number, z: number, mats: MaterialBank): THREE.Group {
+  const truck = new THREE.Group();
+  truck.position.set(x, 0, z);
+
+  // Chassis + Cab + Water Tank Body
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(24, 2.2, 8.5), mats.darkSteel);
+  chassis.position.y = 2.2;
+  truck.add(chassis);
+
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(7.5, 7.2, 8.2), mats.hydrantPipe);
+  cab.position.set(8.0, 6.2, 0);
+  cab.castShadow = true;
+  truck.add(cab);
+
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.2, 7.2), mats.glass);
+  windshield.position.set(11.8, 7.2, 0);
+  truck.add(windshield);
+
+  const tankBody = new THREE.Mesh(new THREE.BoxGeometry(15.5, 6.5, 8.4), mats.cabinetRed);
+  tankBody.position.set(-3.8, 6.0, 0);
+  tankBody.castShadow = true;
+  truck.add(tankBody);
+
+  // Roof Ladder Rack
+  const ladder = new THREE.Mesh(new THREE.BoxGeometry(14, 0.8, 2.4), mats.stainless);
+  ladder.position.set(-3.8, 9.8, 0);
+  truck.add(ladder);
+
+  // Flashing Beacons
+  const beaconRed = new THREE.Mesh(new THREE.SphereGeometry(0.75, 8, 8), mats.ledRed);
+  beaconRed.position.set(8.5, 10.3, -2.5);
+  truck.add(beaconRed);
+  const beaconAmber = new THREE.Mesh(new THREE.SphereGeometry(0.75, 8, 8), mats.ledAmber);
+  beaconAmber.position.set(8.5, 10.3, 2.5);
+  truck.add(beaconAmber);
+
+  // 6 Heavy Wheels
+  const wheelGeo = new THREE.CylinderGeometry(1.8, 1.8, 1.4, 14);
+  for (const wx of [-8.5, -3.5, 8.0]) {
+    for (const wz of [-4.2, 4.2]) {
+      const w = new THREE.Mesh(wheelGeo, mats.darkSteel);
+      w.rotation.x = Math.PI / 2;
+      w.position.set(wx, 1.8, wz);
+      truck.add(w);
+    }
+  }
+  return truck;
+}
+
 export function createSiteEnvironment(
   buildingW: number,
   buildingD: number,
-  mats: MaterialBank
+  mats: MaterialBank,
+  isFireDrill = false
 ): THREE.Group {
   const env = new THREE.Group();
   const plotW = Math.max(420, buildingW + 250);
@@ -265,6 +315,11 @@ export function createSiteEnvironment(
     env.add(createTreeMesh(tx, tz, sc));
   }
 
+  // 7. 3D Fire Tender Truck parked near 4-Way Fire Brigade Inlet during Fire Drill
+  if (isFireDrill) {
+    env.add(createFireTender(-buildingW / 2 - 34, buildingD / 2 - 8, mats));
+  }
+
   return env;
 }
 
@@ -273,7 +328,8 @@ export function createStaircaseAndLiftCore(
   floorHeight: number,
   coreX: number,
   coreZ: number,
-  mats: MaterialBank
+  mats: MaterialBank,
+  liftRecallActive = false
 ): THREE.Group {
   const core = new THREE.Group();
 
@@ -342,14 +398,33 @@ export function createStaircaseAndLiftCore(
     }
   }
 
-  // Lift Cabin positioned at Ground Floor
+  // Lift Cabin: Normal service at mid-floor; Recalled to Ground Floor during Fire Drill
+  const cabinY = liftRecallActive
+    ? 7.5
+    : Math.max(0, Math.floor(floors / 2)) * floorHeight + 7.5;
   const cabin = new THREE.Mesh(
     new THREE.BoxGeometry(10.5, 14, 10.5),
     mats.stainless
   );
-  cabin.position.set(liftX, 7.5, liftZ);
+  cabin.position.set(liftX, cabinY, liftZ);
   cabin.castShadow = true;
   core.add(cabin);
+
+  // Cantilevered Open-Air Refuge Area Balcony (NBC > 24m / 4+ floors)
+  if (floors >= 4) {
+    const refugeY = 2 * floorHeight;
+    const refugeDeck = new THREE.Mesh(
+      new THREE.BoxGeometry(26, 1.4, 12),
+      mats.concrete
+    );
+    refugeDeck.position.set(coreX + 8, refugeY - 0.7, coreZ - 14);
+    core.add(refugeDeck);
+
+    const railMat = mats.ledGreen;
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(26, 0.8, 0.6), railMat);
+    rail.position.set(coreX + 8, refugeY + 4.0, coreZ - 19.6);
+    core.add(rail);
+  }
 
   // Terrace Lift Machine Room (LMR) on top
   const lmr = new THREE.Mesh(
