@@ -289,12 +289,10 @@ export default function Fire3DSimulator() {
     const cam = cameraRef.current;
     const ctrls = controlsRef.current;
     if (!walkMode && cam) {
-      // Place camera at Ground floor entrance eye level looking inside
       const startFloorY = isolateFloor === -1 ? -floorHeight : 0;
       cam.position.set(0, startFloorY + 12, depth / 2 + 28);
       walkEulerRef.current = { yaw: 0, pitch: -0.04 };
       setWalkMode(true);
-      setBuildAction("select");
     } else {
       if (cam && ctrls) {
         const dir = new THREE.Vector3(0, 0, -45).applyEuler(cam.rotation);
@@ -303,6 +301,19 @@ export default function Fire3DSimulator() {
       }
       setWalkMode(false);
     }
+  };
+
+  const jumpWalkToFloor = (targetFloor: number) => {
+    const cam = cameraRef.current;
+    if (!cam) return;
+    const y =
+      targetFloor === -1
+        ? -floorHeight
+        : targetFloor === 99
+          ? floors * floorHeight
+          : targetFloor * floorHeight;
+    cam.position.y = y + 12;
+    setActiveBuildFloor(targetFloor);
   };
 
   const pushUndo = useCallback(() => {
@@ -827,22 +838,25 @@ export default function Fire3DSimulator() {
     const group = dynamicGroupRef.current;
     if (!renderer || !camera || !group) return;
 
-    if (walkModeRef.current) {
-      if (!document.pointerLockElement) {
-        renderer.domElement.requestPointerLock?.();
-      }
+    const st = stateRef.current;
+    const isLocked = Boolean(document.pointerLockElement);
+
+    if (walkModeRef.current && !isLocked && st.buildAction === "select") {
+      renderer.domElement.requestPointerLock?.();
       return;
     }
 
     const rect = renderer.domElement.getBoundingClientRect();
-    const mouse = new THREE.Vector2(
-      ((e.clientX - rect.left) / rect.width) * 2 - 1,
-      -((e.clientY - rect.top) / rect.height) * 2 + 1
-    );
+    const mouse =
+      walkModeRef.current && isLocked
+        ? new THREE.Vector2(0, 0)
+        : new THREE.Vector2(
+            ((e.clientX - rect.left) / rect.width) * 2 - 1,
+            -((e.clientY - rect.top) / rect.height) * 2 + 1
+          );
 
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(mouse, camera);
-    const st = stateRef.current;
 
     if (st.buildAction === "select") {
       const hits = raycaster.intersectObjects(group.children, true);
@@ -1536,7 +1550,79 @@ export default function Fire3DSimulator() {
               {failover.reason}
             </div>
           </div>
+
+          {/* Walk Mode Floor Teleporter Bar */}
+          {walkMode && (
+            <div
+              style={{
+                alignSelf: "flex-start",
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 4,
+                padding: "5px 8px",
+                borderRadius: 8,
+                backgroundColor: "rgba(15, 23, 42, 0.88)",
+                border: "1px solid rgba(56, 189, 248, 0.4)",
+                pointerEvents: "auto",
+              }}
+            >
+              <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "#38bdf8", marginRight: 4 }}>
+                Go to Floor:
+              </span>
+              {[
+                { val: -1, label: "Basement" },
+                ...Array.from({ length: floors }, (_, i) => ({
+                  val: i,
+                  label: i === 0 ? "Ground" : `F${i}`,
+                })),
+                { val: 99, label: "Terrace" },
+              ].map((fl) => (
+                <button
+                  key={fl.val}
+                  type="button"
+                  onClick={() => jumpWalkToFloor(fl.val)}
+                  style={{
+                    padding: "3px 7px",
+                    borderRadius: 5,
+                    border: activeBuildFloor === fl.val ? "1px solid #38bdf8" : "none",
+                    backgroundColor: activeBuildFloor === fl.val ? "#0284c7" : "rgba(255,255,255,0.1)",
+                    color: "#ffffff",
+                    fontSize: "0.7rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  {fl.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
+
+        {/* Center Crosshair in Walk Mode */}
+        {walkMode && (
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              transform: "translate(-50%, -50%)",
+              width: 18,
+              height: 18,
+              pointerEvents: "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#38bdf8",
+              fontSize: "1.1rem",
+              fontWeight: 900,
+              textShadow: "0 0 4px rgba(0,0,0,0.8)",
+            }}
+          >
+            +
+          </div>
+        )}
 
         {/* Bottom HUD */}
         <div
