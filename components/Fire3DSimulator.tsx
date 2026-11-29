@@ -67,6 +67,7 @@ import {
   createEquipmentAssembly,
   createMaterialBank,
   createPipeAssembly,
+  preloadFireModels,
   type MaterialBank,
 } from "@/lib/fire-3d-meshes";
 import {
@@ -766,6 +767,18 @@ export default function Fire3DSimulator() {
   }, [renderMode]);
 
   // Rebuild 3D Building, Pipes, Equipment, Characters & Effects (with full GPU disposal)
+  const [modelsReady, setModelsReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    preloadFireModels().then(() => {
+      if (active) setModelsReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     const group = dynamicGroupRef.current;
     const mats = matsRef.current;
@@ -1032,6 +1045,7 @@ export default function Fire3DSimulator() {
     hydrantValves,
     isFireDrill,
     isolateFloor,
+    modelsReady,
     nodes,
     pipeStartPt,
     pipes,

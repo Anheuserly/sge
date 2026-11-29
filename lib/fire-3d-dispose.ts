@@ -17,6 +17,11 @@ export function disposeObject(
     disposeObject(child, sharedMaterials);
   }
 
+  // Skip disposal for cached GLTF template meshes shared across rebuilds
+  if (obj.userData?.__sharedGlbAsset) {
+    return;
+  }
+
   const mesh = obj as THREE.Mesh;
   if (mesh.geometry && typeof mesh.geometry.dispose === "function") {
     mesh.geometry.dispose();

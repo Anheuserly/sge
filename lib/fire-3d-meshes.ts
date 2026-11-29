@@ -1,5 +1,58 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { CharacterActor3D, PipeSegment3D, PipeSystemType, SimNode3D } from "./fire-3d-data";
+
+const GLB_MODEL_PATHS: Partial<Record<string, { url: string; scale?: number }>> = {
+  "pump-electric": { url: "/models/pump-electric.glb", scale: 1 },
+  "pump-booster": { url: "/models/pump-electric.glb", scale: 0.8 },
+  "pump-diesel": { url: "/models/pump-diesel.glb", scale: 1 },
+  "yard-hydrant": { url: "/models/yard-hydrant.glb", scale: 1 },
+  "sprinkler-pendent": { url: "/models/sprinkler-pendent.glb", scale: 1 },
+  "extinguisher-stand": { url: "/models/extinguisher-stand.glb", scale: 1 },
+};
+
+const glbTemplateCache = new Map<string, THREE.Group>();
+let glbPreloadPromise: Promise<void> | null = null;
+
+/**
+ * Preloads Blender-exported PBR .glb models into an in-memory cache once.
+ * Safe no-op during SSR or if a model fails to load (falls back to procedural meshes).
+ */
+export function preloadFireModels(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (glbPreloadPromise) return glbPreloadPromise;
+
+  const loader = new GLTFLoader();
+  const uniqueUrls = Array.from(
+    new Set(Object.values(GLB_MODEL_PATHS).map((e) => e?.url).filter(Boolean) as string[])
+  );
+
+  glbPreloadPromise = Promise.all(
+    uniqueUrls.map(
+      (url) =>
+        new Promise<void>((resolve) => {
+          loader.load(
+            url,
+            (gltf) => {
+              gltf.scene.traverse((child) => {
+                child.userData.__sharedGlbAsset = true;
+                if ((child as THREE.Mesh).isMesh) {
+                  child.castShadow = true;
+                  child.receiveShadow = true;
+                }
+              });
+              glbTemplateCache.set(url, gltf.scene);
+              resolve();
+            },
+            undefined,
+            () => resolve() // graceful fallback to procedural meshes
+          );
+        })
+    )
+  ).then(() => undefined);
+
+  return glbPreloadPromise;
+}
 
 export interface MaterialBank {
   hydrantPipe: THREE.MeshStandardMaterial;
@@ -215,7 +268,16 @@ export function createEquipmentAssembly(
 
   const kind = node.kind || inferKindFromNode(node);
 
-  switch (kind) {
+  const glbSpec = GLB_MODEL_PATHS[kind];
+  const cachedGlb = glbSpec ? glbTemplateCache.get(glbSpec.url) : undefined;
+  if (cachedGlb) {
+    const model = cachedGlb.clone(true);
+    if (glbSpec?.scale && glbSpec.scale !== 1) {
+      model.scale.setScalar(glbSpec.scale);
+    }
+    group.add(model);
+  } else {
+    switch (kind) {
     case "ugt-tank":
     case "oht-tank": {
       const w = kind === "ugt-tank" ? 26 : 18;
@@ -965,6 +1027,7 @@ export function createEquipmentAssembly(
       group.add(ring);
       break;
     }
+  }
   }
 
   // Highlight ring when selected
