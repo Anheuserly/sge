@@ -1051,6 +1051,34 @@ export const careersContent = {
   contactEmail: "careers@amcmep.in",
   roles: [
     {
+      title: "MEP Engineer & Tender Specialist (Max Age 30)",
+      department: "MEP Engineering & Tendering",
+      location: "New Delhi HQ (Chattarpur Pahadi) / Sites",
+      type: "Full-Time",
+      experience: "5 Years (Max Age: 30 Years)",
+      summary: "Prepare competitive MEP tenders, BOQ costing, technical bids (GeM/PSU/Private), Fire Fighting/Plumbing/Electrical estimation, and coordinate turnkey project execution.",
+      requirements: [
+        "B.Tech / Diploma in Mechanical or Electrical Engineering (Max Age: 30 Years)",
+        "Minimum 5 years of hands-on MEP Estimation, Tendering & BOQ experience",
+        "Strong command over Fire Fighting, Plumbing, Electrical & HVAC costing",
+        "Proficiency in AutoCAD, MS Excel, GeM / e-Procurement portals & NBC 2016",
+      ],
+    },
+    {
+      title: "Accountant (GST, Tally & Project Billing)",
+      department: "Finance, Accounts & Compliance",
+      location: "New Delhi HQ (Chattarpur Pahadi)",
+      type: "Full-Time",
+      experience: "2–5 Years",
+      summary: "Manage day-to-day accounting in Tally Prime, GST/TDS/PF/ESI returns, contractor RA billing, purchase order reconciliation, and bank/vendor ledgers for MEP projects.",
+      requirements: [
+        "B.Com / M.Com with strong proficiency in Tally Prime & MS Excel",
+        "Hands-on experience in GST (GSTR-1/2B/3B), TDS, PF & ESI compliance",
+        "Experience in construction / MEP project billing, PO & RA bill reconciliation",
+        "Strong attention to detail, ledger scrutiny & audit readiness",
+      ],
+    },
+    {
       title: "Senior MEP Project Engineer",
       department: "Engineering & Field Execution",
       location: "Delhi NCR / Pan-India Sites",

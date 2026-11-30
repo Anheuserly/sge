@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { careersContent } from "@/lib/content";
 
 export const metadata = {
@@ -16,9 +17,26 @@ export default function CareersPage() {
         <h1 style={{ fontSize: 'clamp(2.5rem, 4vw, 3.5rem)', fontWeight: 800, marginBottom: '1rem', fontFamily: 'var(--font-heading)', color: 'var(--navy)' }}>
           {careersContent.title}
         </h1>
-        <p style={{ color: '#64748b', fontSize: '1.2rem', maxWidth: '700px', margin: '0 auto', lineHeight: 1.6 }}>
+        <p style={{ color: '#64748b', fontSize: '1.2rem', maxWidth: '700px', margin: '0 auto 1.75rem', lineHeight: 1.6 }}>
           {careersContent.subtitle}
         </p>
+        <Link
+          href="/careers/posters"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            padding: '0.85rem 1.75rem',
+            backgroundColor: 'var(--navy)',
+            color: 'white',
+            borderRadius: '10px',
+            fontWeight: 700,
+            textDecoration: 'none',
+            fontSize: '0.95rem',
+          }}
+        >
+          Open Hiring Poster Studio (Accountant &amp; MEP Tender) &rarr;
+        </Link>
       </div>
 
       {/* Culture Highlights */}
@@ -99,7 +117,7 @@ export default function CareersPage() {
 
       {/* General Application Footer Box */}
       <div style={{ backgroundColor: '#f8fafc', padding: '3.5rem 2.5rem', borderRadius: '20px', border: '1px dashed #cbd5e1', textAlign: 'center' }}>
-        <h3 style={{ fontSize: '1.75rem', color: 'var(--navy)', marginBottom: '0.75rem' }}>Don't See the Exact Role?</h3>
+        <h3 style={{ fontSize: '1.75rem', color: 'var(--navy)', marginBottom: '0.75rem' }}>Don&apos;t See the Exact Role?</h3>
         <p style={{ color: '#64748b', fontSize: '1.1rem', maxWidth: '600px', margin: '0 auto 2rem', lineHeight: 1.6 }}>
           We are always excited to meet exceptional engineers, technicians, and digital operators. Send your CV and a brief note about what you build to our talent team.
         </p>
