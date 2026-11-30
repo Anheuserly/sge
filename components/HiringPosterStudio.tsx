@@ -604,6 +604,7 @@ export default function HiringPosterStudio() {
                     fontWeight: 900,
                     lineHeight: 1.15,
                     letterSpacing: "-0.02em",
+                    color: theme.text,
                   }}
                 >
                   {poster.roleTitle}
