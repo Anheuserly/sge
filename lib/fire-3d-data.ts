@@ -55,7 +55,8 @@ export type EquipmentKind =
   | "foam-tank"
   | "foam-monitor"
   | "kitchen-hood-suppression"
-  | "exit-sign";
+  | "exit-sign"
+  | "custom-glb";
 
 export type SimulationMode =
   | "standby"
@@ -75,6 +76,7 @@ export interface SimNode3D {
   label: string;
   category: EquipmentCategory;
   kind?: EquipmentKind;
+  customModelKey?: string;
   floor: number; // -1 = basement/yard, 0 = ground, 1..N = upper floors, 99 = terrace
   x: number;
   y: number;

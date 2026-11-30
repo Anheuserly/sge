@@ -22,6 +22,7 @@ import {
   ClipboardList,
   Compass,
   Download,
+  Droplets,
   Eye,
   Flame,
   Gauge,
@@ -68,6 +69,7 @@ import {
   createMaterialBank,
   createPipeAssembly,
   preloadFireModels,
+  registerCustomGlbModel,
   type MaterialBank,
 } from "@/lib/fire-3d-meshes";
 import {
@@ -154,6 +156,10 @@ export default function Fire3DSimulator() {
   const sunLightRef = useRef<THREE.DirectionalLight | null>(null);
   const [showPipeFlow, setShowPipeFlow] = useState<boolean>(true);
   const [showCharacters, setShowCharacters] = useState<boolean>(true);
+  const [showCoverage, setShowCoverage] = useState<boolean>(false);
+  const [customGlbItems, setCustomGlbItems] = useState<{ key: string; label: string }[]>([]);
+  const [activeCustomGlbKey, setActiveCustomGlbKey] = useState<string | null>(null);
+  const customGlbInputRef = useRef<HTMLInputElement | null>(null);
   const [soundMuted, setSoundMuted] = useState<boolean>(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [walkMode, setWalkMode] = useState<boolean>(false);
@@ -188,6 +194,8 @@ export default function Fire3DSimulator() {
     floorHeight,
     floors,
     selectedCatalogItem,
+    activeCustomGlbKey,
+    customGlbItems,
     pipeSystem,
     pipeDia,
     pipeStartPt,
@@ -203,6 +211,8 @@ export default function Fire3DSimulator() {
       floorHeight,
       floors,
       selectedCatalogItem,
+      activeCustomGlbKey,
+      customGlbItems,
       pipeSystem,
       pipeDia,
       pipeStartPt,
@@ -216,6 +226,8 @@ export default function Fire3DSimulator() {
     floorHeight,
     floors,
     selectedCatalogItem,
+    activeCustomGlbKey,
+    customGlbItems,
     pipeSystem,
     pipeDia,
     pipeStartPt,
@@ -1025,6 +1037,86 @@ export default function Fire3DSimulator() {
       if (fireInst.instanceColor) fireInst.instanceColor.needsUpdate = true;
       group.add(fireInst);
       fireInstRef.current = { inst: fireInst, items: fireItems };
+
+      // Dynamic Smoke Layer responding to Pressurization / Jet Fans / Fire Dampers
+      const hasSmokeControl = nodes.some(
+        (n) =>
+          (n.kind === "pressurization-fan" || n.kind === "jet-fan" || n.kind === "fire-damper") &&
+          (n.floor === fireFloor || n.floor === 99 || n.floor === -1)
+      );
+      const smokeGeo = new THREE.PlaneGeometry(width * 0.92, depth * 0.92);
+      smokeGeo.rotateX(Math.PI / 2);
+      const smokeMat = new THREE.MeshBasicMaterial({
+        color: hasSmokeControl ? 0x475569 : 0x1e293b,
+        transparent: true,
+        opacity: hasSmokeControl ? 0.22 : 0.48,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const smokeLayer = new THREE.Mesh(smokeGeo, smokeMat);
+      smokeLayer.position.set(0, fy + floorHeight - (hasSmokeControl ? 2.5 : 7.5), 0);
+      group.add(smokeLayer);
+    }
+
+    // 8. Instanced Sprinkler Coverage & Hydrant Hose-Reach Rings
+    if (showCoverage) {
+      const spNodes = nodes.filter(
+        (n) =>
+          (isolateFloor === "all" || n.floor === isolateFloor) &&
+          (n.kind === "sprinkler-pendent" || n.kind === "sprinkler-upright" || n.kind === "curtain-nozzle")
+      );
+      if (spNodes.length > 0) {
+        const spGeo = new THREE.CircleGeometry(8.5, 24);
+        spGeo.rotateX(-Math.PI / 2);
+        const spMat = new THREE.MeshBasicMaterial({
+          color: 0x22c55e,
+          transparent: true,
+          opacity: 0.22,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const spInst = new THREE.InstancedMesh(spGeo, spMat, spNodes.length);
+        const dm = new THREE.Object3D();
+        spNodes.forEach((n, i) => {
+          const fy = n.floor === -1 ? baseY : n.floor * floorHeight;
+          dm.position.set(n.x, fy + 0.55, n.z);
+          dm.rotation.set(0, 0, 0);
+          dm.scale.setScalar(1);
+          dm.updateMatrix();
+          spInst.setMatrixAt(i, dm.matrix);
+        });
+        spInst.instanceMatrix.needsUpdate = true;
+        group.add(spInst);
+      }
+
+      const hyNodes = nodes.filter(
+        (n) =>
+          (isolateFloor === "all" || n.floor === isolateFloor) &&
+          (n.kind === "landing-valve" || n.kind === "yard-hydrant" || n.kind === "hose-door" || n.kind === "foam-monitor")
+      );
+      if (hyNodes.length > 0) {
+        const hyGeo = new THREE.RingGeometry(24, 25.6, 32);
+        hyGeo.rotateX(-Math.PI / 2);
+        const hyMat = new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.35,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const hyInst = new THREE.InstancedMesh(hyGeo, hyMat, hyNodes.length);
+        const dm = new THREE.Object3D();
+        hyNodes.forEach((n, i) => {
+          const fy = n.floor === -1 ? baseY : n.floor * floorHeight;
+          dm.position.set(n.x, fy + 0.65, n.z);
+          dm.rotation.set(0, 0, 0);
+          dm.scale.setScalar(1);
+          dm.updateMatrix();
+          hyInst.setMatrixAt(i, dm.matrix);
+        });
+        hyInst.instanceMatrix.needsUpdate = true;
+        group.add(hyInst);
+      }
     }
 
     if (pipeStartPt) {
@@ -1053,6 +1145,7 @@ export default function Fire3DSimulator() {
     sceneVersion,
     selectedNodeId,
     showCharacters,
+    showCoverage,
     showPipeFlow,
     sprinklerValves,
     width,
@@ -1147,19 +1240,36 @@ export default function Fire3DSimulator() {
 
     if (st.buildAction === "place-equipment") {
       pushUndo();
+      const customMeta = st.activeCustomGlbKey
+        ? st.customGlbItems.find((c) => c.key === st.activeCustomGlbKey)
+        : undefined;
       const item = st.selectedCatalogItem;
-      const newNode: SimNode3D = {
-        id: `custom-${item.kind}-${Date.now()}`,
-        label: item.label,
-        category: item.category,
-        kind: item.kind,
-        floor: st.activeBuildFloor,
-        x: snapX,
-        y: targetY,
-        z: snapZ,
-        spec: item.defaultSpec,
-        codeRef: item.codeRef,
-      };
+      const newNode: SimNode3D = customMeta
+        ? {
+            id: `custom-glb-${Date.now()}`,
+            label: customMeta.label,
+            category: "suppression",
+            kind: "custom-glb",
+            customModelKey: customMeta.key,
+            floor: st.activeBuildFloor,
+            x: snapX,
+            y: targetY,
+            z: snapZ,
+            spec: "User-Imported Custom 3D .GLB Model",
+            codeRef: "Custom BIM / GLB Asset",
+          }
+        : {
+            id: `custom-${item.kind}-${Date.now()}`,
+            label: item.label,
+            category: item.category,
+            kind: item.kind,
+            floor: st.activeBuildFloor,
+            x: snapX,
+            y: targetY,
+            z: snapZ,
+            spec: item.defaultSpec,
+            codeRef: item.codeRef,
+          };
       setNodes((prev) => [...prev, newNode]);
       setSelectedNodeId(newNode.id);
     } else if (st.buildAction === "route-pipe") {
@@ -1382,6 +1492,65 @@ export default function Fire3DSimulator() {
     () => nodes.find((n) => n.id === selectedNodeId) || null,
     [nodes, selectedNodeId]
   );
+
+  // Automated MEP Clash & Clearance Checks
+  const clashChecks = useMemo(() => {
+    const protectedZones = zones.filter(
+      (z) => z.kind === "staircase" || z.kind === "electrical-room"
+    );
+    let shaftPenetrations = 0;
+    for (const p of pipes) {
+      if (p.system === "alarm-loop") continue;
+      const mx = (p.from[0] + p.to[0]) / 2;
+      const mz = (p.from[2] + p.to[2]) / 2;
+      const hitsZone = protectedZones.some(
+        (z) =>
+          Math.abs(mx - z.x) < z.width / 2 && Math.abs(mz - z.z) < z.depth / 2
+      );
+      if (hitsZone) shaftPenetrations++;
+    }
+    const hasDamperOrDoor = nodes.some(
+      (n) => n.kind === "fire-damper" || n.kind === "fire-door"
+    );
+    const hasElectric = nodes.some((n) => n.kind === "pump-electric");
+    const hasDiesel = nodes.some((n) => n.kind === "pump-diesel");
+    const hasJockey = nodes.some((n) => n.kind === "pump-jockey");
+    const spCount = nodes.filter(
+      (n) =>
+        n.kind === "sprinkler-pendent" ||
+        n.kind === "sprinkler-upright" ||
+        n.kind === "curtain-nozzle"
+    ).length;
+
+    return [
+      {
+        id: "clash-shaft",
+        title: "Shaft & Electrical Room Pipe Clearance",
+        passed: shaftPenetrations === 0 || hasDamperOrDoor,
+        detail:
+          shaftPenetrations === 0
+            ? "0 unsealed MEP pipe penetrations across protected cores."
+            : hasDamperOrDoor
+              ? `${shaftPenetrations} pipe crossing(s) protected by Fire Damper / Fire Door.`
+              : `${shaftPenetrations} pipe(s) cross Staircase/Electrical zones without Fire Damper.`,
+      },
+      {
+        id: "clash-pumps",
+        title: "Pump Room Redundancy Triad (NBC Cl. 5.1)",
+        passed: hasElectric && hasDiesel && hasJockey,
+        detail:
+          hasElectric && hasDiesel && hasJockey
+            ? "Main Electric + Standby Diesel + Jockey pump triad verified."
+            : "Missing Main Electric, Diesel Standby, or Jockey pump.",
+      },
+      {
+        id: "clash-sprinkler",
+        title: "Sprinkler & Curtain Head Coverage",
+        passed: spCount >= 4,
+        detail: `${spCount} sprinkler / curtain nozzle(s) active across floor plates.`,
+      },
+    ];
+  }, [nodes, pipes, zones]);
 
   const hydraulics = useMemo(
     () =>
@@ -2492,6 +2661,12 @@ export default function Fire3DSimulator() {
                   </span>
                   <input type="checkbox" checked={showCharacters} onChange={(e) => setShowCharacters(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#38bdf8", flexShrink: 0, cursor: "pointer" }} />
                 </label>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.79rem", fontWeight: 600, color: "#e2e8f0", cursor: "pointer" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <Droplets size={14} color="#22c55e" /> Sprinkler &amp; Hydrant Coverage Rings
+                  </span>
+                  <input type="checkbox" checked={showCoverage} onChange={(e) => setShowCoverage(e.target.checked)} style={{ width: 16, height: 16, accentColor: "#22c55e", flexShrink: 0, cursor: "pointer" }} />
+                </label>
               </div>
             </>
           )}
@@ -2581,17 +2756,81 @@ export default function Fire3DSimulator() {
 
               {buildAction === "place-equipment" && (
                 <div>
-                  <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", marginBottom: 6 }}>
-                    Equipment Catalog ({EQUIPMENT_CATALOG.length} Types)
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                    <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase" }}>
+                      Equipment Catalog ({EQUIPMENT_CATALOG.length} Types)
+                    </span>
+                    <input
+                      ref={customGlbInputRef}
+                      type="file"
+                      accept=".glb,.gltf"
+                      style={{ display: "none" }}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const url = URL.createObjectURL(file);
+                        const key = `custom-glb-${Date.now()}`;
+                        const ok = await registerCustomGlbModel(key, url);
+                        URL.revokeObjectURL(url);
+                        if (ok) {
+                          const label = file.name.replace(/\.(glb|gltf)$/i, "");
+                          setCustomGlbItems((prev) => [...prev, { key, label }]);
+                          setActiveCustomGlbKey(key);
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => customGlbInputRef.current?.click()}
+                      style={{
+                        padding: "3px 8px",
+                        borderRadius: 6,
+                        border: "1px solid rgba(56,189,248,0.45)",
+                        backgroundColor: "rgba(56,189,248,0.14)",
+                        color: "#38bdf8",
+                        fontSize: "0.68rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      + Import .GLB
+                    </button>
                   </div>
+                  {customGlbItems.length > 0 && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 8 }}>
+                      {customGlbItems.map((cg) => (
+                        <button
+                          key={cg.key}
+                          type="button"
+                          onClick={() => setActiveCustomGlbKey(cg.key)}
+                          style={{
+                            padding: "4px 8px",
+                            borderRadius: 6,
+                            border: activeCustomGlbKey === cg.key ? "2px solid #22c55e" : "1px solid rgba(148,163,184,0.25)",
+                            backgroundColor: activeCustomGlbKey === cg.key ? "rgba(34,197,94,0.18)" : "rgba(255,255,255,0.04)",
+                            color: "#f8fafc",
+                            fontSize: "0.7rem",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {cg.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, maxHeight: 240, overflowY: "auto" }}>
                     {EQUIPMENT_CATALOG.map((item) => {
-                      const active = selectedCatalogItem.kind === item.kind;
+                      const active = !activeCustomGlbKey && selectedCatalogItem.kind === item.kind;
                       return (
                         <button
                           key={item.kind}
                           type="button"
-                          onClick={() => setSelectedCatalogItem(item)}
+                          onClick={() => {
+                            setActiveCustomGlbKey(null);
+                            setSelectedCatalogItem(item);
+                          }}
                           style={{
                             padding: "7px 8px",
                             borderRadius: 7,
@@ -2884,6 +3123,43 @@ export default function Fire3DSimulator() {
           {rightTab === "audit-boq" && (
             <>
               <div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                  <span style={{ fontSize: "0.74rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase" }}>
+                    MEP Clash &amp; Clearance Check
+                  </span>
+                  <span style={{ fontSize: "0.75rem", fontWeight: 800, color: clashChecks.every((c) => c.passed) ? "#4ade80" : "#fbbf24" }}>
+                    {clashChecks.filter((c) => c.passed).length} / {clashChecks.length} Clear
+                  </span>
+                </div>
+                <div style={{ display: "grid", gap: 6, marginBottom: 14 }}>
+                  {clashChecks.map((cc) => (
+                    <div
+                      key={cc.id}
+                      style={{
+                        display: "flex",
+                        gap: 8,
+                        alignItems: "flex-start",
+                        padding: "7px 9px",
+                        borderRadius: 7,
+                        backgroundColor: cc.passed ? "rgba(34,197,94,0.06)" : "rgba(251,191,36,0.08)",
+                        border: cc.passed ? "1px solid rgba(34,197,94,0.22)" : "1px solid rgba(251,191,36,0.3)",
+                      }}
+                    >
+                      {cc.passed ? (
+                        <CheckCircle2 size={15} color="#4ade80" style={{ flexShrink: 0, marginTop: 2 }} />
+                      ) : (
+                        <XCircle size={15} color="#fbbf24" style={{ flexShrink: 0, marginTop: 2 }} />
+                      )}
+                      <div>
+                        <div style={{ fontSize: "0.75rem", fontWeight: 700 }}>{cc.title}</div>
+                        <div style={{ fontSize: "0.68rem", color: "#94a3b8" }}>{cc.detail}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ borderTop: "1px solid rgba(148,163,184,0.2)", paddingTop: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                   <span style={{ fontSize: "0.74rem", fontWeight: 800, color: "#94a3b8", textTransform: "uppercase" }}>
                     NBC 2016 Fire NOC Audit

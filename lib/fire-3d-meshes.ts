@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import type { CharacterActor3D, PipeSegment3D, PipeSystemType, SimNode3D } from "./fire-3d-data";
 
 const GLB_MODEL_PATHS: Partial<Record<string, { url: string; scale?: number }>> = {
@@ -45,6 +46,60 @@ const GLB_MODEL_PATHS: Partial<Record<string, { url: string; scale?: number }>> 
 const glbTemplateCache = new Map<string, THREE.Group>();
 let glbPreloadPromise: Promise<void> | null = null;
 
+function createDracoGltfLoader(): GLTFLoader {
+  const loader = new GLTFLoader();
+  const draco = new DRACOLoader();
+  draco.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+  loader.setDRACOLoader(draco);
+  return loader;
+}
+
+/**
+ * Loads and normalizes a user-imported custom .glb/.gltf model (supports Draco compression),
+ * scaling it cleanly to fit FireStudio's scene units and resting its base at y=0.
+ */
+export function registerCustomGlbModel(key: string, objectUrl: string): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  const loader = createDracoGltfLoader();
+  return new Promise<boolean>((resolve) => {
+    loader.load(
+      objectUrl,
+      (gltf) => {
+        const root = gltf.scene;
+        const box = new THREE.Box3().setFromObject(root);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+        const targetSize = 7.5;
+        const scale = targetSize / maxDim;
+        root.scale.multiplyScalar(scale);
+
+        // Recompute bounds after scaling so base sits on y=0 and X/Z are centered
+        const scaledBox = new THREE.Box3().setFromObject(root);
+        const center = new THREE.Vector3();
+        scaledBox.getCenter(center);
+        root.position.x -= center.x;
+        root.position.z -= center.z;
+        root.position.y -= scaledBox.min.y;
+
+        const wrapper = new THREE.Group();
+        wrapper.add(root);
+        wrapper.traverse((child) => {
+          child.userData.__sharedGlbAsset = true;
+          if ((child as THREE.Mesh).isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+        glbTemplateCache.set(key, wrapper);
+        resolve(true);
+      },
+      undefined,
+      () => resolve(false)
+    );
+  });
+}
+
 /**
  * Preloads Blender-exported PBR .glb models into an in-memory cache once.
  * Safe no-op during SSR or if a model fails to load (falls back to procedural meshes).
@@ -53,7 +108,7 @@ export function preloadFireModels(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (glbPreloadPromise) return glbPreloadPromise;
 
-  const loader = new GLTFLoader();
+  const loader = createDracoGltfLoader();
   const uniqueUrls = Array.from(
     new Set(Object.values(GLB_MODEL_PATHS).map((e) => e?.url).filter(Boolean) as string[])
   );
@@ -299,11 +354,12 @@ export function createEquipmentAssembly(
 
   const kind = node.kind || inferKindFromNode(node);
 
+  const customGlb = node.customModelKey ? glbTemplateCache.get(node.customModelKey) : undefined;
   const glbSpec = GLB_MODEL_PATHS[kind];
-  const cachedGlb = glbSpec ? glbTemplateCache.get(glbSpec.url) : undefined;
+  const cachedGlb = customGlb || (glbSpec ? glbTemplateCache.get(glbSpec.url) : undefined);
   if (cachedGlb) {
     const model = cachedGlb.clone(true);
-    if (glbSpec?.scale && glbSpec.scale !== 1) {
+    if (!customGlb && glbSpec?.scale && glbSpec.scale !== 1) {
       model.scale.setScalar(glbSpec.scale);
     }
     group.add(model);
