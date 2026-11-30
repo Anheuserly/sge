@@ -100,6 +100,14 @@ export function registerCustomGlbModel(key: string, objectUrl: string): Promise<
   });
 }
 
+export function getCachedGlbTemplate(kind: string): { group: THREE.Group; scale: number } | undefined {
+  const spec = GLB_MODEL_PATHS[kind];
+  if (!spec) return undefined;
+  const tpl = glbTemplateCache.get(spec.url);
+  if (!tpl) return undefined;
+  return { group: tpl, scale: spec.scale ?? 1 };
+}
+
 /**
  * Preloads Blender-exported PBR .glb models into an in-memory cache once.
  * Safe no-op during SSR or if a model fails to load (falls back to procedural meshes).

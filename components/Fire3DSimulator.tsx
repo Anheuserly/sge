@@ -1,26 +1,33 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from "three-mesh-bvh";
+import * as Tooltip from "@radix-ui/react-tooltip";
+import { AnimatePresence } from "framer-motion";
 import { jsPDF } from "jspdf";
+import { useFireStudioUiStore } from "@/store/useFireStudioUiStore";
+import { HudTopBar, type NavMode } from "@/components/firestudio/HudTopBar";
+import { HudStatus, HudModeHint, type StatusTone } from "@/components/firestudio/HudStatus";
+import { HudBottomDock, floorLabel, type CameraPresetId } from "@/components/firestudio/HudBottomDock";
+import { HudMinimap, MINIMAP } from "@/components/firestudio/HudMinimap";
+import { HudInspector } from "@/components/firestudio/HudInspector";
+import { CommandPalette } from "@/components/firestudio/CommandPalette";
+import { HelpModal } from "@/components/firestudio/HelpModal";
+import { hudStyles } from "@/components/firestudio/HudPrimitives";
 import {
   Activity,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  Bell,
   BookOpen,
-  Box,
   Building2,
-  Camera,
   CheckCircle2,
   ClipboardList,
-  Compass,
   Download,
   Droplets,
   Eye,
@@ -28,18 +35,9 @@ import {
   Gauge,
   Hammer,
   Hand,
-  HelpCircle,
-  Maximize2,
-  Minimize2,
-  PanelRightClose,
-  PanelRightOpen,
-  Plus,
   Search,
-  Trash2,
   Undo2,
   Users,
-  Volume2,
-  VolumeX,
   XCircle,
   ZapOff,
   ZoomIn,
@@ -68,6 +66,7 @@ import {
   createEquipmentAssembly,
   createMaterialBank,
   createPipeAssembly,
+  getCachedGlbTemplate,
   preloadFireModels,
   registerCustomGlbModel,
   type MaterialBank,
@@ -91,6 +90,13 @@ type RenderMode = "realistic" | "night" | "blueprint";
 
 const PIPE_DIAMETERS = [25, 32, 50, 65, 80, 100, 150, 200];
 
+// Enable BVH-accelerated raycasting for fast equipment picking & snapping
+if (typeof THREE.BufferGeometry !== "undefined") {
+  THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+  THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
+  THREE.Mesh.prototype.raycast = acceleratedRaycast;
+}
+
 export default function Fire3DSimulator() {
   const mountRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -103,8 +109,21 @@ export default function Fire3DSimulator() {
   const [webglError, setWebglError] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [sceneVersion, setSceneVersion] = useState<number>(0);
-  const [showStudioDrawer, setShowStudioDrawer] = useState<boolean>(true);
-  const [showHelpModal, setShowHelpModal] = useState<boolean>(false);
+  const {
+    drawerOpen: showStudioDrawer,
+    helpOpen: showHelpModal,
+    paletteOpen,
+    cinematicFx,
+    setDrawerOpen: setShowStudioDrawer,
+    toggleDrawer,
+    setHelpOpen: setShowHelpModal,
+    toggleHelp,
+    setPaletteOpen,
+    togglePalette,
+    setCinematicFx,
+  } = useFireStudioUiStore();
+  const [viewportWidth, setViewportWidth] = useState<number>(1200);
+  const [isMobileLayout, setIsMobileLayout] = useState<boolean>(false);
   const perfElRef = useRef<HTMLSpanElement | null>(null);
   const minimapDotRef = useRef<HTMLDivElement | null>(null);
 
@@ -580,7 +599,10 @@ export default function Fire3DSimulator() {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      setViewportWidth(w);
+      setIsMobileLayout(window.innerWidth < 1024);
     };
+    handleResize();
     window.addEventListener("resize", handleResize);
     const resizeObs =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(handleResize) : null;
@@ -678,6 +700,10 @@ export default function Fire3DSimulator() {
         if (keys.has("KeyA") || keys.has("ArrowLeft")) camera.position.addScaledVector(right, -speed);
         if (keys.has("KeyE") || keys.has("Space")) camera.position.y += speed * 0.7;
         if (keys.has("KeyQ") || keys.has("ShiftLeft") || keys.has("ShiftRight")) camera.position.y -= speed * 0.7;
+        const minWalkY = -stateRef.current.floorHeight + 6;
+        if (camera.position.y < minWalkY) camera.position.y = minWalkY;
+        camera.position.x = Math.max(-340, Math.min(340, camera.position.x));
+        camera.position.z = Math.max(-340, Math.min(340, camera.position.z));
       } else {
         controls.update();
       }
@@ -701,10 +727,14 @@ export default function Fire3DSimulator() {
       }
 
       if (minimapDotRef.current) {
-        const nx = Math.max(4, Math.min(96, 50 + (camera.position.x / 280) * 44));
-        const nz = Math.max(4, Math.min(76, 40 + (camera.position.z / 220) * 34));
-        minimapDotRef.current.style.left = `${nx}px`;
-        minimapDotRef.current.style.top = `${nz}px`;
+        const pos = MINIMAP.toPx(camera.position.x, camera.position.z);
+        camera.getWorldDirection(camDirVecRef.current);
+        const headingDeg = Math.round(
+          ((Math.atan2(camDirVecRef.current.x, -camDirVecRef.current.z) * 180) / Math.PI + 360) % 360
+        );
+        minimapDotRef.current.style.left = `${pos.left}px`;
+        minimapDotRef.current.style.top = `${pos.top}px`;
+        minimapDotRef.current.style.transform = `rotate(${headingDeg}deg)`;
       }
 
       if (renderer) {
@@ -945,10 +975,40 @@ export default function Fire3DSimulator() {
       flowInstRef.current = { inst: flowInst, items: flowItems };
     }
 
-    // 5. Equipment Assemblies + Instanced Sprinkler Spray Droplets (1 draw call!)
+    // 5. Equipment Assemblies (Instanced for repeated static .glb types) + Spray Droplets
+    const INSTANCED_GLB_KINDS = new Set([
+      "sprinkler-pendent",
+      "sprinkler-upright",
+      "curtain-nozzle",
+      "smoke-detector",
+      "heat-detector",
+      "exit-sign",
+      "pa-speaker",
+      "mcp",
+    ]);
+    const instancedBuckets = new Map<string, SimNode3D[]>();
     const sprayItems: { origin: THREE.Vector3; phase: number }[] = [];
     for (const n of nodes) {
       if (isolateFloor !== "all" && n.floor !== isolateFloor) continue;
+
+      if (activeSprinklerFlow && n.category === "sprinkler" && n.floor === fireFloor) {
+        for (let d = 0; d < 8; d++) {
+          sprayItems.push({ origin: new THREE.Vector3(n.x, n.y - 2, n.z), phase: d / 8 });
+        }
+      }
+
+      const kindKey = n.kind || "";
+      if (
+        n.id !== selectedNodeId &&
+        !n.customModelKey &&
+        INSTANCED_GLB_KINDS.has(kindKey) &&
+        getCachedGlbTemplate(kindKey)
+      ) {
+        const list = instancedBuckets.get(kindKey);
+        if (list) list.push(n);
+        else instancedBuckets.set(kindKey, [n]);
+        continue;
+      }
 
       let valveOpen = true;
       if (n.id.startsWith("bv-hyd-f")) {
@@ -970,12 +1030,40 @@ export default function Fire3DSimulator() {
         isOpen: valveOpen,
       });
       group.add(eq);
+    }
 
-      if (activeSprinklerFlow && n.category === "sprinkler" && n.floor === fireFloor) {
-        for (let d = 0; d < 8; d++) {
-          sprayItems.push({ origin: new THREE.Vector3(n.x, n.y - 2, n.z), phase: d / 8 });
+    // Build InstancedMesh batches for repeated static .glb equipment
+    const nodeMat4 = new THREE.Matrix4();
+    const partMat4 = new THREE.Matrix4();
+    const finalMat4 = new THREE.Matrix4();
+    const nodeDummy = new THREE.Object3D();
+    for (const [kindKey, bucket] of instancedBuckets.entries()) {
+      const tpl = getCachedGlbTemplate(kindKey);
+      if (!tpl || bucket.length === 0) continue;
+      tpl.group.updateMatrixWorld(true);
+      const nodeIds = bucket.map((b) => b.id);
+      tpl.group.traverse((child) => {
+        const mesh = child as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.geometry) return;
+        const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, bucket.length);
+        inst.userData.__sharedGlbAsset = true;
+        inst.userData.instanceNodeIds = nodeIds;
+        inst.castShadow = true;
+        inst.receiveShadow = true;
+        partMat4.copy(mesh.matrixWorld);
+        for (let i = 0; i < bucket.length; i++) {
+          const b = bucket[i];
+          nodeDummy.position.set(b.x, b.y, b.z);
+          nodeDummy.rotation.set(0, b.rotationY || 0, 0);
+          nodeDummy.scale.setScalar(tpl.scale);
+          nodeDummy.updateMatrix();
+          nodeMat4.copy(nodeDummy.matrix);
+          finalMat4.multiplyMatrices(nodeMat4, partMat4);
+          inst.setMatrixAt(i, finalMat4);
         }
-      }
+        inst.instanceMatrix.needsUpdate = true;
+        group.add(inst);
+      });
     }
     if (sprayItems.length > 0) {
       const dropGeo = new THREE.SphereGeometry(0.55, 6, 6);
@@ -1182,6 +1270,16 @@ export default function Fire3DSimulator() {
     if (st.buildAction === "select") {
       const hits = raycaster.intersectObjects(group.children, true);
       for (const hit of hits) {
+        if (
+          hit.instanceId !== undefined &&
+          Array.isArray(hit.object.userData?.instanceNodeIds)
+        ) {
+          const instId = hit.object.userData.instanceNodeIds[hit.instanceId];
+          if (typeof instId === "string") {
+            setSelectedNodeId(instId);
+            return;
+          }
+        }
         let obj: THREE.Object3D | null = hit.object;
         while (obj) {
           if (obj.userData?.nodeId) {
@@ -1449,12 +1547,115 @@ export default function Fire3DSimulator() {
     URL.revokeObjectURL(url);
   };
 
-  const handleDeleteSelected = () => {
+  const handleDeleteSelected = useCallback(() => {
     if (!selectedNodeId) return;
     pushUndo();
     setNodes((prev) => prev.filter((n) => n.id !== selectedNodeId));
     setSelectedNodeId(null);
-  };
+  }, [pushUndo, selectedNodeId]);
+
+  const handleRotateSelected = useCallback(() => {
+    if (!selectedNodeId) return;
+    pushUndo();
+    setNodes((prev) =>
+      prev.map((n) =>
+        n.id === selectedNodeId ? { ...n, rotationY: ((n.rotationY || 0) + Math.PI / 2) % (Math.PI * 2) } : n
+      )
+    );
+  }, [pushUndo, selectedNodeId]);
+
+  const handleFocusSelected = useCallback(() => {
+    const cam = cameraRef.current;
+    const ctrls = controlsRef.current;
+    const node = nodes.find((n) => n.id === selectedNodeId);
+    if (!cam || !ctrls || !node) return;
+    if (walkMode) setWalkMode(false);
+    ctrls.target.set(node.x, node.y + 4, node.z);
+    cam.position.set(node.x + 36, node.y + 24, node.z + 36);
+    ctrls.update();
+  }, [nodes, selectedNodeId, walkMode]);
+
+  const handleMinimapNavigate = useCallback(
+    (wx: number, wz: number) => {
+      const cam = cameraRef.current;
+      const ctrls = controlsRef.current;
+      if (!cam || !ctrls) return;
+      if (walkMode) {
+        cam.position.x = wx;
+        cam.position.z = wz;
+      } else {
+        const offset = new THREE.Vector3().subVectors(cam.position, ctrls.target);
+        ctrls.target.set(wx, ctrls.target.y, wz);
+        cam.position.copy(ctrls.target).add(offset);
+        ctrls.update();
+      }
+    },
+    [walkMode]
+  );
+
+  const handleNavMode = useCallback(
+    (mode: NavMode) => {
+      if (mode === "walk") {
+        if (!walkMode) toggleWalkMode();
+      } else {
+        if (walkMode) toggleWalkMode();
+        setHandPanMode(mode === "hand");
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [walkMode]
+  );
+
+  // Global keyboard shortcuts (Cmd+K, ?, \, O/H/V, 1-4, R/F/Del)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        togglePalette();
+        return;
+      }
+      if (inInput) return;
+      if (e.key === "?") {
+        e.preventDefault();
+        toggleHelp();
+      } else if (e.key === "\\") {
+        e.preventDefault();
+        toggleDrawer();
+      } else if (e.key === "Escape") {
+        if (paletteOpen) setPaletteOpen(false);
+        else if (showHelpModal) setShowHelpModal(false);
+      } else if (!walkModeRef.current) {
+        const k = e.key.toLowerCase();
+        if (k === "o") handleNavMode("orbit");
+        else if (k === "h") handleNavMode("hand");
+        else if (k === "v") handleNavMode("walk");
+        else if (e.key === "1") setCameraPreset("iso");
+        else if (e.key === "2") setCameraPreset("pumproom");
+        else if (e.key === "3") setCameraPreset("terrace");
+        else if (e.key === "4") setCameraPreset("front");
+        else if (k === "r" && selectedNodeId) handleRotateSelected();
+        else if (k === "f" && selectedNodeId) handleFocusSelected();
+        else if ((e.key === "Delete" || e.key === "Backspace") && selectedNodeId) handleDeleteSelected();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [
+    handleDeleteSelected,
+    handleFocusSelected,
+    handleNavMode,
+    handleRotateSelected,
+    paletteOpen,
+    selectedNodeId,
+    setPaletteOpen,
+    setShowHelpModal,
+    showHelpModal,
+    toggleDrawer,
+    toggleHelp,
+    togglePalette,
+  ]);
 
   const addCustomRoom = (kind: BuildingZone3D["kind"], label: string, color: string) => {
     pushUndo();
@@ -1634,15 +1835,39 @@ export default function Fire3DSimulator() {
     Object.values(hydrantValves).filter((v) => v === false).length +
     Object.values(sprinklerValves).filter((v) => v === false).length;
 
+  const statusTone: StatusTone = isFireDrill
+    ? "alarm"
+    : closedValveCount > 0
+      ? "warn"
+      : "ok";
+
+  const statusTitle = isFireDrill
+    ? `ZONE-${String(fireFloor + 1).padStart(2, "0")} (${
+        fireFloor === 0 ? "Ground" : `Floor ${fireFloor}`
+      }) ${
+        !fireFloorSprinklerOpen
+          ? "• SPRINKLER VALVE CLOSED!"
+          : failover.activePump === "none"
+            ? "• GRAVITY OHT ONLY"
+            : "• FLOW SWITCH + ALARM ACTIVE"
+      }`
+    : closedValveCount > 0
+      ? `SUPERVISORY TAMPER: ${closedValveCount} Valve(s) CLOSED`
+      : `FACP NORMAL • ${failover.label}`;
+
+  const navMode: NavMode = walkMode ? "walk" : handPanMode ? "hand" : "orbit";
+
   return (
+    <Tooltip.Provider delayDuration={200}>
     <div
       style={{
+        position: "relative",
         display: "grid",
-        gridTemplateColumns: showStudioDrawer ? "minmax(0, 1fr) 375px" : "minmax(0, 1fr) 0px",
+        gridTemplateColumns: showStudioDrawer && !isMobileLayout ? "minmax(0, 1fr) 340px" : "minmax(0, 1fr) 0px",
         width: "100vw",
         height: "100dvh",
         overflow: "hidden",
-        backgroundColor: "#0b1120",
+        backgroundColor: "#070b14",
         color: "#f8fafc",
       }}
     >
@@ -1693,723 +1918,181 @@ export default function Fire3DSimulator() {
           </div>
         )}
 
-        {/* Top HUD + FACP Banner stacked cleanly in one flex-column */}
-        <div
-          style={{
-            position: "absolute",
-            top: 12,
-            left: 12,
-            right: 12,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "stretch",
-            gap: 8,
-            pointerEvents: "none",
+        {/* Zone 1: Single-Row 44px Top Command Bar */}
+        <HudTopBar
+          presets={BUILDING_PRESETS}
+          presetId={presetId}
+          showCustomOption={presetId === "custom-site"}
+          onLoadPreset={(id) => {
+            const found = BUILDING_PRESETS.find((p) => p.id === id);
+            if (found) loadPreset(found);
           }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              pointerEvents: "none",
-            }}
-          >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: 6,
-              padding: "6px 10px",
-              borderRadius: 10,
-              backgroundColor: "rgba(15, 23, 42, 0.88)",
-              border: "1px solid rgba(148, 163, 184, 0.22)",
-              backdropFilter: "blur(10px)",
-              pointerEvents: "auto",
-            }}
-          >
-            <Link
-              href="/tools"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 5,
-                padding: "5px 9px",
-                borderRadius: 6,
-                backgroundColor: "rgba(255,255,255,0.08)",
-                color: "#e2e8f0",
-                fontSize: "0.75rem",
-                fontWeight: 700,
-                textDecoration: "none",
-              }}
-            >
-              <ArrowLeft size={14} /> Tools
-            </Link>
+          onBlankSite={resetEmptyCustomSite}
+          navMode={navMode}
+          onNavMode={handleNavMode}
+          renderMode={renderMode}
+          onRenderMode={(rm) => {
+            setRenderMode(rm);
+            if (rm === "blueprint") setXrayWalls(true);
+          }}
+          soundMuted={soundMuted}
+          onToggleSound={() => setSoundMuted((m) => !m)}
+          cinematicFx={cinematicFx}
+          onToggleCinematicFx={() => setCinematicFx(!cinematicFx)}
+          onExportGlb={handleExportGlb}
+          onExportPng={handleSnapshotPng}
+          onExportPdf={handleExportNocPdf}
+          onExportCsv={handleExportBoqCsv}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={toggleFullscreen}
+          onOpenPalette={() => setPaletteOpen(true)}
+          onToggleHelp={toggleHelp}
+          drawerOpen={showStudioDrawer}
+          onToggleDrawer={toggleDrawer}
+          viewportWidth={viewportWidth}
+        />
 
-            <select
-              value={presetId}
-              onChange={(e) => {
-                const found = BUILDING_PRESETS.find((p) => p.id === e.target.value);
-                if (found) loadPreset(found);
-              }}
-              style={{
-                padding: "5px 8px",
-                borderRadius: 6,
-                backgroundColor: "#1e293b",
-                color: "#f8fafc",
-                border: "1px solid rgba(148,163,184,0.3)",
-                fontSize: "0.78rem",
-                fontWeight: 700,
-              }}
-            >
-              {BUILDING_PRESETS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-              {presetId === "custom-site" && (
-                <option value="custom-site">Custom Built Site</option>
-              )}
-            </select>
+        {/* Zone 2: Compact FACP Status Chip + Monospace Telemetry */}
+        <HudStatus
+          tone={statusTone}
+          title={statusTitle}
+          detail={failover.reason}
+          compassRef={compassElRef}
+          perfRef={perfElRef}
+        />
 
-            <button
-              type="button"
-              onClick={resetEmptyCustomSite}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "5px 9px",
-                borderRadius: 6,
-                border: "1px solid rgba(56,189,248,0.4)",
-                backgroundColor: "rgba(14,165,233,0.16)",
-                color: "#bae6fd",
-                fontSize: "0.75rem",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              <Plus size={13} /> Blank Site
-            </button>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: 5,
-              padding: "6px 8px",
-              borderRadius: 10,
-              backgroundColor: "rgba(15, 23, 42, 0.88)",
-              border: "1px solid rgba(148, 163, 184, 0.22)",
-              backdropFilter: "blur(10px)",
-              pointerEvents: "auto",
-            }}
-          >
-            {/* 3 Render Modes */}
-            {(
-              [
-                { id: "realistic", label: "Realistic" },
-                { id: "night", label: "Night" },
-                { id: "blueprint", label: "Blueprint" },
-              ] as const
-            ).map((rm) => (
-              <button
-                key={rm.id}
-                type="button"
-                onClick={() => {
-                  setRenderMode(rm.id);
-                  if (rm.id === "blueprint") setXrayWalls(true);
-                }}
-                style={{
-                  padding: "4px 8px",
-                  borderRadius: 6,
-                  border: renderMode === rm.id ? "1px solid #38bdf8" : "none",
-                  backgroundColor: renderMode === rm.id ? "#0369a1" : "rgba(255,255,255,0.08)",
-                  color: "#ffffff",
-                  fontSize: "0.71rem",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                {rm.label}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              onClick={() => {
-                if (walkMode) setWalkMode(false);
-                setHandPanMode((p) => !p);
-              }}
-              title="Hand Pan Mode (Drag left/right/forward/back instead of rotating)"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "4px 8px",
-                borderRadius: 6,
-                border: handPanMode && !walkMode ? "1px solid #fbbf24" : "none",
-                backgroundColor:
-                  handPanMode && !walkMode ? "#b45309" : "rgba(255,255,255,0.1)",
-                color: "#ffffff",
-                fontSize: "0.71rem",
-                fontWeight: 800,
-                cursor: "pointer",
-              }}
-            >
-              <Hand size={13} /> {handPanMode ? "Hand ON" : "Hand"}
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleWalkMode}
-              title="Toggle First-Person Walkthrough (Mouse Look + WASD)"
-              style={{
-                padding: "4px 9px",
-                borderRadius: 6,
-                border: walkMode ? "1px solid #38bdf8" : "none",
-                backgroundColor: walkMode ? "#0284c7" : "rgba(255,255,255,0.12)",
-                color: "#ffffff",
-                fontSize: "0.72rem",
-                fontWeight: 800,
-                cursor: "pointer",
-              }}
-            >
-              {walkMode ? "Exit Walk" : "Walk (WASD)"}
-            </button>
-
-            {(
-              [
-                { id: "iso", label: "3D Iso" },
-                { id: "pumproom", label: "Pump Room" },
-                { id: "terrace", label: "Terrace" },
-                { id: "front", label: "Elevation" },
-              ] as const
-            ).map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => {
-                  if (walkMode) setWalkMode(false);
-                  setCameraPreset(v.id);
-                }}
-                style={{
-                  padding: "4px 8px",
-                  borderRadius: 6,
-                  border: "none",
-                  backgroundColor: "rgba(255,255,255,0.08)",
-                  color: "#e2e8f0",
-                  fontSize: "0.72rem",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                {v.label}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              onClick={() => setSoundMuted((m) => !m)}
-              title={soundMuted ? "Unmute Sound Effects" : "Mute Sound Effects"}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "4px 8px",
-                borderRadius: 6,
-                border: "none",
-                backgroundColor: soundMuted ? "rgba(239,68,68,0.22)" : "rgba(34,197,94,0.2)",
-                color: soundMuted ? "#fca5a5" : "#86efac",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              {soundMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
-              {soundMuted ? "Muted" : "SFX"}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportGlb}
-              title="Download 3D Model File (.glb)"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "4px 8px",
-                borderRadius: 6,
-                border: "none",
-                backgroundColor: "#0f766e",
-                color: "#fff",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              <Box size={13} /> .GLB
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSnapshotPng}
-              title="Download 3D Snapshot PNG"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "4px 8px",
-                borderRadius: 6,
-                border: "none",
-                backgroundColor: "#2563eb",
-                color: "#fff",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              <Camera size={13} /> PNG
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              title="Toggle Fullscreen"
-              style={{
-                display: "inline-flex",
-                padding: 5,
-                borderRadius: 6,
-                border: "none",
-                backgroundColor: "rgba(255,255,255,0.08)",
-                color: "#e2e8f0",
-                cursor: "pointer",
-              }}
-            >
-              {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowHelpModal((v) => !v)}
-              title="Keyboard Shortcuts & Controls (?)"
-              aria-label="Keyboard Shortcuts and Controls"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "4px 7px",
-                borderRadius: 6,
-                border: showHelpModal ? "1px solid #38bdf8" : "1px solid rgba(148,163,184,0.22)",
-                backgroundColor: showHelpModal ? "rgba(56,189,248,0.2)" : "rgba(255,255,255,0.08)",
-                color: "#e2e8f0",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              <HelpCircle size={14} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowStudioDrawer((v) => !v)}
-              title={showStudioDrawer ? "Hide Studio Panel" : "Open Studio Panel"}
-              aria-label={showStudioDrawer ? "Hide Studio Panel" : "Open Studio Panel"}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "4px 8px",
-                borderRadius: 6,
-                border: "1px solid rgba(148,163,184,0.25)",
-                backgroundColor: showStudioDrawer ? "rgba(255,255,255,0.08)" : "rgba(56,189,248,0.22)",
-                color: showStudioDrawer ? "#e2e8f0" : "#38bdf8",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              {showStudioDrawer ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
-              <span>{showStudioDrawer ? "Hide" : "Studio"}</span>
-            </button>
-          </div>
-          </div>
-
-          {/* Status Row: FACP Banner (Left) + Live Direction Compass (Right) */}
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "flex-start",
-              justifyContent: "space-between",
-              gap: 8,
-              pointerEvents: "none",
-            }}
-          >
-            {/* Live Addressable FACP & Annunciation Status Banner */}
-            <div
-              style={{
-                padding: "7px 12px",
-                borderRadius: 9,
-                backgroundColor: isFireDrill
-                  ? "rgba(153, 27, 27, 0.92)"
-                  : closedValveCount > 0
-                    ? "rgba(146, 64, 14, 0.9)"
-                    : "rgba(15, 23, 42, 0.84)",
-                border: `1px solid ${
-                  isFireDrill
-                    ? "#f87171"
-                    : closedValveCount > 0
-                      ? "#fbbf24"
-                      : "rgba(148,163,184,0.22)"
-                }`,
-                fontSize: "0.74rem",
-                color: "#f8fafc",
-                maxWidth: "100%",
-                pointerEvents: "none",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800 }}>
-                <Bell size={13} color={isFireDrill ? "#fde047" : "#38bdf8"} />
-                {isFireDrill
-                  ? `FACP & ANNUNCIATION: ZONE-${String(fireFloor + 1).padStart(2, "0")} (${
-                      fireFloor === 0 ? "Ground" : `Floor ${fireFloor}`
-                    }) ${
-                      !fireFloorSprinklerOpen
-                        ? "• SPRINKLER VALVE CLOSED!"
-                        : failover.activePump === "none"
-                          ? "• NO PUMP PRESSURE (GRAVITY OHT ONLY)"
-                          : "• FLOW SWITCH + ALARM VALVE ACTIVE"
-                    }`
-                  : closedValveCount > 0
-                    ? `SUPERVISORY TAMPER: ${closedValveCount} Floor Butterfly Valve(s) CLOSED`
-                    : `FACP NORMAL • ${failover.label}`}
-              </div>
-              <div style={{ fontSize: "0.69rem", color: "#e2e8f0", marginTop: 2 }}>
-                {failover.reason}
-              </div>
-            </div>
-
-            {/* Live Direction Compass, Elevation & Performance HUD */}
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "6px 11px",
-                borderRadius: 9,
-                backgroundColor: "rgba(15, 23, 42, 0.86)",
-                border: "1px solid rgba(56, 189, 248, 0.35)",
-                backdropFilter: "blur(8px)",
-                fontSize: "0.74rem",
-                fontWeight: 800,
-                color: "#38bdf8",
-                whiteSpace: "nowrap",
-                pointerEvents: "none",
-              }}
-            >
-              <Compass size={14} />
-              <span ref={compassElRef}>NW 315° • Ground</span>
-              <span style={{ color: "#475569" }}>|</span>
-              <span ref={perfElRef} style={{ color: "#94a3b8", fontSize: "0.69rem" }}>
-                -- FPS
-              </span>
-            </div>
-          </div>
-
-          {/* Walk Mode Floor Teleporter Bar */}
-          {walkMode && (
-            <div
-              style={{
-                alignSelf: "flex-start",
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: 4,
-                padding: "5px 8px",
-                borderRadius: 8,
-                backgroundColor: "rgba(15, 23, 42, 0.88)",
-                border: "1px solid rgba(56, 189, 248, 0.4)",
-                pointerEvents: "auto",
-              }}
-            >
-              <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "#38bdf8", marginRight: 4 }}>
-                Go to Floor:
-              </span>
-              {[
-                { val: -1, label: "Basement" },
-                ...Array.from({ length: floors }, (_, i) => ({
-                  val: i,
-                  label: i === 0 ? "Ground" : `F${i}`,
-                })),
-                { val: 99, label: "Terrace" },
-              ].map((fl) => (
-                <button
-                  key={fl.val}
-                  type="button"
-                  onClick={() => jumpWalkToFloor(fl.val)}
-                  style={{
-                    padding: "3px 7px",
-                    borderRadius: 5,
-                    border: activeBuildFloor === fl.val ? "1px solid #38bdf8" : "none",
-                    backgroundColor: activeBuildFloor === fl.val ? "#0284c7" : "rgba(255,255,255,0.1)",
-                    color: "#ffffff",
-                    fontSize: "0.7rem",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                  }}
-                >
-                  {fl.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Contextual Mode Hint (only shown when Walk or Build placement is active) */}
+        {walkMode ? (
+          <HudModeHint title={isPointerLocked ? "Walk Active:" : "Click 3D view to look •"}>
+            W A S D Move • E/Space Up • Q/Shift Down • Esc Unlock
+          </HudModeHint>
+        ) : buildAction === "place-equipment" ? (
+          <HudModeHint title="Place Mode:">
+            Click {floorLabel(activeBuildFloor)} to place {selectedCatalogItem.shortLabel}
+          </HudModeHint>
+        ) : buildAction === "route-pipe" ? (
+          <HudModeHint title="Route Pipe:">
+            {pipeStartPt ? "Click End Point" : `Click Start Point on ${floorLabel(activeBuildFloor)}`}
+          </HudModeHint>
+        ) : null}
 
         {/* Center Crosshair in Walk Mode */}
-        {walkMode && (
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              transform: "translate(-50%, -50%)",
-              width: 18,
-              height: 18,
-              pointerEvents: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#38bdf8",
-              fontSize: "1.1rem",
-              fontWeight: 900,
-              textShadow: "0 0 4px rgba(0,0,0,0.8)",
-            }}
-          >
-            +
-          </div>
-        )}
+        {walkMode && <div className={hudStyles.crosshair} aria-hidden />}
 
-        {/* Bottom HUD */}
-        <div
-          style={{
-            position: "absolute",
-            bottom: 12,
-            left: 56,
-            right: 12,
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            gap: 10,
-            pointerEvents: "none",
+        {/* Zone 3: Floating Bottom-Center Camera, Floor Isolator & Layer Dock */}
+        <HudBottomDock
+          floors={floors}
+          isolateFloor={isolateFloor}
+          walkMode={walkMode}
+          onFloorSelect={(f) => {
+            if (walkMode && typeof f === "number") jumpWalkToFloor(f);
+            else setIsolateFloor(f);
           }}
-        >
-          <div
-            style={{
-              padding: "8px 12px",
-              borderRadius: 9,
-              backgroundColor: "rgba(15, 23, 42, 0.86)",
-              border: "1px solid rgba(148, 163, 184, 0.22)",
-              fontSize: "0.75rem",
-              color: "#cbd5e1",
-              pointerEvents: "auto",
-            }}
-          >
-            {walkMode ? (
-              <span>
-                <strong style={{ color: "#38bdf8" }}>
-                  {isPointerLocked ? "Walkthrough Active:" : "Click 3D view to look around •"}
-                </strong>{" "}
-                <strong>W A S D</strong> Move &bull; <strong>E / Space</strong> Up &bull;{" "}
-                <strong>Q / Shift</strong> Down &bull; <strong>Esc</strong> Unlock Mouse
-              </span>
-            ) : buildAction === "place-equipment" ? (
-              <span>
-                <strong style={{ color: "#38bdf8" }}>Place Mode:</strong> Click Floor{" "}
-                {activeBuildFloor === -1 ? "Basement" : activeBuildFloor === 99 ? "Terrace" : activeBuildFloor} to place{" "}
-                <strong>{selectedCatalogItem.shortLabel}</strong>
-              </span>
-            ) : buildAction === "route-pipe" ? (
-              <span>
-                <strong style={{ color: "#22d3ee" }}>Pipe Routing:</strong>{" "}
-                {pipeStartPt ? "Click End Point" : "Click Start Point on active floor"}
-              </span>
-            ) : (
-              <span>
-                <strong>Drag</strong> Orbit &bull; <strong>Scroll</strong> Zoom &bull; <strong>Click Valve</strong> to Open/Close &bull; <strong>Click Equipment</strong> to Inspect
-              </span>
-            )}
-          </div>
+          onCameraPreset={(id: CameraPresetId) => {
+            if (walkMode) setWalkMode(false);
+            setCameraPreset(id);
+          }}
+          xray={xrayWalls}
+          onXray={setXrayWalls}
+          flow={showPipeFlow}
+          onFlow={setShowPipeFlow}
+          coverage={showCoverage}
+          onCoverage={setShowCoverage}
+          staff={showCharacters}
+          onStaff={setShowCharacters}
+          compact={viewportWidth < 740}
+          showLabels={viewportWidth >= 900}
+        />
 
+        {/* Floating Equipment Inspector with Rotate / Focus / Delete */}
+        <AnimatePresence>
           {selectedNode && (
-            <div
-              style={{
-                maxWidth: 360,
-                padding: "10px 12px",
-                borderRadius: 10,
-                backgroundColor: "rgba(15, 23, 42, 0.94)",
-                border: "1px solid rgba(56, 189, 248, 0.45)",
-                pointerEvents: "auto",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <strong style={{ fontSize: "0.84rem", color: "#38bdf8" }}>{selectedNode.label}</strong>
-                <button
-                  type="button"
-                  onClick={handleDeleteSelected}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 3,
-                    padding: "3px 7px",
-                    borderRadius: 5,
-                    border: "none",
-                    backgroundColor: "rgba(239,68,68,0.2)",
-                    color: "#fca5a5",
-                    fontSize: "0.7rem",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                  }}
-                >
-                  <Trash2 size={12} /> Remove
-                </button>
-              </div>
-              <p style={{ margin: "4px 0 3px", fontSize: "0.75rem", color: "#e2e8f0" }}>
-                {selectedNode.spec}
-              </p>
-              <div style={{ fontSize: "0.7rem", color: "#94a3b8", fontWeight: 700 }}>
-                {selectedNode.codeRef} &bull; Floor:{" "}
-                {selectedNode.floor === -1 ? "Basement" : selectedNode.floor === 99 ? "Terrace" : selectedNode.floor}
-              </div>
-            </div>
+            <HudInspector
+              key={selectedNode.id}
+              label={selectedNode.label}
+              spec={selectedNode.spec}
+              codeRef={selectedNode.codeRef}
+              floor={selectedNode.floor}
+              rotationDeg={Math.round(((selectedNode.rotationY || 0) * 180) / Math.PI) % 360}
+              onRotate={handleRotateSelected}
+              onFocus={handleFocusSelected}
+              onDelete={handleDeleteSelected}
+              onClose={() => setSelectedNodeId(null)}
+            />
           )}
-        </div>
+        </AnimatePresence>
 
-        {/* Live 2D Top-Down Minimap */}
-        <div
-          aria-label="Live 2D Top-Down Minimap"
-          style={{
-            position: "absolute",
-            bottom: 56,
-            right: 14,
-            width: 100,
-            height: 80,
-            borderRadius: 8,
-            backgroundColor: "rgba(15, 23, 42, 0.85)",
-            border: "1px solid rgba(148, 163, 184, 0.3)",
-            pointerEvents: "none",
-            overflow: "hidden",
-            zIndex: 15,
+        {/* Zone 4: Interactive 2D Top-Down Minimap with FOV Cone */}
+        <HudMinimap
+          width={width}
+          depth={depth}
+          zones={zones}
+          dotRef={minimapDotRef}
+          onNavigate={handleMinimapNavigate}
+        />
+
+        {/* Cmd+K Command Palette */}
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          presets={BUILDING_PRESETS}
+          floors={floors}
+          catalog={EQUIPMENT_CATALOG}
+          onSelectPreset={(id) => {
+            const found = BUILDING_PRESETS.find((p) => p.id === id);
+            if (found) loadPreset(found);
           }}
-        >
-          {/* Building footprint outline */}
-          <div
-            style={{
-              position: "absolute",
-              left: 16,
-              top: 14,
-              right: 16,
-              bottom: 14,
-              border: "1px dashed rgba(148, 163, 184, 0.45)",
-              borderRadius: 3,
-            }}
-          />
-          <span style={{ position: "absolute", top: 2, left: "50%", transform: "translateX(-50%)", fontSize: "0.55rem", fontWeight: 800, color: "#94a3b8" }}>N</span>
-          <span style={{ position: "absolute", bottom: 2, left: "50%", transform: "translateX(-50%)", fontSize: "0.55rem", fontWeight: 800, color: "#64748b" }}>S</span>
-          <span style={{ position: "absolute", left: 4, top: "50%", transform: "translateY(-50%)", fontSize: "0.55rem", fontWeight: 800, color: "#64748b" }}>W</span>
-          <span style={{ position: "absolute", right: 4, top: "50%", transform: "translateY(-50%)", fontSize: "0.55rem", fontWeight: 800, color: "#64748b" }}>E</span>
-          {/* Live camera dot */}
-          <div
-            ref={minimapDotRef}
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
-              backgroundColor: "#38bdf8",
-              border: "1.5px solid #fff",
-              transform: "translate(-50%, -50%)",
-              boxShadow: "0 0 6px #38bdf8",
-            }}
-          />
-        </div>
+          onSelectCamera={(id) => {
+            if (walkMode) setWalkMode(false);
+            setCameraPreset(id);
+          }}
+          onSelectFloor={(f) => {
+            if (walkMode && typeof f === "number") jumpWalkToFloor(f);
+            else setIsolateFloor(f);
+          }}
+          onSelectEquipment={(item) => {
+            setActiveCustomGlbKey(null);
+            setSelectedCatalogItem(item);
+            setBuildAction("place-equipment");
+            setRightTab("build");
+            setShowStudioDrawer(true);
+          }}
+          onToggleDrill={() => {
+            if (isFireDrill) {
+              setSimMode("standby");
+            } else {
+              setSimMode("fire-electric");
+            }
+          }}
+          onToggleCoverage={() => setShowCoverage((c) => !c)}
+        />
 
-        {/* Keyboard Shortcuts & Controls Help Modal */}
-        {showHelpModal && (
-          <div
-            onClick={() => setShowHelpModal(false)}
-            style={{
-              position: "absolute",
-              inset: 0,
-              zIndex: 40,
-              backgroundColor: "rgba(2, 6, 23, 0.72)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: 16,
-            }}
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                width: "100%",
-                maxWidth: 440,
-                backgroundColor: "#0f172a",
-                border: "1px solid rgba(56, 189, 248, 0.4)",
-                borderRadius: 12,
-                padding: "18px 20px",
-                color: "#f8fafc",
-                boxShadow: "0 20px 40px rgba(0,0,0,0.6)",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                <strong style={{ fontSize: "0.95rem", color: "#38bdf8" }}>FireStudio Controls & Shortcuts</strong>
-                <button
-                  type="button"
-                  onClick={() => setShowHelpModal(false)}
-                  style={{
-                    background: "rgba(255,255,255,0.08)",
-                    border: "none",
-                    color: "#cbd5e1",
-                    borderRadius: 6,
-                    padding: "4px 8px",
-                    fontSize: "0.75rem",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                  }}
-                >
-                  Close
-                </button>
-              </div>
-              <div style={{ display: "grid", gap: 8, fontSize: "0.78rem", color: "#cbd5e1" }}>
-                <div><strong style={{ color: "#f8fafc" }}>Orbit Mode:</strong> Drag to Orbit &bull; Scroll to Zoom &bull; Right-Drag / Hand Tool to Pan</div>
-                <div><strong style={{ color: "#f8fafc" }}>Walk Mode:</strong> Click 3D View to Lock Mouse &bull; <kbd>W A S D</kbd> Move &bull; <kbd>E</kbd>/<kbd>Space</kbd> Up &bull; <kbd>Q</kbd>/<kbd>Shift</kbd> Down &bull; <kbd>Esc</kbd> Unlock</div>
-                <div><strong style={{ color: "#f8fafc" }}>Inspect & Operate:</strong> Click any Valve to Open/Close &bull; Click Equipment to Inspect Spec &amp; NBC Code</div>
-                <div><strong style={{ color: "#f8fafc" }}>Build Studio:</strong> Select Floor &rarr; Place Equipment or Route Pipes directly onto 3D slabs</div>
-                <div><strong style={{ color: "#f8fafc" }}>Presets &amp; Export:</strong> Use top-left Camera Presets, Cutaway X-Ray, and <code>.GLB</code> / <code>PNG</code> export</div>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* '?' Keyboard Shortcuts & Controls Help Modal */}
+        <HelpModal open={showHelpModal} onClose={() => setShowHelpModal(false)} />
       </div>
 
-      {/* Right Control Studio Drawer */}
+      {showStudioDrawer && isMobileLayout && (
+        <div
+          className={hudStyles.drawerBackdrop}
+          onClick={() => setShowStudioDrawer(false)}
+          aria-hidden
+        />
+      )}
+
+      {/* Right Control Studio Drawer (340px docked on desktop, slide-over on < 1024px) */}
       <aside
         style={{
           display: showStudioDrawer ? "flex" : "none",
           flexDirection: "column",
           height: "100%",
+          width: isMobileLayout ? "min(340px, 92vw)" : "340px",
+          position: isMobileLayout ? "fixed" : "relative",
+          top: isMobileLayout ? 0 : undefined,
+          right: isMobileLayout ? 0 : undefined,
+          zIndex: isMobileLayout ? 70 : undefined,
           backgroundColor: "#0f172a",
           borderLeft: "1px solid rgba(148, 163, 184, 0.2)",
+          boxShadow: isMobileLayout ? "-12px 0 32px rgba(2, 6, 23, 0.65)" : undefined,
           overflow: "hidden",
         }}
       >
@@ -3397,5 +3080,6 @@ export default function Fire3DSimulator() {
         </div>
       </aside>
     </div>
+    </Tooltip.Provider>
   );
 }
