@@ -1,0 +1,227 @@
+# =============================================================================
+# SGE FireStudio — UI/UX, HUD Redesign & Advanced Architecture Upgrade Prompt
+# =============================================================================
+# Target App: https://www.sge.org.in/tools/firestudio (/tools/firestudio)
+# Primary File: components/Fire3DSimulator.tsx (~3,400+ lines)
+# Purpose: Complete visual, HUD, UX, package, and 3D performance overhaul
+#          from a crowded inline-styled prototype into a clean BIM/CAD Studio.
+# =============================================================================
+
+metadata:
+  name: "firestudio-ui-ux-hud-redesign"
+  version: "2.0.0"
+  stack:
+    framework: "Next.js 16.1.6 (App Router) + React 19.2.3"
+    engine_3d: "Three.js ^0.187.0 (WebGL2 + GLTFLoader + DRACOLoader + RoomEnvironment)"
+    icons: "lucide-react ^1.73.0"
+    export: "jspdf ^4.2.1, html2canvas ^1.4.1, GLTFExporter"
+  target_audience:
+    - "Fire & Life-Safety Engineers (NBC 2016 Part-IV / IS / NFPA)"
+    - "MEP Consultants & BIM Coordinators"
+    - "Architects & Clients reviewing 3D walkthroughs"
+
+# =============================================================================
+# 1. HONEST VISUAL & CODEBASE AUDIT (CURRENT STATE)
+# =============================================================================
+audit_summary:
+  critical_hud_and_ux_defects:
+    - id: "HUD-01"
+      severity: "critical"
+      issue: "Top-left HUD pileup & wrapping"
+      detail: >
+        On standard split-screen viewports (~527px canvas width with 375px drawer),
+        the top-left toolbar wraps into 4 stacked rows (Tools/Preset box, 3-row
+        pill bar, FACP banner, and Compass/FPS pill), obscuring the top ~45% of
+        the 3D building.
+    - id: "HUD-02"
+      severity: "high"
+      issue: "Excessive pill color noise"
+      detail: >
+        Too many saturated competing button colors (teal .GLB, blue PNG, green
+        SFX, cyan active states) in the top bar distract from the 3D scene.
+    - id: "HUD-03"
+      severity: "high"
+      issue: "Bottom hint bar & 2D minimap crowding"
+      detail: >
+        The bottom-left instruction bar wraps to 2 lines and crowds the 100x80
+        2D minimap on narrower screens; the static hint text wastes permanent
+        screen real estate when a '?' modal already exists.
+    - id: "HUD-04"
+      severity: "high"
+      issue: "Monolithic component (~3,400 lines) with inline styles"
+      detail: >
+        Fire3DSimulator.tsx mixes WebGL lifecycle, physics/walkthrough math,
+        hydraulic calculations, clash checks, PDF/CSV export, and 1,500+ lines of
+        inline-styled JSX in one file, making UI iteration slow and error-prone.
+    - id: "HUD-05"
+      severity: "medium"
+      issue: "Non-responsive fixed 375px right drawer"
+      detail: >
+        The 375px right drawer squeezes the 3D viewport on 900-1100px laptops
+        and lacks a slide-over / bottom-sheet mobile/tablet layout.
+    - id: "PERF-01"
+      severity: "medium"
+      issue: "1,500+ draw calls from un-instanced repeated .glb equipment"
+      detail: >
+        Identical repeated .glb items (sprinkler heads, smoke detectors, landing
+        valves, extinguishers) are cloned per node instead of batched or
+        instanced, keeping draw calls around ~1,520.
+
+# =============================================================================
+# 2. RECOMMENDED NPM PACKAGES TO INSTALL
+# =============================================================================
+recommended_packages:
+  state_and_ui:
+    - package: "zustand"
+      purpose: "Decouple simulation, build, camera, and HUD state from React re-renders; enables 60fps imperative reads without stale refs."
+    - package: "cmdk"
+      purpose: "Cmd+K / Ctrl+K Command Palette to jump to any Floor, Camera Preset, Equipment Catalog item, or NBC Code clause in <1s."
+    - package: "@radix-ui/react-tooltip"
+      purpose: "Accessible instant tooltips for compact icon-only HUD controls (eliminates verbose text labels in toolbars)."
+    - package: "@radix-ui/react-dropdown-menu"
+      purpose: "Clean dropdown menus for Export (.GLB / PNG / BOQ PDF / CSV) and Render Modes (Realistic / Night / Blueprint), cutting toolbar width by 60%."
+    - package: "framer-motion"
+      purpose: "Smooth slide/fade transitions for the collapsible Studio Drawer, floating Inspector card, and Help/Command modals."
+  threejs_and_geometry:
+    - package: "three-mesh-bvh"
+      purpose: "10x faster raycasting for Build-mode snapping and accurate Walk-mode collision against staircases, walls, and basement ramps."
+    - package: "postprocessing"
+      purpose: "Lightweight EffectComposer with selective Bloom (fire/LEDs/strobes) and crisp Selection Outline instead of flat ground rings."
+  install_command: >
+    npm install zustand cmdk @radix-ui/react-tooltip @radix-ui/react-dropdown-menu framer-motion three-mesh-bvh postprocessing
+
+# =============================================================================
+# 3. TARGET DESIGN SYSTEM (PRO BIM/CAD DARK STUDIO)
+# =============================================================================
+design_system:
+  aesthetic: "Precision BIM/CAD Dark Glass Studio (inspired by Blender 5, Spline, & Autodesk Forma)"
+  palette:
+    canvas_bg: "#070b14"
+    surface_glass: "rgba(11, 17, 32, 0.78)"
+    surface_elevated: "rgba(15, 23, 42, 0.92)"
+    border_subtle: "rgba(148, 163, 184, 0.16)"
+    border_active: "rgba(56, 189, 248, 0.55)"
+    text_primary: "#f8fafc"
+    text_secondary: "#94a3b8"
+    accent_primary: "#38bdf8"   # Interactive selection & active tool ONLY
+    status_ok: "#22c55e"        # Pressurized / Passed
+    status_warn: "#f59e0b"      # Jockey / Caution
+    status_alarm: "#ef4444"     # Fire Drill / Clash
+  typography:
+    ui_font: "Inter, system-ui, sans-serif"
+    telemetry_mono: "JetBrains Mono / ui-monospace (tabular-nums for FPS, pressure, angles)"
+  rules:
+    - "Use at most 1 primary accent color (#38bdf8) in toolbars; remove rainbow button backgrounds."
+    - "Every HUD overlay must use backdrop-filter: blur(12px) and 1px subtle border."
+    - "Never let top-bar controls wrap onto multiple rows; overflow actions go into a clean dropdown."
+
+# =============================================================================
+# 4. NEW 4-ZONE NON-OVERLAPPING HUD LAYOUT
+# =============================================================================
+hud_layout_redesign:
+  zone_1_top_command_bar:
+    position: "top: 12px, left: 12px, right: 12px (inside 3D viewport)"
+    height: "44px fixed (single row, flex-nowrap, justify-between)"
+    left_group:
+      - "Back to Tools icon button"
+      - "Building Preset Selector (compact dropdown)"
+      - "+ Blank Site (icon + short label)"
+    center_group:
+      - "Segmented Navigation Mode Pill: [Orbit | Hand | Walk]"
+      - "Cmd+K Search trigger pill ('Search... ⌘K')"
+    right_group:
+      - "Render Mode Dropdown (Realistic / Night / Blueprint)"
+      - "Audio Mute/Unmute icon button"
+      - "Export Dropdown (.GLB / PNG / BOQ PDF)"
+      - "Fullscreen & ? Help icon buttons"
+      - "Studio Drawer Toggle (PanelRightClose/Open)"
+
+  zone_2_top_left_telemetry_pill:
+    position: "top: 64px, left: 12px (below command bar, compact max-width: 340px)"
+    content:
+      - "Single-line status chip: [● FACP NORMAL • 6.2 kg/cm²] (expands on click for zone detail)"
+      - "Inline telemetry badge: [NW 319° • Floor 0 • 60 FPS • 420 draws]"
+
+  zone_3_bottom_center_dock:
+    position: "bottom: 14px, left: 50%, transform: translateX(-50%)"
+    style: "Floating macOS-style glass dock (height: 42px)"
+    items:
+      - "Camera Presets: [Iso | Pump | Terrace | Elevation]"
+      - "Divider"
+      - "Floor Isolator Pill: [All Floors ▾]"
+      - "Quick Visual Toggles (icon + tooltip): [X-Ray] [Flow] [Coverage] [Staff]"
+
+  zone_4_bottom_right_minimap_and_inspector:
+    minimap:
+      position: "bottom: 14px, right: 14px (120x92px)"
+      enhancements:
+        - "Show building footprint + pump room/staircase zone rectangles"
+        - "Clickable floor-jump or camera-cone indicator showing look direction"
+    floating_inspector:
+      position: "bottom: 68px, left: 14px (only visible when an equipment node is selected)"
+      actions:
+        - "Equipment name, NBC code ref, Floor badge"
+        - "Quick buttons: [Rotate 90°] [Toggle Valve/State] [Focus Camera] [Delete]"
+
+  zone_5_responsive_studio_drawer:
+    desktop_width: "340px (collapsible to 0px)"
+    tablet_mobile_behavior: "Slide-over overlay drawer (< 1024px) so 3D canvas always keeps >= 100% width"
+    tabs:
+      - "Simulate (Presets, Drill Controls, Pump Triad)"
+      - "Build (Floor Picker, + Import .GLB, Searchable Equipment Catalog, Pipe Router)"
+      - "Hydraulics (Live Pressure/Velocity/Friction Loss gauges & Valve Matrix)"
+      - "Audit & BOQ (MEP Clash Check + NBC 2016 Audit + Live BOQ Export)"
+      - "Codes (Searchable NBC/IS/NFPA & BMS Cause-and-Effect)"
+
+# =============================================================================
+# 5. MODULAR CODEBASE REFACTOR PLAN
+# =============================================================================
+architecture_refactor:
+  goal: "Split 3,400-line Fire3DSimulator.tsx into clean, maintainable modules"
+  target_structure:
+    - "store/useFireStudioStore.ts — Zustand store (nodes, pipes, zones, simMode, HUD toggles, undo stack)"
+    - "components/firestudio/FireViewport3D.tsx — Pure Three.js canvas, RoomEnvironment, BVH raycaster, Postprocessing"
+    - "components/firestudio/HudTopBar.tsx — Zone 1 slim 44px command bar + Export/Render dropdowns"
+    - "components/firestudio/HudBottomDock.tsx — Zone 3 floating camera & floor-isolator dock"
+    - "components/firestudio/HudMinimap.tsx — Zone 4 interactive 2D minimap with FOV cone"
+    - "components/firestudio/StudioDrawer.tsx — Zone 5 responsive right drawer + 5 sub-panels"
+    - "components/firestudio/CommandPalette.tsx — Cmd+K quick launcher (cmdk)"
+    - "components/firestudio/HelpModal.tsx — '?' keyboard shortcuts & onboarding overlay"
+
+# =============================================================================
+# 6. 3D VISUAL & PERFORMANCE TARGETS
+# =============================================================================
+threejs_visual_and_perf_targets:
+  - "Reduce steady-state draw calls from ~1,520 to < 450 by instancing repeated .glb geometries (sprinklers, detectors, landing valves)."
+  - "Add three-mesh-bvh for instant raycast snapping and true stair/wall collision in Walk (WASD) mode."
+  - "Add selective Bloom + Outline pass via postprocessing for fire flames, FACP LEDs, and selected equipment."
+  - "Add Rotate 90° and Move/Nudge gizmo controls on selected equipment in Build mode."
+
+# =============================================================================
+# 7. EXECUTABLE AI IMPLEMENTATION PROMPT
+# =============================================================================
+execution_prompt: |
+  You are upgrading SGE FireStudio (Next.js App Router + Three.js) using this YAML spec.
+  Execute in 4 clean phases, verifying `npx tsc --noEmit`, `npx eslint`, and live browser rendering after each phase:
+
+  PHASE 1 — Packages & Store:
+  - Install: zustand, cmdk, @radix-ui/react-tooltip, @radix-ui/react-dropdown-menu, framer-motion, three-mesh-bvh, postprocessing.
+  - Create `store/useFireStudioStore.ts` holding building preset, nodes, pipes, zones, undoStack, simulation state, and HUD toggles.
+
+  PHASE 2 — 4-Zone Glassmorphic HUD & Responsive Studio Drawer:
+  - Replace the stacked top-left inline toolbars with `HudTopBar.tsx` (single 44px non-wrapping row with Radix dropdowns for Render Mode and Export).
+  - Add `HudBottomDock.tsx` (floating bottom-center camera presets, floor isolator, X-Ray/Flow/Coverage/Staff icon toggles with Radix tooltips).
+  - Replace the static bottom hint bar with `CommandPalette.tsx` (`Cmd+K`) and keep `?` Help Modal for controls.
+  - Make `StudioDrawer.tsx` 340px collapsible on desktop and a slide-over overlay on viewports < 1024px.
+
+  PHASE 3 — 3D Viewport & Interactive Upgrades:
+  - Integrate `three-mesh-bvh` for fast snapping and Walk-mode stair/wall collision.
+  - Add Rotate 90° and Focus Camera actions in the floating equipment inspector.
+  - Instance repeated .glb equipment (sprinklers, smoke detectors, exit signs) to drop draw calls below 450.
+
+  PHASE 4 — QA & Verification:
+  - Run `npx tsc --noEmit` and `npx eslint`.
+  - Verify on `http://localhost:3000/tools/firestudio` at both desktop (1440x900) and compact (900x746) viewports:
+    * 0 console/page/network errors
+    * Top command bar stays 1 single row with zero overlap over the 3D building
+    * Draw calls < 450 and steady 60 FPS
