@@ -286,7 +286,7 @@ export function HudTopBar(props: HudTopBarProps) {
         <HudButton
           label={drawerOpen ? "Hide studio panel" : "Open studio panel"}
           shortcut="\\"
-          active={!drawerOpen}
+          active={drawerOpen}
           iconOnly={!medium}
           onClick={onToggleDrawer}
         >

@@ -603,6 +603,9 @@ export default function Fire3DSimulator() {
       setIsMobileLayout(window.innerWidth < 1024);
     };
     handleResize();
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setShowStudioDrawer(false);
+    }
     window.addEventListener("resize", handleResize);
     const resizeObs =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(handleResize) : null;
@@ -1616,6 +1619,18 @@ export default function Fire3DSimulator() {
         togglePalette();
         return;
       }
+      if (e.key === "Escape") {
+        if (paletteOpen) {
+          e.preventDefault();
+          setPaletteOpen(false);
+          return;
+        }
+        if (showHelpModal) {
+          e.preventDefault();
+          setShowHelpModal(false);
+          return;
+        }
+      }
       if (inInput) return;
       if (e.key === "?") {
         e.preventDefault();
@@ -1623,9 +1638,6 @@ export default function Fire3DSimulator() {
       } else if (e.key === "\\") {
         e.preventDefault();
         toggleDrawer();
-      } else if (e.key === "Escape") {
-        if (paletteOpen) setPaletteOpen(false);
-        else if (showHelpModal) setShowHelpModal(false);
       } else if (!walkModeRef.current) {
         const k = e.key.toLowerCase();
         if (k === "o") handleNavMode("orbit");
@@ -2096,6 +2108,38 @@ export default function Fire3DSimulator() {
           overflow: "hidden",
         }}
       >
+        {isMobileLayout && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "8px 12px",
+              borderBottom: "1px solid rgba(148, 163, 184, 0.2)",
+              backgroundColor: "#020617",
+            }}
+          >
+            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase" }}>
+              FireStudio Panel
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowStudioDrawer(false)}
+              style={{
+                padding: "4px 10px",
+                borderRadius: 6,
+                border: "1px solid rgba(148,163,184,0.25)",
+                backgroundColor: "rgba(255,255,255,0.08)",
+                color: "#f8fafc",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              Close
+            </button>
+          </div>
+        )}
         <div
           style={{
             display: "grid",
