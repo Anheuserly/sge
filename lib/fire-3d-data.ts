@@ -56,6 +56,7 @@ export type EquipmentKind =
   | "foam-monitor"
   | "kitchen-hood-suppression"
   | "exit-sign"
+  | "y-strainer"
   | "custom-glb";
 
 export type SimulationMode =
@@ -536,6 +537,16 @@ export const EQUIPMENT_CATALOG: EquipmentCatalogItem[] = [
     mountType: "wall",
     defaultSpec: "3-Hr Battery-Backed LED Photoluminescent Exit Sign + Twin Floods",
     codeRef: "NBC Part-IV Cl. 4.10",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "y-strainer",
+    label: "Y-Strainer (Suction / Deluge Line)",
+    shortLabel: "Y-Strainer",
+    category: "hydrant",
+    mountType: "floor",
+    defaultSpec: "150mm Flanged Cast-Iron / SS304 Mesh Y-Strainer with Blowdown Plug (PN16)",
+    codeRef: "IS 15325 / IS 3844 / NFPA 20",
     unitLabel: "Nos",
   },
 ];

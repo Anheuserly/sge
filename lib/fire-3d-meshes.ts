@@ -41,6 +41,7 @@ const GLB_MODEL_PATHS: Partial<Record<string, { url: string; scale?: number }>> 
   "foam-monitor": { url: "/models/foam-monitor.glb", scale: 1 },
   "kitchen-hood-suppression": { url: "/models/kitchen-hood-suppression.glb", scale: 1 },
   "exit-sign": { url: "/models/exit-sign.glb", scale: 1 },
+  "y-strainer": { url: "/models/y-strainer.glb", scale: 1 },
 };
 
 const glbTemplateCache = new Map<string, THREE.Group>();
