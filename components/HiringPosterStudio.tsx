@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { company } from "@/lib/content";
 
-type TemplateId = "mep-tender" | "accountant";
+type TemplateId = "mep-tender" | "accountant" | "site-engineer" | "autocad-3dsmax" | "all-four";
 type ThemeId = "navy-crimson" | "executive-gold" | "clean-light";
 
 interface PosterData {
@@ -82,6 +82,71 @@ const POSTER_PRESETS: Record<TemplateId, PosterData> = {
       "MEP Project RA Billing, Purchase Order & Sub-Contractor Bill Verification",
       "Client Invoicing, Payment Follow-ups & Monthly MIS Reporting",
       "Strong Command over MS Excel, E-Way Bill & E-Invoicing Portals",
+    ],
+    phones: `${company.phones[0]} / ${company.phones[1]}`,
+    email: company.email,
+    website: "www.sge.org.in",
+    address: company.address,
+  },
+  "site-engineer": {
+    templateId: "site-engineer",
+    badgeText: "WE ARE HIRING • SITE OPERATIONS",
+    roleTitle: "Site Engineer (MEP & Fire Fighting)",
+    department: "Project Execution & Field Commissioning",
+    experience: "2–5 Years Experience",
+    maxAge: "Immediate Joining",
+    qualification: "B.Tech / Diploma (Mechanical / Electrical)",
+    salary: "Competitive + Site Conveyance",
+    location: "Delhi NCR / Project Sites",
+    highlights: [
+      "Supervise Fire Hydrant, Sprinkler, Pump Room, Plumbing & Electrical Works",
+      "Execute Layout Marking, Pipe Routing & Equipment Installation per Drawings",
+      "Conduct Hydro-Testing, Flushing, Pressure Checks & Commissioning",
+      "Coordinate Site Labour, Sub-Contractors & Daily Progress Reports (DPR)",
+      "Ensure NBC 2016 Part-IV, IS Codes & Site Safety Compliance",
+    ],
+    phones: `${company.phones[0]} / ${company.phones[1]}`,
+    email: company.email,
+    website: "www.sge.org.in",
+    address: company.address,
+  },
+  "autocad-3dsmax": {
+    templateId: "autocad-3dsmax",
+    badgeText: "WE ARE HIRING • DESIGN & 3D STUDIO",
+    roleTitle: "AutoCAD Draftsman & 3D Designer",
+    department: "CAD Drafting & 3ds Max Visualization",
+    experience: "2–5 Years Experience",
+    maxAge: "AutoCAD + 3ds Max",
+    qualification: "Diploma / Certification in CAD & 3D Visualization",
+    salary: "Best in Industry (Skill-Based)",
+    location: "New Delhi HQ (Chattarpur Pahadi)",
+    highlights: [
+      "Prepare 2D MEP Shop Drawings, Sections & As-Built Layouts in AutoCAD",
+      "Build Detailed 3D Architectural & MEP Models in AutoCAD & 3ds Max",
+      "Create Photorealistic Renders, Lighting & Materials (V-Ray / Corona)",
+      "Coordinate Fire Fighting, Plumbing, HVAC & Electrical Service Drawings",
+      "Deliver Clean Print-Ready Submission & Tender Drawing Packages",
+    ],
+    phones: `${company.phones[0]} / ${company.phones[1]}`,
+    email: company.email,
+    website: "www.sge.org.in",
+    address: company.address,
+  },
+  "all-four": {
+    templateId: "all-four",
+    badgeText: "MEGA RECRUITMENT DRIVE • 4 OPENINGS",
+    roleTitle: "4 Open Positions at SGE",
+    department: "Engineering, Design, Execution & Finance",
+    experience: "2–5 Years Experience",
+    maxAge: "Full-Time • New Delhi / NCR",
+    qualification: "B.Tech / Diploma / B.Com / CAD & 3ds Max",
+    salary: "Attractive Package + Growth",
+    location: "Chattarpur Pahadi, New Delhi & NCR Sites",
+    highlights: [
+      "1. Accountant — Tally Prime, GST/TDS/PF/ESI, MEP RA Billing & Ledgers",
+      "2. MEP Engineer & Tender Specialist — 5 Yrs Exp, Max Age 30, GeM/BOQ",
+      "3. Site Engineer (MEP & Fire) — Hydrant, Sprinkler, Pump Room Execution",
+      "4. AutoCAD Draftsman & 3D Designer — 2D CAD + 3ds Max 3D Renders",
     ],
     phones: `${company.phones[0]} / ${company.phones[1]}`,
     email: company.email,
@@ -357,37 +422,50 @@ export default function HiringPosterStudio() {
               1. Select Recruitment Poster Template
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              {(
+                [
+                  { id: "mep-tender", title: "MEP & Tender Engineer", sub: "Max Age 30 • 5 Yrs Exp" },
+                  { id: "accountant", title: "Accountant", sub: "Tally • GST • Billing" },
+                  { id: "site-engineer", title: "Site Engineer", sub: "MEP & Fire Execution" },
+                  { id: "autocad-3dsmax", title: "AutoCAD + 3ds Max", sub: "2D CAD & 3D Renders" },
+                ] as const
+              ).map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => switchTemplate(tpl.id)}
+                  style={{
+                    padding: "11px 13px",
+                    borderRadius: 10,
+                    border: poster.templateId === tpl.id ? "2px solid #c8181d" : "1px solid #cbd5e1",
+                    backgroundColor: poster.templateId === tpl.id ? "rgba(200, 24, 29, 0.08)" : "#ffffff",
+                    color: "#0f172a",
+                    textAlign: "left",
+                    cursor: "pointer",
+                  }}
+                >
+                  <div style={{ fontWeight: 800, fontSize: "0.86rem" }}>{tpl.title}</div>
+                  <div style={{ fontSize: "0.73rem", color: "#64748b", marginTop: 2 }}>{tpl.sub}</div>
+                </button>
+              ))}
               <button
                 type="button"
-                onClick={() => switchTemplate("mep-tender")}
+                onClick={() => switchTemplate("all-four")}
                 style={{
-                  padding: "12px 14px",
+                  gridColumn: "1 / -1",
+                  padding: "11px 14px",
                   borderRadius: 10,
-                  border: poster.templateId === "mep-tender" ? "2px solid #c8181d" : "1px solid #cbd5e1",
-                  backgroundColor: poster.templateId === "mep-tender" ? "rgba(200, 24, 29, 0.08)" : "#ffffff",
+                  border: poster.templateId === "all-four" ? "2px solid #c8181d" : "1px solid #cbd5e1",
+                  backgroundColor: poster.templateId === "all-four" ? "rgba(200, 24, 29, 0.08)" : "#ffffff",
                   color: "#0f172a",
                   textAlign: "left",
                   cursor: "pointer",
                 }}
               >
-                <div style={{ fontWeight: 800, fontSize: "0.88rem" }}>MEP &amp; Tender Engineer</div>
-                <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: 2 }}>Max Age 30 • 5 Yrs Exp</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => switchTemplate("accountant")}
-                style={{
-                  padding: "12px 14px",
-                  borderRadius: 10,
-                  border: poster.templateId === "accountant" ? "2px solid #c8181d" : "1px solid #cbd5e1",
-                  backgroundColor: poster.templateId === "accountant" ? "rgba(200, 24, 29, 0.08)" : "#ffffff",
-                  color: "#0f172a",
-                  textAlign: "left",
-                  cursor: "pointer",
-                }}
-              >
-                <div style={{ fontWeight: 800, fontSize: "0.88rem" }}>Accountant</div>
-                <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: 2 }}>Tally • GST • Billing</div>
+                <div style={{ fontWeight: 800, fontSize: "0.86rem" }}>All 4 Vacancies (Combined Hiring Flyer)</div>
+                <div style={{ fontSize: "0.73rem", color: "#64748b", marginTop: 2 }}>
+                  Accountant + MEP Tender + Site Engineer + AutoCAD &amp; 3ds Max
+                </div>
               </button>
             </div>
           </div>
