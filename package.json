@@ -17,6 +17,7 @@
     "html2canvas": "^1.4.1",
     "jose": "^6.2.12",
     "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^1.73.0",
     "next": "16.1.6",
     "postprocessing": "^6.39.6",
@@ -24,6 +25,7 @@
     "react-dom": "19.2.3",
     "three": "^0.187.0",
     "three-mesh-bvh": "^0.10.0",
+    "xlsx": "^0.18.5",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

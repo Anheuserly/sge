@@ -42,6 +42,15 @@ export const metadata: Metadata = {
 
 const calculationEngines = [
   {
+    title: "Universal File-to-PDF Converter",
+    code: "Excel • JPG/PNG • Text • PDF Merge",
+    desc: "Convert Excel (.xlsx/.xls/.csv) sheets, JPG/PNG/WebP images, text/Markdown notes, and merge multiple PDFs into one branded PDF directly in your browser.",
+    href: "/tools/pdf-converter",
+    icon: FileText,
+    badge: "Document Tool",
+    color: "#0f172a",
+  },
+  {
     title: "SGE Board — Whiteboard & Green Chalkboard",
     code: "Fullscreen • Multi-Page • PNG Export",
     desc: "Fullscreen interactive teaching & engineering board with Whiteboard, Green Chalkboard, Blueprint & Blackboard modes, pencil size, shapes, text, grids, and undo/redo.",
