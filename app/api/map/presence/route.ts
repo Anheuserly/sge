@@ -5,6 +5,7 @@ export interface CampusVisitor {
   name: string;
   role: string;
   x: number;
+  y: number;
   z: number;
   authenticated: boolean;
   updatedAt: number;
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
     const name = String(body.name || "Visitor").slice(0, 40);
     const role = String(body.role || "MEP Guest").slice(0, 32);
     const x = Number(body.x) || 0;
+    const y = Math.max(0, Number(body.y) || 0);
     const z = Number(body.z) || 10;
     const authenticated = Boolean(body.authenticated);
 
@@ -39,7 +41,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing id" }, { status: 400 });
     }
     prune();
-    visitors.set(id, { id, name, role, x, z, authenticated, updatedAt: Date.now() });
+    visitors.set(id, { id, name, role, x, y, z, authenticated, updatedAt: Date.now() });
     return NextResponse.json({ ok: true, visitors: Array.from(visitors.values()) });
   } catch {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });

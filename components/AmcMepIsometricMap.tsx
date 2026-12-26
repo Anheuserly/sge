@@ -355,9 +355,10 @@ export default function AmcMepIsometricMap() {
   const [authName, setAuthName] = useState("");
   const [authRole, setAuthRole] = useState("MEP Engineer");
   const [liveUser, setLiveUser] = useState<{ id: string; name: string; role: string; authenticated: boolean } | null>(null);
-  const [remoteVisitors, setRemoteVisitors] = useState<{ id: string; name: string; role: string; x: number; z: number }[]>([]);
-  const myAvatarPosRef = useRef<{ x: number; z: number }>({ x: 0, z: 6 });
-  const remoteVisitorsRef = useRef<{ id: string; name: string; role: string; x: number; z: number }[]>([]);
+  const [remoteVisitors, setRemoteVisitors] = useState<{ id: string; name: string; role: string; x: number; y?: number; z: number }[]>([]);
+  const [avatarFloor, setAvatarFloor] = useState<number>(0);
+  const myAvatarPosRef = useRef<{ x: number; y: number; z: number }>({ x: 0, y: 0, z: 38 });
+  const remoteVisitorsRef = useRef<{ id: string; name: string; role: string; x: number; y?: number; z: number }[]>([]);
   const simEnabledRef = useRef(true);
   simEnabledRef.current = simEnabled;
   remoteVisitorsRef.current = remoteVisitors;
@@ -547,6 +548,7 @@ export default function AmcMepIsometricMap() {
 
     const interactiveMeshes: THREE.Mesh[] = [];
     const nodeMap = new Map<string, { mesh: THREE.Mesh; node: PlacedNode }>();
+    const elevatorCabs: { mesh: THREE.Mesh; baseZ: number; baseX: number; maxH: number; speed: number; phase: number }[] = [];
 
     if (mapMode === "campus") {
       // Paved Campus Boulevard Roads with Lane Markings
@@ -632,6 +634,39 @@ export default function AmcMepIsometricMap() {
       receptionDesk.position.set(0, 0.98, 2.2);
       scene.add(receptionDesk);
 
+      // Grand Campus Entry Gate (South Main Boulevard z = 44)
+      const gateGroup = new THREE.Group();
+      gateGroup.position.set(0, 0, 44);
+      for (const gx of [-5.2, 5.2]) {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 6.2, 1.8), limestoneMat);
+        pillar.position.set(gx, 3.1, 0);
+        pillar.castShadow = true;
+        gateGroup.add(pillar);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.45, 2.1), charcoalSteelMat);
+        cap.position.set(gx, 6.4, 0);
+        gateGroup.add(cap);
+      }
+      const archBeam = new THREE.Mesh(
+        new THREE.BoxGeometry(12.8, 1.35, 1.4),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.35 })
+      );
+      archBeam.position.set(0, 5.8, 0);
+      archBeam.castShadow = true;
+      gateGroup.add(archBeam);
+      // Boom Barrier Arms + Security Guard Kiosk
+      const barrierMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+      const barrierL = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.14, 0.14), barrierMat);
+      barrierL.position.set(-2.3, 1.25, 0.6);
+      gateGroup.add(barrierL);
+      const barrierR = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.14, 0.14), barrierMat);
+      barrierR.position.set(2.3, 1.25, 0.6);
+      gateGroup.add(barrierR);
+      const guardKiosk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 2.4), limestoneMat);
+      guardKiosk.position.set(8.2, 1.5, -1.2);
+      guardKiosk.castShadow = true;
+      gateGroup.add(guardKiosk);
+      scene.add(gateGroup);
+
       // Warm Street Bollard Lamps along Boulevard & Park
       const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7 });
       const lampBulbMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xfbbf24, emissiveIntensity: 1.2 });
@@ -706,7 +741,43 @@ export default function AmcMepIsometricMap() {
           );
           glass.position.set(t.x, floorY + t.floorHeight / 2, t.z);
           scene.add(glass);
+
+          // Stepped Architectural Staircase Flight per Floor
+          if (!isUpperHidden && isTowerActive) {
+            const stair = new THREE.Mesh(
+              new THREE.BoxGeometry(1.4, 0.2, 2.4),
+              charcoalSteelMat
+            );
+            stair.position.set(t.x - t.width / 2 + 1.3, floorY + t.floorHeight * 0.45, t.z + t.depth / 2 - 1.7);
+            stair.rotation.x = 0.62;
+            scene.add(stair);
+          }
         }
+
+        // Glass Scenic Elevator Shaft & Animated Cab on Front-Right Corner of Tower
+        const elevX = t.x + t.width / 2 + 0.55;
+        const elevZ = t.z + t.depth / 2 - 1.8;
+        const elevShaft = new THREE.Mesh(
+          new THREE.BoxGeometry(1.3, totalH, 1.3),
+          glassFacadeMat
+        );
+        elevShaft.position.set(elevX, 0.7 + totalH / 2, elevZ);
+        scene.add(elevShaft);
+
+        const cab = new THREE.Mesh(
+          new THREE.BoxGeometry(1.0, 1.6, 1.0),
+          new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0x38bdf8, emissiveIntensity: 0.55, metalness: 0.4 })
+        );
+        cab.position.set(elevX, 1.5, elevZ);
+        scene.add(cab);
+        elevatorCabs.push({
+          mesh: cab,
+          baseX: elevX,
+          baseZ: elevZ,
+          maxH: Math.max(2, totalH - 1.8),
+          speed: 0.015 + (t.floors % 3) * 0.004,
+          phase: t.x * 0.1 + t.z * 0.05,
+        });
 
         // Roof Slab & Realistic MEP Crown
         const roofY = 0.7 + totalH;
@@ -999,7 +1070,7 @@ export default function AmcMepIsometricMap() {
     myRing.position.y = 0.06;
     myAvatar.add(myRing);
     if (liveUser && mapMode === "campus") {
-      myAvatar.position.set(myAvatarPosRef.current.x, 0, myAvatarPosRef.current.z);
+      myAvatar.position.set(myAvatarPosRef.current.x, myAvatarPosRef.current.y, myAvatarPosRef.current.z);
       scene.add(myAvatar);
     }
 
@@ -1026,12 +1097,16 @@ export default function AmcMepIsometricMap() {
           n.mesh.position.set(n.cx + Math.cos(t) * n.rx, 0, n.cz + Math.sin(t) * n.rz);
           n.mesh.rotation.y = -t;
         });
+        elevatorCabs.forEach((ec) => {
+          const frac = (Math.sin(frame * ec.speed + ec.phase) + 1) / 2;
+          ec.mesh.position.y = 1.5 + frac * ec.maxH;
+        });
       } else {
         simGroup.visible = false;
       }
 
       if (liveUser && mapMode === "campus") {
-        myAvatar.position.set(myAvatarPosRef.current.x, 0, myAvatarPosRef.current.z);
+        myAvatar.position.set(myAvatarPosRef.current.x, myAvatarPosRef.current.y, myAvatarPosRef.current.z);
       }
 
       // Sync other live visitors in 3D
@@ -1045,7 +1120,7 @@ export default function AmcMepIsometricMap() {
           scene.add(av);
           remoteAvatarPool.set(rv.id, av);
         }
-        av.position.set(rv.x, 0, rv.z);
+        av.position.set(rv.x, rv.y ?? 0, rv.z);
       }
       for (const [rid, av] of remoteAvatarPool.entries()) {
         if (!activeIds.has(rid)) {
@@ -1161,6 +1236,13 @@ export default function AmcMepIsometricMap() {
       else if (e.key === "s" || e.key === "S" || e.key === "ArrowDown") myAvatarPosRef.current.z += step;
       else if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") myAvatarPosRef.current.x -= step;
       else if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") myAvatarPosRef.current.x += step;
+      else if (e.key === "e" || e.key === "E" || e.key === "PageUp") {
+        myAvatarPosRef.current.y = Math.min(38, myAvatarPosRef.current.y + 2.35);
+        setAvatarFloor(Math.round(myAvatarPosRef.current.y / 2.35));
+      } else if (e.key === "q" || e.key === "Q" || e.key === "PageDown") {
+        myAvatarPosRef.current.y = Math.max(0, myAvatarPosRef.current.y - 2.35);
+        setAvatarFloor(Math.round(myAvatarPosRef.current.y / 2.35));
+      }
     };
     window.addEventListener("keydown", onKey);
     const beat = async () => {
@@ -1173,6 +1255,7 @@ export default function AmcMepIsometricMap() {
             name: liveUser.name,
             role: liveUser.role,
             x: myAvatarPosRef.current.x,
+            y: myAvatarPosRef.current.y,
             z: myAvatarPosRef.current.z,
             authenticated: liveUser.authenticated,
           }),
@@ -1498,8 +1581,45 @@ export default function AmcMepIsometricMap() {
             boxShadow: "0 6px 20px rgba(15,23,42,0.12)",
           }}
         >
-          <Users size={14} /> {liveUser ? `${liveUser.name} (WASD)` : "AMC MEP Login / Join"}
+          <Users size={14} /> {liveUser ? `${liveUser.name} (F${avatarFloor})` : "AMC MEP Login / Join"}
         </button>
+
+        {liveUser && mapMode === "campus" && (
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.25rem",
+              background: "rgba(255, 255, 255, 0.92)",
+              backdropFilter: "blur(10px)",
+              padding: "3px 6px",
+              borderRadius: "10px",
+              border: "1px solid rgba(203, 213, 225, 0.8)",
+              boxShadow: "0 6px 20px rgba(15,23,42,0.08)",
+            }}
+          >
+            <button
+              onClick={() => {
+                myAvatarPosRef.current.y = Math.max(0, myAvatarPosRef.current.y - 2.35);
+                setAvatarFloor(Math.round(myAvatarPosRef.current.y / 2.35));
+              }}
+              title="Elevator Down (Q)"
+              style={{ border: 0, background: "#f1f5f9", borderRadius: "6px", padding: "0.25rem 0.45rem", fontSize: "0.74rem", fontWeight: 700, cursor: "pointer", color: "#0f172a" }}
+            >
+              ↓ Down
+            </button>
+            <button
+              onClick={() => {
+                myAvatarPosRef.current.y = Math.min(38, myAvatarPosRef.current.y + 2.35);
+                setAvatarFloor(Math.round(myAvatarPosRef.current.y / 2.35));
+              }}
+              title="Elevator Up (E)"
+              style={{ border: 0, background: "#0284c7", borderRadius: "6px", padding: "0.25rem 0.45rem", fontSize: "0.74rem", fontWeight: 700, cursor: "pointer", color: "#fff" }}
+            >
+              ↑ Up
+            </button>
+          </div>
+        )}
 
         <button
           onClick={() => resetViewRef.current?.()}
