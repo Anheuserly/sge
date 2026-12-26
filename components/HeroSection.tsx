@@ -278,6 +278,26 @@ export default function HeroSection() {
                   {activeSlide.secondaryCta.label}
                 </Link>
               )}
+
+              <Link
+                href="/map"
+                style={{
+                  backgroundColor: "rgba(15, 23, 42, 0.72)",
+                  backdropFilter: "blur(10px)",
+                  border: "1px solid rgba(56, 189, 248, 0.55)",
+                  color: "#e0f2fe",
+                  padding: "0.75rem 1.4rem",
+                  borderRadius: "8px",
+                  fontWeight: 700,
+                  fontSize: "0.9rem",
+                  textDecoration: "none",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.45rem",
+                }}
+              >
+                Visualize 3D Ecosystem ↗
+              </Link>
             </div>
           </div>
 

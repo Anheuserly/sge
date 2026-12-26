@@ -21,6 +21,7 @@ export default function LayoutChrome({
     pathname?.startsWith("/login") ||
     pathname?.startsWith("/tools/firestudio") ||
     pathname?.startsWith("/tools/fire-3d-simulator") ||
+    pathname?.startsWith("/map") ||
     pathname?.startsWith("/sgeboard");
 
   if (hideChrome) {

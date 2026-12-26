@@ -111,17 +111,6 @@ export default function Header() {
               Tools
             </Link>
             <Link
-              href="/map"
-              style={{
-                textDecoration: "none",
-                color: "var(--brand)",
-                fontWeight: 700,
-                fontSize: "0.88rem",
-              }}
-            >
-              3D Map
-            </Link>
-            <Link
               href="/ebooks"
               style={{
                 textDecoration: "none",
