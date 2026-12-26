@@ -351,6 +351,7 @@ export default function AmcMepIsometricMap() {
   const [userCoord, setUserCoord] = useState<{ lat: number; lng: number; label: string } | null>(null);
   const [locating, setLocating] = useState(false);
   const [simEnabled, setSimEnabled] = useState(true);
+  const [walkMode, setWalkMode] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authName, setAuthName] = useState("");
   const [authRole, setAuthRole] = useState("MEP Engineer");
@@ -358,6 +359,11 @@ export default function AmcMepIsometricMap() {
   const [remoteVisitors, setRemoteVisitors] = useState<{ id: string; name: string; role: string; x: number; y?: number; z: number }[]>([]);
   const [avatarFloor, setAvatarFloor] = useState<number>(0);
   const myAvatarPosRef = useRef<{ x: number; y: number; z: number }>({ x: 0, y: 0, z: 38 });
+  const walkYawRef = useRef<number>(0); // 0 = looking North (-Z) through Entry Gate into Campus
+  const walkPitchRef = useRef<number>(-0.08);
+  const keysPressedRef = useRef<Set<string>>(new Set());
+  const walkModeRef = useRef(false);
+  walkModeRef.current = walkMode;
   const remoteVisitorsRef = useRef<{ id: string; name: string; role: string; x: number; y?: number; z: number }[]>([]);
   const simEnabledRef = useRef(true);
   simEnabledRef.current = simEnabled;
@@ -513,6 +519,9 @@ export default function AmcMepIsometricMap() {
     const phAsphaltDiff = loadTiled("/textures/3d/asphalt_diff.jpg", 2, 16, true);
     const phAsphaltRough = loadTiled("/textures/3d/asphalt_rough.jpg", 2, 16);
     const phGrassDiff = loadTiled("/textures/3d/grass_diff.jpg", 4, 2, true);
+    const phFacadeDiff = loadTiled("/textures/3d/facade_diff.jpg", 2, 2, true);
+    const phFacadeNor = loadTiled("/textures/3d/facade_nor.jpg", 2, 2);
+    const phWoodDiff = loadTiled("/textures/3d/wood_diff.jpg", 3, 3, true);
 
     const concreteTex = createConcreteTexture();
     const glassMullionTex = createGlassMullionTexture();
@@ -533,7 +542,13 @@ export default function AmcMepIsometricMap() {
     terrain.receiveShadow = true;
     scene.add(terrain);
 
-    const limestoneMat = new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xf5f5f4, roughness: 0.72, metalness: 0.05 });
+    const limestoneMat = new THREE.MeshStandardMaterial({
+      map: phFacadeDiff,
+      normalMap: phFacadeNor,
+      color: 0xf5f5f4,
+      roughness: 0.68,
+      metalness: 0.08,
+    });
     const charcoalSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.82 });
     const asphaltMat = new THREE.MeshStandardMaterial({ map: phAsphaltDiff, roughnessMap: phAsphaltRough, roughness: 0.88 });
     const glassFacadeMat = new THREE.MeshPhysicalMaterial({
@@ -693,10 +708,10 @@ export default function AmcMepIsometricMap() {
         const isTowerActive = activeTowerId === "All" || activeTowerId === t.id;
         const opacity = isTowerActive ? 1 : 0.2;
 
-        // Travertine Stone Podium
+        // Travertine Stone Podium (Poly Haven Facade PBR)
         const podium = new THREE.Mesh(
           new THREE.BoxGeometry(t.width + 2.6, 0.7, t.depth + 2.6),
-          new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xd6d3d1, roughness: 0.75, transparent: !isTowerActive, opacity })
+          new THREE.MeshStandardMaterial({ map: phFacadeDiff, normalMap: phFacadeNor, color: 0xd6d3d1, roughness: 0.72, transparent: !isTowerActive, opacity })
         );
         podium.position.set(t.x, 0.35, t.z);
         podium.receiveShadow = true;
@@ -721,7 +736,8 @@ export default function AmcMepIsometricMap() {
           const slab = new THREE.Mesh(
             new THREE.BoxGeometry(t.width, 0.24, t.depth),
             new THREE.MeshStandardMaterial({
-              map: concreteTex,
+              map: phFacadeDiff,
+              normalMap: phFacadeNor,
               color: activeFloor === f ? 0xe0f2fe : 0xf5f5f4,
               roughness: 0.65,
               transparent: isUpperHidden || !isTowerActive,
@@ -825,15 +841,16 @@ export default function AmcMepIsometricMap() {
         scene.add(bridge);
       }
 
-      // 1 Full Furnished Corporate Floor Interior Owned by Each Business
+      // 1 Full Furnished Corporate Floor Interior Owned by Each Business (Poly Haven Wood Flooring)
       for (const node of placedAll) {
         const acc = ACCENT_HEX[node.biz.category] || { hex: 0x0284c7 };
         const floorPlateMat = new THREE.MeshStandardMaterial({
-          color: 0xfefce8,
+          map: phWoodDiff,
+          color: 0xffffff,
           emissive: 0xfef3c7,
-          emissiveIntensity: node.biz.verified ? 0.35 : 0.16,
-          roughness: 0.35,
-          metalness: 0.15,
+          emissiveIntensity: node.biz.verified ? 0.22 : 0.1,
+          roughness: 0.45,
+          metalness: 0.1,
         });
         // Full-floor interior volume (interactive clickable mesh for that business!)
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(8.8, node.height * 0.78, 8.8), floorPlateMat);
@@ -919,8 +936,18 @@ export default function AmcMepIsometricMap() {
     const pointer = new THREE.Vector2();
     let hoveredId: string | null = null;
     let pointerDownPos = { x: 0, y: 0 };
+    let isDraggingLook = false;
+    let lastLookPos = { x: 0, y: 0 };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (walkModeRef.current && isDraggingLook) {
+        const dx = e.clientX - lastLookPos.x;
+        const dy = e.clientY - lastLookPos.y;
+        lastLookPos = { x: e.clientX, y: e.clientY };
+        walkYawRef.current -= dx * 0.0045;
+        walkPitchRef.current = Math.max(-0.85, Math.min(0.85, walkPitchRef.current - dy * 0.004));
+        return;
+      }
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -942,9 +969,14 @@ export default function AmcMepIsometricMap() {
 
     const onPointerDown = (e: PointerEvent) => {
       pointerDownPos = { x: e.clientX, y: e.clientY };
+      if (walkModeRef.current) {
+        isDraggingLook = true;
+        lastLookPos = { x: e.clientX, y: e.clientY };
+      }
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      isDraggingLook = false;
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       if (dist > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
@@ -1082,7 +1114,48 @@ export default function AmcMepIsometricMap() {
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      controls.update();
+
+      if (walkModeRef.current && mapMode === "campus") {
+        controls.enabled = false;
+        const keys = keysPressedRef.current;
+        const speed = 0.42;
+        const yaw = walkYawRef.current;
+        const fwdX = -Math.sin(yaw);
+        const fwdZ = -Math.cos(yaw);
+        const rightX = Math.cos(yaw);
+        const rightZ = -Math.sin(yaw);
+
+        if (keys.has("w") || keys.has("arrowup")) {
+          myAvatarPosRef.current.x += fwdX * speed;
+          myAvatarPosRef.current.z += fwdZ * speed;
+        }
+        if (keys.has("s") || keys.has("arrowdown")) {
+          myAvatarPosRef.current.x -= fwdX * speed;
+          myAvatarPosRef.current.z -= fwdZ * speed;
+        }
+        if (keys.has("a") || keys.has("arrowleft")) {
+          myAvatarPosRef.current.x -= rightX * speed;
+          myAvatarPosRef.current.z -= rightZ * speed;
+        }
+        if (keys.has("d") || keys.has("arrowright")) {
+          myAvatarPosRef.current.x += rightX * speed;
+          myAvatarPosRef.current.z += rightZ * speed;
+        }
+
+        const p = myAvatarPosRef.current;
+        const eyeY = p.y + 2.35;
+        camera.position.set(p.x, eyeY, p.z);
+        const lookDist = 12;
+        const pitch = walkPitchRef.current;
+        camera.lookAt(
+          p.x + fwdX * Math.cos(pitch) * lookDist,
+          eyeY + Math.sin(pitch) * lookDist,
+          p.z + fwdZ * Math.cos(pitch) * lookDist
+        );
+      } else {
+        controls.enabled = true;
+        controls.update();
+      }
 
       if (simEnabledRef.current && mapMode === "campus") {
         simGroup.visible = true;
@@ -1218,6 +1291,9 @@ export default function AmcMepIsometricMap() {
       phAsphaltDiff.dispose();
       phAsphaltRough.dispose();
       phGrassDiff.dispose();
+      phFacadeDiff.dispose();
+      phFacadeNor.dispose();
+      phWoodDiff.dispose();
       if (hdrTex) hdrTex.dispose();
       controls.dispose();
       pmrem.dispose();
@@ -1226,25 +1302,31 @@ export default function AmcMepIsometricMap() {
     };
   }, [placedAll, visibleIds, search, activeTowerId, activeFloor, mapMode, userCoord, selected?.id, stageTowers, liveUser]);
 
-  // Keyboard WASD / Arrow Keys for Live Avatar Walking + Presence Heartbeat
+  // Smooth Keyboard WASD / Arrow Keys (60 FPS) + E/Q Floor Elevation + Presence Heartbeat
   useEffect(() => {
-    if (!liveUser) return;
-    const onKey = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (document.activeElement?.tagName === "INPUT") return;
-      const step = 1.4;
-      if (e.key === "w" || e.key === "W" || e.key === "ArrowUp") myAvatarPosRef.current.z -= step;
-      else if (e.key === "s" || e.key === "S" || e.key === "ArrowDown") myAvatarPosRef.current.z += step;
-      else if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") myAvatarPosRef.current.x -= step;
-      else if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") myAvatarPosRef.current.x += step;
-      else if (e.key === "e" || e.key === "E" || e.key === "PageUp") {
+      const k = e.key.toLowerCase();
+      keysPressedRef.current.add(k);
+      if (k === "e" || e.key === "PageUp") {
         myAvatarPosRef.current.y = Math.min(38, myAvatarPosRef.current.y + 2.35);
         setAvatarFloor(Math.round(myAvatarPosRef.current.y / 2.35));
-      } else if (e.key === "q" || e.key === "Q" || e.key === "PageDown") {
+      } else if (k === "q" || e.key === "PageDown") {
         myAvatarPosRef.current.y = Math.max(0, myAvatarPosRef.current.y - 2.35);
         setAvatarFloor(Math.round(myAvatarPosRef.current.y / 2.35));
       }
     };
-    window.addEventListener("keydown", onKey);
+    const onKeyUp = (e: KeyboardEvent) => {
+      keysPressedRef.current.delete(e.key.toLowerCase());
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    if (!liveUser) {
+      return () => {
+        window.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("keyup", onKeyUp);
+      };
+    }
     const beat = async () => {
       try {
         const res = await fetch("/api/map/presence", {
@@ -1271,7 +1353,8 @@ export default function AmcMepIsometricMap() {
     beat();
     const timer = setInterval(beat, 3000);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
       clearInterval(timer);
     };
   }, [liveUser]);
@@ -1541,6 +1624,34 @@ export default function AmcMepIsometricMap() {
           }}
         >
           <Crosshair size={14} /> {locating ? "Locating..." : "Locate Me"}
+        </button>
+
+        <button
+          onClick={() => {
+            setMapMode("campus");
+            setWalkMode((w) => {
+              const next = !w;
+              if (!next) resetViewRef.current?.();
+              return next;
+            });
+          }}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.35rem",
+            padding: "0.48rem 0.78rem",
+            borderRadius: "10px",
+            background: walkMode ? "#7c3aed" : "rgba(255, 255, 255, 0.9)",
+            backdropFilter: "blur(10px)",
+            border: "1px solid rgba(203, 213, 225, 0.8)",
+            color: walkMode ? "#ffffff" : "#0f172a",
+            fontSize: "0.78rem",
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "0 6px 20px rgba(15,23,42,0.08)",
+          }}
+        >
+          {walkMode ? "Walkthrough: ON (WASD)" : "Walkthrough (WASD)"}
         </button>
 
         <button
@@ -1924,6 +2035,7 @@ export default function AmcMepIsometricMap() {
                     authenticated: true,
                   });
                   setMapMode("campus");
+                  setWalkMode(true);
                   setShowAuthModal(false);
                 }}
                 style={{
