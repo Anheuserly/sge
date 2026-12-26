@@ -350,6 +350,17 @@ export default function AmcMepIsometricMap() {
   const [hovered, setHovered] = useState<EcosystemBusiness | null>(null);
   const [userCoord, setUserCoord] = useState<{ lat: number; lng: number; label: string } | null>(null);
   const [locating, setLocating] = useState(false);
+  const [simEnabled, setSimEnabled] = useState(true);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authName, setAuthName] = useState("");
+  const [authRole, setAuthRole] = useState("MEP Engineer");
+  const [liveUser, setLiveUser] = useState<{ id: string; name: string; role: string; authenticated: boolean } | null>(null);
+  const [remoteVisitors, setRemoteVisitors] = useState<{ id: string; name: string; role: string; x: number; z: number }[]>([]);
+  const myAvatarPosRef = useRef<{ x: number; z: number }>({ x: 0, z: 6 });
+  const remoteVisitorsRef = useRef<{ id: string; name: string; role: string; x: number; z: number }[]>([]);
+  const simEnabledRef = useRef(true);
+  simEnabledRef.current = simEnabled;
+  remoteVisitorsRef.current = remoteVisitors;
   const [labels, setLabels] = useState<{ id: string; name: string; floorNum?: number; towerId?: string; x: number; y: number }[]>([]);
   const [towerTags, setTowerTags] = useState<{ id: string; code: string; title: string; sub: string; x: number; y: number }[]>([]);
 
@@ -549,21 +560,89 @@ export default function AmcMepIsometricMap() {
       mainRoadNS.receiveShadow = true;
       scene.add(mainRoadNS);
 
-      // Central Landscaped Lawn & Reflecting Pool (Poly Haven Grass Texture)
+      // Central Landscaped Park & Fountain (Poly Haven Grass Texture)
       const lawn = new THREE.Mesh(
-        new THREE.BoxGeometry(26, 0.12, 12),
+        new THREE.BoxGeometry(28, 0.14, 15),
         new THREE.MeshStandardMaterial({ map: phGrassDiff, roughness: 0.9 })
       );
       lawn.position.set(0, 0.02, -16);
       lawn.receiveShadow = true;
       scene.add(lawn);
 
-      const pool = new THREE.Mesh(
-        new THREE.BoxGeometry(12, 0.16, 5.2),
-        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 })
+      // Park Stone Walking Paths & Benches
+      const pathMat = new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xe2e8f0, roughness: 0.8 });
+      const parkPathNS = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 15.2), pathMat);
+      parkPathNS.position.set(0, 0.03, -16);
+      scene.add(parkPathNS);
+      const parkPathEW = new THREE.Mesh(new THREE.BoxGeometry(28.2, 0.16, 2.4), pathMat);
+      parkPathEW.position.set(0, 0.03, -16);
+      scene.add(parkPathEW);
+
+      const benchMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
+      for (const [bx, bz] of [[-6, -12.5], [6, -12.5], [-6, -19.5], [6, -19.5]]) {
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 0.7), benchMat);
+        bench.position.set(bx, 0.3, bz);
+        bench.castShadow = true;
+        scene.add(bench);
+      }
+
+      // Circular Water Fountain in Central Park
+      const fountainRim = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.6, 3.8, 0.55, 24),
+        limestoneMat
       );
-      pool.position.set(0, 0.04, -16);
+      fountainRim.position.set(0, 0.28, -16);
+      scene.add(fountainRim);
+      const pool = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.2, 3.2, 0.58, 24),
+        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.88 })
+      );
+      pool.position.set(0, 0.3, -16);
       scene.add(pool);
+
+      // Grand Central Glass Lobby Hall & Reception Atrium (at z = 4)
+      const lobbyFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(14, 0.4, 9),
+        limestoneMat
+      );
+      lobbyFloor.position.set(0, 0.2, 4);
+      lobbyFloor.receiveShadow = true;
+      scene.add(lobbyFloor);
+
+      const lobbyGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(13.4, 5.2, 8.4),
+        glassFacadeMat
+      );
+      lobbyGlass.position.set(0, 2.8, 4);
+      scene.add(lobbyGlass);
+
+      const lobbyRoof = new THREE.Mesh(
+        new THREE.BoxGeometry(14.6, 0.45, 9.6),
+        charcoalSteelMat
+      );
+      lobbyRoof.position.set(0, 5.6, 4);
+      lobbyRoof.castShadow = true;
+      scene.add(lobbyRoof);
+
+      // Glowing AMC MEP Reception Desk inside Lobby Hall
+      const receptionDesk = new THREE.Mesh(
+        new THREE.BoxGeometry(4.6, 1.15, 1.4),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.45 })
+      );
+      receptionDesk.position.set(0, 0.98, 2.2);
+      scene.add(receptionDesk);
+
+      // Warm Street Bollard Lamps along Boulevard & Park
+      const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7 });
+      const lampBulbMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xfbbf24, emissiveIntensity: 1.2 });
+      for (const [lx, lz] of [[-18, 7], [18, 7], [-18, 15], [18, 15], [-10, -10], [10, -10]]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 2.6, 8), lampPostMat);
+        post.position.set(lx, 1.3, lz);
+        scene.add(post);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), lampBulbMat);
+        bulb.position.set(lx, 2.7, lz);
+        scene.add(bulb);
+      }
 
       for (const [tx, tz] of [
         [-46, 24], [-46, 10], [-46, -4], [-46, -18],
@@ -860,6 +939,72 @@ export default function AmcMepIsometricMap() {
     };
     window.addEventListener("resize", onResize);
 
+    // Live Simulation Entities: Animated Shuttles, Walking NPCs & User Avatars
+    const simGroup = new THREE.Group();
+    scene.add(simGroup);
+
+    const makeAvatar = (shirtHex: number) => {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.34, 1.05, 10),
+        new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.5 })
+      );
+      body.position.y = 0.65;
+      body.castShadow = true;
+      g.add(body);
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 12, 12),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 })
+      );
+      head.position.y = 1.38;
+      g.add(head);
+      return g;
+    };
+
+    const shuttles: { mesh: THREE.Group; axis: "x" | "z"; fixed: number; speed: number; offset: number }[] = [];
+    if (mapMode === "campus") {
+      for (const cfg of [
+        { axis: "x" as const, fixed: 11, speed: 0.16, offset: -40, color: 0x0284c7 },
+        { axis: "z" as const, fixed: 0, speed: -0.14, offset: 30, color: 0x0f172a },
+      ]) {
+        const sg = new THREE.Group();
+        const chassis = new THREE.Mesh(
+          new THREE.BoxGeometry(cfg.axis === "x" ? 3.2 : 1.7, 1.1, cfg.axis === "x" ? 1.7 : 3.2),
+          new THREE.MeshStandardMaterial({ color: cfg.color, metalness: 0.4, roughness: 0.3 })
+        );
+        chassis.position.y = 0.65;
+        chassis.castShadow = true;
+        sg.add(chassis);
+        simGroup.add(sg);
+        shuttles.push({ mesh: sg, ...cfg });
+      }
+    }
+
+    const npcs = [
+      { mesh: makeAvatar(0x0284c7), cx: 0, cz: -16, rx: 8, rz: 4.5, speed: 0.012, phase: 0 },
+      { mesh: makeAvatar(0xdc2626), cx: 0, cz: 4, rx: 4.5, rz: 2.2, speed: 0.015, phase: 1.4 },
+      { mesh: makeAvatar(0x059669), cx: -4, cz: -15, rx: 6, rz: 3.5, speed: -0.011, phase: 2.8 },
+      { mesh: makeAvatar(0xd97706), cx: 4, cz: 11, rx: 14, rz: 1.2, speed: 0.013, phase: 4.1 },
+    ];
+    if (mapMode === "campus") {
+      npcs.forEach((n) => simGroup.add(n.mesh));
+    }
+
+    const myAvatar = makeAvatar(0x06b6d4);
+    const myRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.55, 0.78, 24),
+      new THREE.MeshBasicMaterial({ color: 0x06b6d4, side: THREE.DoubleSide })
+    );
+    myRing.rotation.x = -Math.PI / 2;
+    myRing.position.y = 0.06;
+    myAvatar.add(myRing);
+    if (liveUser && mapMode === "campus") {
+      myAvatar.position.set(myAvatarPosRef.current.x, 0, myAvatarPosRef.current.z);
+      scene.add(myAvatar);
+    }
+
+    const remoteAvatarPool = new Map<string, THREE.Group>();
+
     let rafId = 0;
     let frame = 0;
     const projVec = new THREE.Vector3();
@@ -867,6 +1012,47 @@ export default function AmcMepIsometricMap() {
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       controls.update();
+
+      if (simEnabledRef.current && mapMode === "campus") {
+        simGroup.visible = true;
+        shuttles.forEach((s) => {
+          const span = s.axis === "x" ? 96 : 80;
+          const pos = ((((frame * s.speed + s.offset) % span) + span) % span) - span / 2;
+          if (s.axis === "x") s.mesh.position.set(pos, 0, s.fixed);
+          else s.mesh.position.set(s.fixed, 0, pos);
+        });
+        npcs.forEach((n) => {
+          const t = frame * n.speed + n.phase;
+          n.mesh.position.set(n.cx + Math.cos(t) * n.rx, 0, n.cz + Math.sin(t) * n.rz);
+          n.mesh.rotation.y = -t;
+        });
+      } else {
+        simGroup.visible = false;
+      }
+
+      if (liveUser && mapMode === "campus") {
+        myAvatar.position.set(myAvatarPosRef.current.x, 0, myAvatarPosRef.current.z);
+      }
+
+      // Sync other live visitors in 3D
+      const activeIds = new Set<string>();
+      for (const rv of remoteVisitorsRef.current) {
+        if (liveUser && rv.id === liveUser.id) continue;
+        activeIds.add(rv.id);
+        let av = remoteAvatarPool.get(rv.id);
+        if (!av) {
+          av = makeAvatar(0x7c3aed);
+          scene.add(av);
+          remoteAvatarPool.set(rv.id, av);
+        }
+        av.position.set(rv.x, 0, rv.z);
+      }
+      for (const [rid, av] of remoteAvatarPool.entries()) {
+        if (!activeIds.has(rid)) {
+          scene.remove(av);
+          remoteAvatarPool.delete(rid);
+        }
+      }
 
       for (const [id, entry] of nodeMap.entries()) {
         const isVis = visibleIds.has(id);
@@ -963,7 +1149,68 @@ export default function AmcMepIsometricMap() {
       renderer.dispose();
       if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
     };
-  }, [placedAll, visibleIds, search, activeTowerId, activeFloor, mapMode, userCoord, selected?.id, stageTowers]);
+  }, [placedAll, visibleIds, search, activeTowerId, activeFloor, mapMode, userCoord, selected?.id, stageTowers, liveUser]);
+
+  // Keyboard WASD / Arrow Keys for Live Avatar Walking + Presence Heartbeat
+  useEffect(() => {
+    if (!liveUser) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (document.activeElement?.tagName === "INPUT") return;
+      const step = 1.4;
+      if (e.key === "w" || e.key === "W" || e.key === "ArrowUp") myAvatarPosRef.current.z -= step;
+      else if (e.key === "s" || e.key === "S" || e.key === "ArrowDown") myAvatarPosRef.current.z += step;
+      else if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") myAvatarPosRef.current.x -= step;
+      else if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") myAvatarPosRef.current.x += step;
+    };
+    window.addEventListener("keydown", onKey);
+    const beat = async () => {
+      try {
+        const res = await fetch("/api/map/presence", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: liveUser.id,
+            name: liveUser.name,
+            role: liveUser.role,
+            x: myAvatarPosRef.current.x,
+            z: myAvatarPosRef.current.z,
+            authenticated: liveUser.authenticated,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.visitors)) setRemoteVisitors(data.visitors);
+        }
+      } catch {
+        // ignore transient network errors
+      }
+    };
+    beat();
+    const timer = setInterval(beat, 3000);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      clearInterval(timer);
+    };
+  }, [liveUser]);
+
+  // Poll live presence even in observer mode
+  useEffect(() => {
+    if (liveUser) return;
+    const poll = async () => {
+      try {
+        const res = await fetch("/api/map/presence");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.visitors)) setRemoteVisitors(data.visitors);
+        }
+      } catch {
+        // ignore
+      }
+    };
+    poll();
+    const t = setInterval(poll, 5000);
+    return () => clearInterval(t);
+  }, [liveUser]);
 
   const activeInspect = hovered || selected;
   const activeInspectMeta = activeInspect ? bizPlacementMeta.get(activeInspect.id) : undefined;
@@ -1214,6 +1461,47 @@ export default function AmcMepIsometricMap() {
         </button>
 
         <button
+          onClick={() => setSimEnabled((v) => !v)}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.35rem",
+            padding: "0.48rem 0.78rem",
+            borderRadius: "10px",
+            background: simEnabled ? "#059669" : "rgba(255, 255, 255, 0.9)",
+            backdropFilter: "blur(10px)",
+            border: "1px solid rgba(203, 213, 225, 0.8)",
+            color: simEnabled ? "#ffffff" : "#0f172a",
+            fontSize: "0.78rem",
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "0 6px 20px rgba(15,23,42,0.08)",
+          }}
+        >
+          {simEnabled ? "Live Sim: ON" : "Live Sim: OFF"}
+        </button>
+
+        <button
+          onClick={() => setShowAuthModal(true)}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.35rem",
+            padding: "0.48rem 0.82rem",
+            borderRadius: "10px",
+            background: liveUser ? "#0f172a" : "#0284c7",
+            color: "#ffffff",
+            border: 0,
+            fontSize: "0.78rem",
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "0 6px 20px rgba(15,23,42,0.12)",
+          }}
+        >
+          <Users size={14} /> {liveUser ? `${liveUser.name} (WASD)` : "AMC MEP Login / Join"}
+        </button>
+
+        <button
           onClick={() => resetViewRef.current?.()}
           title="Reset View"
           style={{
@@ -1429,6 +1717,132 @@ export default function AmcMepIsometricMap() {
           >
             Open Portfolio on amcmep.in <ExternalLink size={13} />
           </a>
+        </div>
+      )}
+
+      {/* AMC MEP Authentication & Live Simulation Join Modal */}
+      {showAuthModal && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.45)",
+            backdropFilter: "blur(6px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 50,
+            padding: "1rem",
+          }}
+        >
+          <div
+            style={{
+              background: "#ffffff",
+              borderRadius: "16px",
+              padding: "1.35rem 1.5rem",
+              width: "100%",
+              maxWidth: "400px",
+              boxShadow: "0 24px 48px rgba(15,23,42,0.22)",
+              border: "1px solid #cbd5e1",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "#0f172a" }}>
+                Join Live 3D Campus Simulation
+              </div>
+              <button
+                onClick={() => setShowAuthModal(false)}
+                style={{ background: "transparent", border: 0, cursor: "pointer", color: "#64748b" }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <p style={{ fontSize: "0.8rem", color: "#475569", margin: "0.35rem 0 0.9rem", lineHeight: 1.45 }}>
+              Spawn your 3D avatar in the Grand Lobby Hall &amp; Central Park, walk using <strong>WASD / Arrow Keys</strong>, and see other live AMC MEP visitors.
+            </p>
+
+            <div style={{ display: "grid", gap: "0.65rem" }}>
+              <input
+                type="text"
+                value={authName}
+                onChange={(e) => setAuthName(e.target.value)}
+                placeholder="Your Name / Company (e.g. Shubham • SGE)"
+                style={{
+                  padding: "0.55rem 0.75rem",
+                  borderRadius: "8px",
+                  border: "1px solid #cbd5e1",
+                  fontSize: "0.84rem",
+                  color: "#0f172a",
+                }}
+              />
+              <select
+                value={authRole}
+                onChange={(e) => setAuthRole(e.target.value)}
+                style={{
+                  padding: "0.55rem 0.75rem",
+                  borderRadius: "8px",
+                  border: "1px solid #cbd5e1",
+                  fontSize: "0.84rem",
+                  color: "#0f172a",
+                  background: "#f8fafc",
+                }}
+              >
+                <option value="MEP Engineer">MEP Engineer</option>
+                <option value="Fire Safety Consultant">Fire Safety Consultant</option>
+                <option value="Architect / Designer">Architect / Designer</option>
+                <option value="Real Estate Developer">Real Estate Developer</option>
+                <option value="AMC MEP Member">AMC MEP Member</option>
+              </select>
+
+              <button
+                onClick={() => {
+                  const id = liveUser?.id || `vis_${Math.random().toString(36).slice(2, 10)}`;
+                  setLiveUser({
+                    id,
+                    name: authName.trim() || "MEP Visitor",
+                    role: authRole,
+                    authenticated: true,
+                  });
+                  setMapMode("campus");
+                  setShowAuthModal(false);
+                }}
+                style={{
+                  padding: "0.6rem 1rem",
+                  borderRadius: "9px",
+                  border: 0,
+                  background: "#0284c7",
+                  color: "#ffffff",
+                  fontSize: "0.85rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                Enter Live 3D Campus (WASD Walk)
+              </button>
+
+              <a
+                href="https://amcmep.in/login"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "0.35rem",
+                  padding: "0.52rem 1rem",
+                  borderRadius: "9px",
+                  border: "1px solid #cbd5e1",
+                  background: "#f8fafc",
+                  color: "#0f172a",
+                  fontSize: "0.8rem",
+                  fontWeight: 700,
+                  textDecoration: "none",
+                }}
+              >
+                Sign in with AMC MEP 24x7 One <ExternalLink size={13} />
+              </a>
+            </div>
+          </div>
         </div>
       )}
     </div>
