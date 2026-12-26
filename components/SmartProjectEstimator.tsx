@@ -733,7 +733,7 @@ Please review and advise on conducting a technical site survey.`;
                   "Delhi Fire Service Act (DFS)",
                   "CEA Substation Regulations",
                   "CPWD Plumbing Norms",
-                  "ISO 9001:2015 Execution",
+                  "ESIC / EPFO Statutory Compliance",
                 ].map((tag) => (
                   <span
                     key={tag}

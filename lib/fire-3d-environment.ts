@@ -193,8 +193,9 @@ export function createSiteEnvironment(
   driveEW.position.set(0, -0.22, 0);
   env.add(driveEW);
 
-  // 3. Compound Boundary Wall (4 sides with gate openings)
+  // 3. Compound Boundary Wall (4 sides with coping, structural pillars & gate openings)
   const wallMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+  const copingMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.65 });
   const wallH = 8;
   const segW = (plotW - 30) / 2;
   const segD = (plotD - 30) / 2;
@@ -202,19 +203,88 @@ export function createSiteEnvironment(
   // South & North Walls (split around Gate A & Gate C)
   for (const zPos of [halfPD, -halfPD]) {
     for (const xSign of [-1, 1]) {
+      const cx = xSign * (15 + segW / 2);
       const w = new THREE.Mesh(new THREE.BoxGeometry(segW, wallH, 2.2), wallMat);
-      w.position.set(xSign * (15 + segW / 2), wallH / 2, zPos);
+      w.position.set(cx, wallH / 2, zPos);
       w.castShadow = true;
       env.add(w);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(segW + 0.6, 0.7, 2.8), copingMat);
+      cap.position.set(cx, wallH + 0.35, zPos);
+      env.add(cap);
+      // Structural wall pillars every ~45 units
+      const startX = xSign * 20;
+      const endX = xSign * (halfPW - 4);
+      const steps = Math.max(2, Math.floor(Math.abs(endX - startX) / 45));
+      for (let i = 0; i <= steps; i++) {
+        const px = startX + ((endX - startX) * i) / steps;
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(3.2, wallH + 1.4, 3.2), copingMat);
+        pillar.position.set(px, (wallH + 1.4) / 2, zPos);
+        pillar.castShadow = true;
+        env.add(pillar);
+      }
     }
   }
   // East & West Walls (split around Gate B & Gate D)
   for (const xPos of [halfPW, -halfPW]) {
     for (const zSign of [-1, 1]) {
+      const cz = zSign * (15 + segD / 2);
       const w = new THREE.Mesh(new THREE.BoxGeometry(2.2, wallH, segD), wallMat);
-      w.position.set(xPos, wallH / 2, zSign * (15 + segD / 2));
+      w.position.set(xPos, wallH / 2, cz);
       w.castShadow = true;
       env.add(w);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.7, segD + 0.6), copingMat);
+      cap.position.set(xPos, wallH + 0.35, cz);
+      env.add(cap);
+      const startZ = zSign * 20;
+      const endZ = zSign * (halfPD - 4);
+      const steps = Math.max(2, Math.floor(Math.abs(endZ - startZ) / 45));
+      for (let i = 0; i <= steps; i++) {
+        const pz = startZ + ((endZ - startZ) * i) / steps;
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(3.2, wallH + 1.4, 3.2), copingMat);
+        pillar.position.set(xPos, (wallH + 1.4) / 2, pz);
+        pillar.castShadow = true;
+        env.add(pillar);
+      }
+    }
+  }
+
+  // 3b. Concrete Pipe Support Pedestals & Corner Thrust Blocks for Perimeter Ring Main
+  const wallOffset = 8;
+  const rxW = -halfPW + wallOffset;
+  const rxE = halfPW - wallOffset;
+  const rzN = -halfPD + wallOffset;
+  const rzS = halfPD - wallOffset;
+  const pedMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
+  const saddleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
+
+  const addPedestal = (x: number, z: number, isCorner = false) => {
+    const bw = isCorner ? 4.2 : 2.2;
+    const bh = isCorner ? 3.2 : 2.8;
+    const ped = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), pedMat);
+    ped.position.set(x, bh / 2 - 0.3, z);
+    ped.castShadow = true;
+    env.add(ped);
+    const saddle = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.3, 0.4, bw + 0.3), saddleMat);
+    saddle.position.set(x, bh - 0.2, z);
+    env.add(saddle);
+  };
+
+  // Corner thrust blocks
+  for (const cx of [rxW, rxE]) {
+    for (const cz of [rzN, rzS]) {
+      addPedestal(cx, cz, true);
+    }
+  }
+  // Intermediate pedestals along N/S perimeter ring main (skipping gate crossings)
+  for (const rz of [rzN, rzS]) {
+    for (let px = rxW + 30; px <= rxE - 30; px += 30) {
+      if (Math.abs(px) > 19) addPedestal(px, rz);
+    }
+  }
+  // Intermediate pedestals along E/W perimeter ring main (skipping gate crossings)
+  for (const rx of [rxW, rxE]) {
+    for (let pz = rzN + 30; pz <= rzS - 30; pz += 30) {
+      if (Math.abs(pz) > 19) addPedestal(rx, pz);
     }
   }
 

@@ -871,6 +871,71 @@ export function createEquipmentAssembly(
       break;
     }
 
+    case "novec1230-bank":
+    case "co2-bank": {
+      const isCo2 = kind === "co2-bank";
+      const cylMat = new THREE.MeshStandardMaterial({
+        color: isCo2 ? 0x1e293b : 0x0284c7,
+        roughness: 0.28,
+        metalness: 0.65,
+      });
+      const rack = new THREE.Mesh(new THREE.BoxGeometry(14, 1.0, 5.5), mats.darkSteel);
+      rack.position.y = 0.5;
+      group.add(rack);
+      for (let i = -1.5; i <= 1.5; i += 1) {
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 12.2, 18), cylMat);
+        cyl.position.set(i * 3.2, 7.1, 0);
+        cyl.castShadow = true;
+        group.add(cyl);
+        const shoulder = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.75, 1.25, 1.2, 18),
+          isCo2 ? mats.hydrantPipe : mats.brass
+        );
+        shoulder.position.set(i * 3.2, 13.7, 0);
+        group.add(shoulder);
+        const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.4, 10), mats.brass);
+        valve.position.set(i * 3.2, 14.8, 0);
+        group.add(valve);
+      }
+      const manifold = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 12.4, 12), mats.fm200Pipe);
+      manifold.rotation.z = Math.PI / 2;
+      manifold.position.set(0, 15.8, 0);
+      group.add(manifold);
+      break;
+    }
+
+    case "gas-nozzle": {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 1.4, 12), mats.brass);
+      stem.position.y = -0.7;
+      group.add(stem);
+      const diffuser = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.55, 0.7, 16), mats.brass);
+      diffuser.position.y = -1.6;
+      group.add(diffuser);
+      break;
+    }
+
+    case "gas-release-panel":
+    case "vesda-detector": {
+      const isVesda = kind === "vesda-detector";
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(isVesda ? 2.6 : 3.4, isVesda ? 3.2 : 4.2, 1.2),
+        isVesda ? mats.darkSteel : mats.hydrantPipe
+      );
+      box.castShadow = true;
+      group.add(box);
+      const screen = new THREE.Mesh(
+        new THREE.BoxGeometry(1.8, 1.1, 0.12),
+        new THREE.MeshStandardMaterial({
+          color: isVesda ? 0x0ea5e9 : 0xf59e0b,
+          emissive: isVesda ? 0x0284c7 : 0xd97706,
+          emissiveIntensity: 0.75,
+        })
+      );
+      screen.position.set(0, 0.6, 0.62);
+      group.add(screen);
+      break;
+    }
+
     case "extinguisher-stand": {
       const tray = new THREE.Mesh(
         new THREE.BoxGeometry(6.5, 0.6, 3.2),

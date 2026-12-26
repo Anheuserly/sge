@@ -128,7 +128,7 @@ export default function TenderPrequalificationVault() {
         }}
       >
         {[
-          { label: "Quality Certification", value: "ISO 9001:2015", sub: "Audited & Certified" },
+          { label: "Statutory Standards", value: "NBC 2016 Part 4 & 8", sub: "DFS & CEA Compliant" },
           { label: "Dual GSTIN Filings", value: "Delhi & Haryana", sub: "Active & Good Standing" },
           { label: "MSME Classification", value: "Govt. of India", sub: "Udyam Registered" },
           { label: "Statutory Manpower", value: "EPFO & ESIC", sub: "100% On-Site Compliant" },

@@ -39,6 +39,11 @@ export type EquipmentKind =
   | "hooter-strobe"
   | "beam-detector"
   | "fm200-bank"
+  | "novec1230-bank"
+  | "co2-bank"
+  | "gas-nozzle"
+  | "gas-release-panel"
+  | "vesda-detector"
   | "extinguisher-stand"
   | "fire-door"
   | "hose-door"
@@ -63,7 +68,8 @@ export type SimulationMode =
   | "standby"
   | "jockey-test"
   | "fire-electric"
-  | "fire-diesel";
+  | "fire-diesel"
+  | "gas-suppression";
 
 export type PipeSystemType =
   | "hydrant"
@@ -361,13 +367,63 @@ export const EQUIPMENT_CATALOG: EquipmentCatalogItem[] = [
   },
   {
     kind: "fm200-bank",
-    label: "FM-200 / Novec 1230 Cylinder Bank",
+    label: "FM-200 / HFC-227ea Cylinder Bank",
     shortLabel: "FM-200 Bank",
     category: "suppression",
     mountType: "floor",
-    defaultSpec: "Clean Agent Seamless Cylinder Bank + Solenoid Actuator + PRD Vent",
+    defaultSpec: "Clean Agent Seamless Cylinder Bank (25/42 bar) + Solenoid Actuator + PRD Vent",
     codeRef: "NFPA 2001 / ISO 14520",
     unitLabel: "Bank",
+  },
+  {
+    kind: "novec1230-bank",
+    label: "Novec 1230 (FK-5-1-12) Cylinder Bank",
+    shortLabel: "Novec 1230",
+    category: "suppression",
+    mountType: "floor",
+    defaultSpec: "FK-5-1-12 Clean Agent Cylinder Bank (25 bar N2) + Manifold + Pressure Switch",
+    codeRef: "NFPA 2001 / UL / FM",
+    unitLabel: "Bank",
+  },
+  {
+    kind: "co2-bank",
+    label: "CO2 High-Pressure Total Flooding Bank",
+    shortLabel: "CO2 Bank",
+    category: "suppression",
+    mountType: "floor",
+    defaultSpec: "45 kg High-Pressure CO2 Seamless Cylinders + Master Selector Valve + Manifold",
+    codeRef: "NFPA 12 / IS 6382",
+    unitLabel: "Bank",
+  },
+  {
+    kind: "gas-nozzle",
+    label: "Clean Agent 360° Discharge Nozzle",
+    shortLabel: "Gas Nozzle",
+    category: "suppression",
+    mountType: "ceiling",
+    defaultSpec: "360° Brass/SS Orifice Nozzle for 10-Second Uniform Total Flooding",
+    codeRef: "NFPA 2001 Sec. 5.3",
+    unitLabel: "Nos",
+  },
+  {
+    kind: "gas-release-panel",
+    label: "Gas Agent Releasing Panel + Abort/Manual",
+    shortLabel: "Release Panel",
+    category: "suppression",
+    mountType: "wall",
+    defaultSpec: "Cross-Zoned Agent Releasing FACP + 30s Pre-Discharge Timer + Abort Switch",
+    codeRef: "NFPA 2001 / NFPA 72",
+    unitLabel: "Set",
+  },
+  {
+    kind: "vesda-detector",
+    label: "VESDA Aspirating Smoke Detector",
+    shortLabel: "VESDA ASD",
+    category: "alarm",
+    mountType: "wall",
+    defaultSpec: "Laser-Based Early Warning Aspirating Smoke Detection + Sampling Pipe",
+    codeRef: "NFPA 76 / EN 54-20",
+    unitLabel: "Nos",
   },
   {
     kind: "extinguisher-stand",
@@ -770,99 +826,299 @@ function buildPresetNodesAndPipes(
   }
 
   if (includeYardHydrants) {
-    const rxW = -halfW - 18;
-    const rxE = halfW + 18;
-    const rzN = -halfD - 16;
-    const rzS = halfD + 16;
+    // Route external 150mm MS yard ring main along inside face of compound boundary walls
+    // (matching createSiteEnvironment plot dimensions, clearing the 6m fire-tender driveway)
+    const plotW = Math.max(540, width + 260);
+    const plotD = Math.max(420, depth + 240);
+    const wallOffset = 8;
+    const rxW = -(plotW / 2) + wallOffset;
+    const rxE = plotW / 2 - wallOffset;
+    const rzN = -(plotD / 2) + wallOffset;
+    const rzS = plotD / 2 - wallOffset;
+    const pipeY = 3;
+    const trenchY = -1.2;
+    const gateClear = 18;
 
     nodes.push(
       {
-        id: "yard-hyd-1",
-        label: "External Yard Hydrant (West)",
+        id: "yard-hyd-nw",
+        label: "Corner Yard Hydrant (NW Wall)",
         category: "hydrant",
         kind: "yard-hydrant",
         floor: 0,
-        x: rxW,
+        x: rxW + 3,
         y: 0,
-        z: 0,
+        z: rzN + 14,
+        rotationY: Math.PI / 2,
+        spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet (NW Corner)",
+        codeRef: "IS 5290 / IS 908 / IS 13039",
+      },
+      {
+        id: "yard-hyd-ne",
+        label: "Corner Yard Hydrant (NE Wall)",
+        category: "hydrant",
+        kind: "yard-hydrant",
+        floor: 0,
+        x: rxE - 3,
+        y: 0,
+        z: rzN + 14,
+        rotationY: -Math.PI / 2,
+        spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet (NE Corner)",
+        codeRef: "IS 5290 / IS 908 / IS 13039",
+      },
+      {
+        id: "yard-hyd-sw",
+        label: "Corner Yard Hydrant (SW Wall)",
+        category: "hydrant",
+        kind: "yard-hydrant",
+        floor: 0,
+        x: rxW + 3,
+        y: 0,
+        z: rzS - 14,
+        rotationY: Math.PI / 2,
+        spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet (SW Corner)",
+        codeRef: "IS 5290 / IS 908 / IS 13039",
+      },
+      {
+        id: "yard-hyd-se",
+        label: "Corner Yard Hydrant (SE Wall)",
+        category: "hydrant",
+        kind: "yard-hydrant",
+        floor: 0,
+        x: rxE - 3,
+        y: 0,
+        z: rzS - 14,
+        rotationY: -Math.PI / 2,
+        spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet (SE Corner)",
+        codeRef: "IS 5290 / IS 908 / IS 13039",
+      },
+      {
+        id: "yard-hyd-1",
+        label: "Gate D Yard Hydrant (West Wall)",
+        category: "hydrant",
+        kind: "yard-hydrant",
+        floor: 0,
+        x: rxW + 3,
+        y: 0,
+        z: -26,
+        rotationY: Math.PI / 2,
         spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet",
         codeRef: "IS 5290 / IS 908",
       },
       {
         id: "yard-hyd-north",
-        label: "External Yard Hydrant (North)",
+        label: "Gate C Yard Hydrant (North Wall)",
         category: "hydrant",
         kind: "yard-hydrant",
         floor: 0,
-        x: 0,
+        x: 26,
         y: 0,
-        z: rzN,
-        spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet",
-        codeRef: "IS 5290 / IS 908",
-      },
-      {
-        id: "yard-hyd-south",
-        label: "External Yard Hydrant (South)",
-        category: "hydrant",
-        kind: "yard-hydrant",
-        floor: 0,
-        x: -20,
-        y: 0,
-        z: rzS,
+        z: rzN + 3,
+        rotationY: 0,
         spec: "63 mm Instantaneous Standpost Hydrant + Twin RRL Hose Cabinet",
         codeRef: "IS 5290 / IS 908",
       },
       {
         id: "yard-hyd-2",
-        label: "Fire Brigade 4-Way Inlet",
+        label: "Fire Brigade 4-Way Inlet (Gate A)",
         category: "hydrant",
         kind: "fb-inlet",
         floor: 0,
-        x: rxE,
+        x: -24,
         y: 0,
-        z: halfD - 10,
-        spec: "4-Way Collecting Head Breeching Inlet at Main Gate",
+        z: rzS - 3,
+        rotationY: Math.PI,
+        spec: "4-Way Collecting Head Breeching Inlet at Main Gate A",
         codeRef: "IS 904 / NBC Part-IV",
       }
     );
     pipes.push(
+      // West Compound Wall (split by Gate D underground culvert)
       {
-        id: "yard-ring-west",
-        label: "External Hydrant Ring Main West (150mm MS)",
+        id: "yard-ring-west-n",
+        label: "Yard Ring Main West-North Wall (150mm MS)",
         system: "hydrant",
-        from: [rxW, 2, rzN],
-        to: [rxW, 2, rzS],
+        from: [rxW, pipeY, rzN],
+        to: [rxW, pipeY, -gateClear],
         diaMm: 150,
       },
       {
-        id: "yard-ring-north",
-        label: "External Hydrant Ring Main North (150mm MS)",
+        id: "yard-ring-west-drop-n",
+        label: "Gate D Culvert Drop North",
         system: "hydrant",
-        from: [rxW, 2, rzN],
-        to: [rxE, 2, rzN],
+        from: [rxW, pipeY, -gateClear],
+        to: [rxW, trenchY, -gateClear],
         diaMm: 150,
       },
       {
-        id: "yard-ring-east",
-        label: "External Hydrant Ring Main East (150mm MS)",
+        id: "yard-ring-west-culvert",
+        label: "Gate D Underground Road Crossing (150mm MS)",
         system: "hydrant",
-        from: [rxE, 2, rzN],
-        to: [rxE, 2, rzS],
+        from: [rxW, trenchY, -gateClear],
+        to: [rxW, trenchY, gateClear],
         diaMm: 150,
       },
       {
-        id: "yard-ring-south",
-        label: "External Hydrant Ring Main South (150mm MS)",
+        id: "yard-ring-west-rise-s",
+        label: "Gate D Culvert Rise South",
         system: "hydrant",
-        from: [rxW, 2, rzS],
-        to: [rxE, 2, rzS],
+        from: [rxW, trenchY, gateClear],
+        to: [rxW, pipeY, gateClear],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-west-s",
+        label: "Yard Ring Main West-South Wall (150mm MS)",
+        system: "hydrant",
+        from: [rxW, pipeY, gateClear],
+        to: [rxW, pipeY, rzS],
+        diaMm: 150,
+      },
+      // North Compound Wall (split by Gate C underground culvert)
+      {
+        id: "yard-ring-north-w",
+        label: "Yard Ring Main North-West Wall (150mm MS)",
+        system: "hydrant",
+        from: [rxW, pipeY, rzN],
+        to: [-gateClear, pipeY, rzN],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-north-drop-w",
+        label: "Gate C Culvert Drop West",
+        system: "hydrant",
+        from: [-gateClear, pipeY, rzN],
+        to: [-gateClear, trenchY, rzN],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-north-culvert",
+        label: "Gate C Underground Road Crossing (150mm MS)",
+        system: "hydrant",
+        from: [-gateClear, trenchY, rzN],
+        to: [gateClear, trenchY, rzN],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-north-rise-e",
+        label: "Gate C Culvert Rise East",
+        system: "hydrant",
+        from: [gateClear, trenchY, rzN],
+        to: [gateClear, pipeY, rzN],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-north-e",
+        label: "Yard Ring Main North-East Wall (150mm MS)",
+        system: "hydrant",
+        from: [gateClear, pipeY, rzN],
+        to: [rxE, pipeY, rzN],
+        diaMm: 150,
+      },
+      // East Compound Wall (split by Gate B underground culvert)
+      {
+        id: "yard-ring-east-n",
+        label: "Yard Ring Main East-North Wall (150mm MS)",
+        system: "hydrant",
+        from: [rxE, pipeY, rzN],
+        to: [rxE, pipeY, -gateClear],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-east-drop-n",
+        label: "Gate B Culvert Drop North",
+        system: "hydrant",
+        from: [rxE, pipeY, -gateClear],
+        to: [rxE, trenchY, -gateClear],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-east-culvert",
+        label: "Gate B Underground Road Crossing (150mm MS)",
+        system: "hydrant",
+        from: [rxE, trenchY, -gateClear],
+        to: [rxE, trenchY, gateClear],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-east-rise-s",
+        label: "Gate B Culvert Rise South",
+        system: "hydrant",
+        from: [rxE, trenchY, gateClear],
+        to: [rxE, pipeY, gateClear],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-east-s",
+        label: "Yard Ring Main East-South Wall (150mm MS)",
+        system: "hydrant",
+        from: [rxE, pipeY, gateClear],
+        to: [rxE, pipeY, rzS],
+        diaMm: 150,
+      },
+      // South Compound Wall (split by Gate A underground culvert)
+      {
+        id: "yard-ring-south-w",
+        label: "Yard Ring Main South-West Wall (150mm MS)",
+        system: "hydrant",
+        from: [rxW, pipeY, rzS],
+        to: [-gateClear, pipeY, rzS],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-south-drop-w",
+        label: "Gate A Culvert Drop West",
+        system: "hydrant",
+        from: [-gateClear, pipeY, rzS],
+        to: [-gateClear, trenchY, rzS],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-south-culvert",
+        label: "Gate A Underground Road Crossing (150mm MS)",
+        system: "hydrant",
+        from: [-gateClear, trenchY, rzS],
+        to: [gateClear, trenchY, rzS],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-south-rise-e",
+        label: "Gate A Culvert Rise East",
+        system: "hydrant",
+        from: [gateClear, trenchY, rzS],
+        to: [gateClear, pipeY, rzS],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-south-e",
+        label: "Yard Ring Main South-East Wall (150mm MS)",
+        system: "hydrant",
+        from: [gateClear, pipeY, rzS],
+        to: [rxE, pipeY, rzS],
+        diaMm: 150,
+      },
+      // Underground Tie-In from West Wall Ring Main to Building Hydrant Riser Shaft
+      {
+        id: "yard-ring-tie-drop",
+        label: "Ring Main Tie-In Drop (West Wall)",
+        system: "hydrant",
+        from: [rxW, pipeY, riserZ],
+        to: [rxW, trenchY, riserZ],
         diaMm: 150,
       },
       {
         id: "yard-ring-tie",
-        label: "Ring Main Tie-In to Riser Shaft (150mm MS)",
+        label: "Underground Ring Main Tie-In to Riser Shaft (150mm MS)",
         system: "hydrant",
-        from: [rxW, 2, riserZ],
+        from: [rxW, trenchY, riserZ],
+        to: [riserX, trenchY, riserZ],
+        diaMm: 150,
+      },
+      {
+        id: "yard-ring-tie-rise",
+        label: "Ring Main Tie-In Riser Entry",
+        system: "hydrant",
+        from: [riserX, trenchY, riserZ],
         to: [riserX, 2, riserZ],
         diaMm: 150,
       }

@@ -158,6 +158,8 @@ export default function Fire3DSimulator() {
 
   // Simulation, Failover & Floor Valves
   const [simMode, setSimMode] = useState<SimulationMode>("standby");
+  const [gasAgent, setGasAgent] = useState<"FM-200" | "Novec 1230" | "CO2" | "IG-541">("Novec 1230");
+  const [gasRoomDims, setGasRoomDims] = useState({ l: 10, w: 8, h: 3.6 });
   const [fireFloor, setFireFloor] = useState<number>(1);
   const [mainsPower, setMainsPower] = useState<boolean>(true);
   const [mainPumpHealthy, setMainPumpHealthy] = useState<boolean>(true);
@@ -2203,6 +2205,7 @@ export default function Fire3DSimulator() {
                       { id: "jockey-test", label: "Jockey Pump Cut-In (6.6 kg/cm²)", color: "#3b82f6" },
                       { id: "fire-electric", label: "Fire Drill: Auto Pump Sequence", color: "#ef4444" },
                       { id: "fire-diesel", label: "Fire Drill: Force Diesel Pump", color: "#f97316" },
+                      { id: "gas-suppression", label: "Gas Suppression: Clean Agent Dump (NFPA 2001)", color: "#14b8a6" },
                     ] as const
                   ).map((m) => (
                     <button
@@ -2210,7 +2213,7 @@ export default function Fire3DSimulator() {
                       type="button"
                       onClick={() => {
                         setSimMode(m.id);
-                        if ((m.id === "fire-electric" || m.id === "fire-diesel") && sprinklerValves[fireFloor] !== false) {
+                        if ((m.id === "fire-electric" || m.id === "fire-diesel" || m.id === "gas-suppression") && sprinklerValves[fireFloor] !== false) {
                           fireAudio.playSprinklerPop();
                         }
                       }}
@@ -2237,6 +2240,53 @@ export default function Fire3DSimulator() {
               </div>
 
               {/* Power & Pump Failover Simulator */}
+              {simMode === "gas-suppression" && (
+                <div style={{ padding: 10, borderRadius: 8, backgroundColor: "rgba(20,184,166,0.1)", border: "1px solid rgba(20,184,166,0.45)", display: "grid", gap: 8 }}>
+                  <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#2dd4bf", textTransform: "uppercase" }}>
+                    NFPA 2001 / NFPA 12 Clean Agent Calculator
+                  </div>
+                  <select
+                    value={gasAgent}
+                    onChange={(e) => setGasAgent(e.target.value as any)}
+                    style={{ padding: "5px 8px", borderRadius: 6, background: "#0f172a", color: "#f8fafc", border: "1px solid #334155", fontSize: "0.76rem" }}
+                  >
+                    <option value="Novec 1230">Novec 1230 (FK-5-1-12 • 4.5% Conc.)</option>
+                    <option value="FM-200">FM-200 (HFC-227ea • 7.2% Conc.)</option>
+                    <option value="CO2">CO2 High-Pressure (NFPA 12 • 34%)</option>
+                    <option value="IG-541">Inergen IG-541 (Inert Gas • 40%)</option>
+                  </select>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
+                    {(["l", "w", "h"] as const).map((axis) => (
+                      <label key={axis} style={{ fontSize: "0.7rem", color: "#94a3b8", display: "grid", gap: 2 }}>
+                        {axis.toUpperCase()} (m)
+                        <input
+                          type="number"
+                          min={2}
+                          step={0.5}
+                          value={gasRoomDims[axis]}
+                          onChange={(e) => setGasRoomDims((p) => ({ ...p, [axis]: Math.max(1, Number(e.target.value) || 1) }))}
+                          style={{ width: "100%", padding: "4px 6px", borderRadius: 5, background: "#0f172a", color: "#fff", border: "1px solid #334155", fontSize: "0.75rem" }}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  {(() => {
+                    const vol = gasRoomDims.l * gasRoomDims.w * gasRoomDims.h;
+                    const factor = gasAgent === "Novec 1230" ? 0.63 : gasAgent === "FM-200" ? 0.56 : gasAgent === "CO2" ? 0.85 : 0.72;
+                    const massKg = Math.ceil(vol * factor);
+                    const cyls = Math.max(1, Math.ceil(massKg / 68));
+                    const nozzles = Math.max(1, Math.ceil((gasRoomDims.l * gasRoomDims.w) / 36));
+                    return (
+                      <div style={{ fontSize: "0.73rem", color: "#e2e8f0", lineHeight: 1.5 }}>
+                        <div>Volume: <strong>{vol.toFixed(1)} m³</strong> &bull; Agent: <strong>{massKg} kg</strong></div>
+                        <div>Cylinders (80L): <strong>{cyls} Nos</strong> &bull; 360° Nozzles: <strong>{nozzles} Nos</strong></div>
+                        <div>Discharge: <strong>10s</strong> &bull; Retention Hold: <strong>10 min</strong></div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
               <div style={{ padding: 10, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(148,163,184,0.2)", display: "grid", gap: 8, userSelect: "none" }}>
                 <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#fbbf24", textTransform: "uppercase" }}>
                   Power &amp; Pump Failover Test

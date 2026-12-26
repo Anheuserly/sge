@@ -18,6 +18,7 @@ const ebookRoutes: RouteConfig[] = (ebooksManifest as { slug: string }[]).map((b
 const routes: RouteConfig[] = [
   { path: "", priority: 1.0, changeFrequency: "daily" },
   { path: "/tools", priority: 0.95, changeFrequency: "daily" },
+  { path: "/map", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools/fire-hydraulics", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools/gas-suppression", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools/transformer-sizing", priority: 0.9, changeFrequency: "weekly" },

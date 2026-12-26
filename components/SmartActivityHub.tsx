@@ -948,10 +948,10 @@ export default function SmartActivityHub() {
 
           <div>
             <strong style={{ display: "block", color: "var(--navy)", fontSize: "1.05rem" }}>
-              NSIC – ISO 9001:2008 Certified
+              MSME Udyam &amp; EPFO/ESIC Compliant
             </strong>
             <span style={{ fontSize: "0.85rem", color: "#64748b" }}>
-              Quality Assured Execution for Design, Supply, Testing &amp; Commissioning.
+              Verified Statutory Execution for Design, Supply, Testing &amp; Commissioning.
             </span>
           </div>
 

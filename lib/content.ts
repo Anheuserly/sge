@@ -3,7 +3,7 @@ export const company = {
   legal: "Rebranded corporate entity of S. S. Engineers & Consultants",
   tagline: "Fire, Plumbing, Electrical, Architectural & AMC Solutions",
   founded: "July 1997",
-  iso: "NSIC – ISO 9001:2008",
+  iso: "MSME Udyam & Statutory Compliant (NBC 2016)",
   overview:
     "Established in July 1997, Shree Ganesh Enterprises delivers end-to-end fire protection, IBMS, e-security, plumbing, electrical, and architectural engineering solutions. We handle design, supply, installation, testing, commissioning, maintenance, and digital AMC management with compliance and reliable execution.",
   association:
@@ -308,8 +308,8 @@ export const maintenance = [
 ];
 
 export const certifications = [
-  "NSIC – ISO 9001:2008",
-  "MSME registration",
+  "MSME Udyam registration",
+  "GST registration (07ITNPS4205M1ZZ)",
   "GST registration",
   "ESIC registration",
   "Government of India departmental recognition",
