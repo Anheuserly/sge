@@ -69,25 +69,25 @@ export interface StageTowerSpec {
 }
 
 const STAGE_SLOTS = [
-  { id: "S1", code: "S1", title: "Developers & Owners", subtitle: "Real Estate & Sponsors (Open)", accent: "#0284c7", x: -34, z: 22, crownType: "helipad" as const },
-  { id: "S2A", code: "S2A", title: "Architects & Consultants", subtitle: "Design & MEP Engineering", accent: "#2563eb", x: -12, z: 22, crownType: "spire" as const },
-  { id: "S2B", code: "S2B", title: "Turnkey Interiors", subtitle: "Commercial & Retail Fit-Out", accent: "#3b82f6", x: 12, z: 22, crownType: "solar" as const },
-  { id: "S3", code: "S3", title: "Plumbing & Water", subtitle: "Pumps, Pipes & WTP/STP", accent: "#0891b2", x: 34, z: 22, crownType: "solar" as const },
-  { id: "S4A", code: "S4A", title: "Electrical & Power", subtitle: "HT/LT Panels & Cabling", accent: "#d97706", x: -30, z: -4, crownType: "solar" as const },
-  { id: "S4B", code: "S4B", title: "ELV, BMS & Security", subtitle: "Smart Automation & FAS", accent: "#7c3aed", x: -10, z: -4, crownType: "radar" as const },
-  { id: "S5A", code: "S5A", title: "Fire Suppression", subtitle: "Hydrants, Sprinklers & Gas", accent: "#dc2626", x: 10, z: -4, crownType: "helipad" as const },
-  { id: "S5B", code: "S5B", title: "Fire Detection", subtitle: "Alarms, Cabinets & Gear", accent: "#ef4444", x: 30, z: -4, crownType: "spire" as const },
+  { id: "S1", code: "S1", title: "Developers & Owners", subtitle: "Real Estate & Sponsors (Open)", accent: "#0284c7", x: -36, z: 24, crownType: "helipad" as const },
+  { id: "S2A", code: "S2A", title: "Architects & Consultants", subtitle: "Design & MEP Engineering", accent: "#2563eb", x: -12, z: 24, crownType: "spire" as const },
+  { id: "S2B", code: "S2B", title: "Turnkey Interiors", subtitle: "Commercial & Retail Fit-Out", accent: "#3b82f6", x: 12, z: 24, crownType: "solar" as const },
+  { id: "S3", code: "S3", title: "Plumbing & Water", subtitle: "Pumps, Pipes & WTP/STP", accent: "#0891b2", x: 36, z: 24, crownType: "solar" as const },
+  { id: "S4A", code: "S4A", title: "Electrical & Power", subtitle: "HT/LT Panels & Cabling", accent: "#d97706", x: -32, z: -2, crownType: "solar" as const },
+  { id: "S4B", code: "S4B", title: "ELV, BMS & Security", subtitle: "Smart Automation & FAS", accent: "#7c3aed", x: -10, z: -2, crownType: "radar" as const },
+  { id: "S5A", code: "S5A", title: "Fire Suppression", subtitle: "Hydrants, Sprinklers & Gas", accent: "#dc2626", x: 10, z: -2, crownType: "helipad" as const },
+  { id: "S5B", code: "S5B", title: "Fire Detection", subtitle: "Alarms, Cabinets & Gear", accent: "#ef4444", x: 32, z: -2, crownType: "spire" as const },
   { id: "S6", code: "S6", title: "HVAC & Ventilation", subtitle: "Chillers, AHUs & Jet-Fans", accent: "#059669", x: -14, z: -28, crownType: "chiller" as const },
   { id: "S7", code: "S7", title: "AMC & Regional Hubs", subtitle: "Pan-India O&M & FMC", accent: "#0f766e", x: 14, z: -28, crownType: "radar" as const },
 ];
 
 const SKYBRIDGES: [string, string, number][] = [
   ["S1", "S2A", 2],
-  ["S2A", "S2B", 3],
-  ["S2B", "S3", 2],
-  ["S4A", "S4B", 2],
-  ["S5A", "S5B", 2],
-  ["S6", "S7", 1],
+  ["S2A", "S2B", 4],
+  ["S2B", "S3", 3],
+  ["S4A", "S4B", 3],
+  ["S5A", "S5B", 3],
+  ["S6", "S7", 2],
 ];
 
 function sortBusinesses(list: EcosystemBusiness[]): EcosystemBusiness[] {
@@ -100,6 +100,7 @@ function sortBusinesses(list: EcosystemBusiness[]): EcosystemBusiness[] {
   );
 }
 
+/** 1 Business = 1 Dedicated Architectural Floor (dynamic skyline height per stage) */
 function buildStageTowers(items: EcosystemBusiness[]): StageTowerSpec[] {
   const used = new Set<string>();
   const take = (pred: (b: EcosystemBusiness) => boolean) => {
@@ -135,17 +136,98 @@ function buildStageTowers(items: EcosystemBusiness[]): StageTowerSpec[] {
   return STAGE_SLOTS.map((slot) => {
     const list = buckets[slot.id] || [];
     const isEmpty = list.length === 0;
-    const floors = isEmpty ? 4 : Math.min(6, Math.max(2, Math.ceil(list.length / 4)));
+    // Every business owns 1 full dedicated floor!
+    const floors = isEmpty ? 4 : list.length;
     return {
       ...slot,
-      width: 11.5,
-      depth: 11.5,
+      width: 11.2,
+      depth: 11.2,
       floors,
-      floorHeight: 3.1,
+      floorHeight: 2.35,
       isEmptyReserved: isEmpty,
       businesses: list,
     };
   });
+}
+
+// Procedural PBR Canvas Textures for Photorealistic Architecture
+function createConcreteTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#f1f0ee";
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 3200; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const v = 225 + Math.floor(Math.random() * 25);
+    ctx.fillStyle = `rgb(${v},${v - 1},${v - 3})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  ctx.strokeStyle = "rgba(180, 178, 172, 0.35)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0, 0, 256, 256);
+  ctx.beginPath();
+  ctx.moveTo(128, 0);
+  ctx.lineTo(128, 256);
+  ctx.moveTo(0, 128);
+  ctx.lineTo(256, 128);
+  ctx.stroke();
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 4);
+  return tex;
+}
+
+function createGlassMullionTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d")!;
+  const grad = ctx.createLinearGradient(0, 0, 256, 128);
+  grad.addColorStop(0, "rgba(186, 230, 253, 0.35)");
+  grad.addColorStop(0.5, "rgba(224, 242, 254, 0.18)");
+  grad.addColorStop(1, "rgba(147, 197, 253, 0.32)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 128);
+  // Dark anodized aluminum mullions
+  ctx.fillStyle = "rgba(30, 41, 59, 0.65)";
+  for (let x = 0; x <= 256; x += 64) {
+    ctx.fillRect(x, 0, 4, 128);
+  }
+  ctx.fillRect(0, 0, 256, 5);
+  ctx.fillRect(0, 123, 256, 5);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+
+function createAsphaltTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#334155";
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 4000; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const v = 42 + Math.floor(Math.random() * 26);
+    ctx.fillStyle = `rgb(${v},${v + 8},${v + 20})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  // Center dashed road markings
+  ctx.fillStyle = "rgba(241, 245, 249, 0.75)";
+  ctx.fillRect(124, 16, 8, 48);
+  ctx.fillRect(124, 144, 8, 48);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 10);
+  return tex;
 }
 
 const ORIGIN_LAT = 28.6139;
@@ -185,23 +267,25 @@ interface PlacedNode {
   height: number;
 }
 
+/** In Campus mode, each business owns 1 full floor of its stage tower */
 function computeCampusPlacements(towers: StageTowerSpec[]): PlacedNode[] {
   const placed: PlacedNode[] = [];
   for (const t of towers) {
     if (t.isEmptyReserved) continue;
-    const perFloor = Math.ceil(t.businesses.length / t.floors);
     t.businesses.forEach((biz, idx) => {
-      const floorIdx = Math.min(t.floors - 1, Math.floor(idx / perFloor));
-      const slotOnFloor = idx % perFloor;
-      const cols = Math.min(2, perFloor);
-      const rows = Math.ceil(perFloor / cols);
-      const col = slotOnFloor % cols;
-      const row = Math.floor(slotOnFloor / cols);
-      const ox = cols === 1 ? 0 : (col - (cols - 1) / 2) * (5.4 / Math.max(1, cols - 1));
-      const oz = rows === 1 ? 0 : (row - (rows - 1) / 2) * (5.4 / Math.max(1, rows - 1));
-      const yBase = 0.7 + floorIdx * t.floorHeight;
-      const suiteH = 1.65;
-      placed.push({ biz, towerId: t.id, floorNum: floorIdx + 1, x: t.x + ox, yBase, yTop: yBase + suiteH, z: t.z + oz, height: suiteH });
+      const floorNum = idx + 1;
+      const yBase = 0.7 + idx * t.floorHeight;
+      const suiteH = t.floorHeight - 0.35;
+      placed.push({
+        biz,
+        towerId: t.id,
+        floorNum,
+        x: t.x,
+        yBase,
+        yTop: yBase + suiteH,
+        z: t.z,
+        height: suiteH,
+      });
     });
   }
   return placed;
@@ -238,18 +322,18 @@ function computeGeoPlacements(items: EcosystemBusiness[]): PlacedNode[] {
 
 function addRealisticTree(scene: THREE.Scene, x: number, z: number, scale = 1) {
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.18 * scale, 0.26 * scale, 1.4 * scale, 8),
+    new THREE.CylinderGeometry(0.18 * scale, 0.28 * scale, 1.5 * scale, 8),
     new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 })
   );
-  trunk.position.set(x, 0.7 * scale, z);
+  trunk.position.set(x, 0.75 * scale, z);
   trunk.castShadow = true;
   scene.add(trunk);
 
   const foliage = new THREE.Mesh(
-    new THREE.DodecahedronGeometry(1.15 * scale, 1),
+    new THREE.DodecahedronGeometry(1.2 * scale, 1),
     new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.85 })
   );
-  foliage.position.set(x, 2.0 * scale, z);
+  foliage.position.set(x, 2.1 * scale, z);
   foliage.castShadow = true;
   scene.add(foliage);
 }
@@ -265,7 +349,7 @@ export default function AmcMepIsometricMap() {
   const [hovered, setHovered] = useState<EcosystemBusiness | null>(null);
   const [userCoord, setUserCoord] = useState<{ lat: number; lng: number; label: string } | null>(null);
   const [locating, setLocating] = useState(false);
-  const [labels, setLabels] = useState<{ id: string; name: string; category: string; x: number; y: number }[]>([]);
+  const [labels, setLabels] = useState<{ id: string; name: string; floorNum?: number; towerId?: string; x: number; y: number }[]>([]);
   const [towerTags, setTowerTags] = useState<{ id: string; code: string; title: string; sub: string; x: number; y: number }[]>([]);
 
   const focusTargetRef = useRef<((biz: EcosystemBusiness) => void) | null>(null);
@@ -348,11 +432,11 @@ export default function AmcMepIsometricMap() {
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     const aspect = width / height;
-    const frustum = mapMode === "campus" ? 58 : 68;
+    const frustum = mapMode === "campus" ? 72 : 68;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xdbeafe);
-    scene.fog = new THREE.FogExp2(0xdbeafe, 0.0014);
+    scene.fog = new THREE.FogExp2(0xdbeafe, 0.0012);
 
     const camera = new THREE.OrthographicCamera(
       (-frustum * aspect) / 2,
@@ -360,10 +444,10 @@ export default function AmcMepIsometricMap() {
       frustum / 2,
       -frustum / 2,
       0.1,
-      500
+      600
     );
-    camera.position.set(64, 52, 64);
-    camera.lookAt(0, 4, 0);
+    camera.position.set(76, 62, 76);
+    camera.lookAt(0, 12, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(width, height);
@@ -371,7 +455,7 @@ export default function AmcMepIsometricMap() {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.06;
     container.appendChild(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -382,68 +466,64 @@ export default function AmcMepIsometricMap() {
     controls.dampingFactor = 0.06;
     controls.maxPolarAngle = Math.PI / 2.2;
     controls.minPolarAngle = 0.3;
-    controls.minZoom = 0.6;
-    controls.maxZoom = 5.0;
+    controls.minZoom = 0.55;
+    controls.maxZoom = 5.5;
 
     // Warm Golden-Hour Architectural Daylight
-    scene.add(new THREE.HemisphereLight(0xf0f9ff, 0xd6d3d1, 0.95));
-    const sun = new THREE.DirectionalLight(0xfff7ed, 2.2);
-    sun.position.set(60, 95, 45);
+    scene.add(new THREE.HemisphereLight(0xf0f9ff, 0xd6d3d1, 0.98));
+    const sun = new THREE.DirectionalLight(0xfff7ed, 2.25);
+    sun.position.set(70, 110, 50);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -85;
-    sun.shadow.camera.right = 85;
-    sun.shadow.camera.top = 85;
-    sun.shadow.camera.bottom = -85;
+    sun.shadow.camera.left = -95;
+    sun.shadow.camera.right = 95;
+    sun.shadow.camera.top = 95;
+    sun.shadow.camera.bottom = -95;
     scene.add(sun);
 
-    // Architectural Masterplan Terrain
+    const concreteTex = createConcreteTexture();
+    const glassMullionTex = createGlassMullionTexture();
+    const asphaltTex = createAsphaltTexture();
+
     const terrain = new THREE.Mesh(
-      new THREE.PlaneGeometry(360, 360),
-      new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.95 })
+      new THREE.PlaneGeometry(380, 380),
+      new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xe7e5e4, roughness: 0.94 })
     );
     terrain.rotation.x = -Math.PI / 2;
     terrain.position.y = -0.05;
     terrain.receiveShadow = true;
     scene.add(terrain);
 
-    // Architectural Materials (Realistic Stone, Brushed Steel, Low-E Glass, Warm Interior)
-    const limestoneMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.72, metalness: 0.05 });
-    const charcoalSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.75 });
-    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.88 });
-    const glassCurvedMat = new THREE.MeshPhysicalMaterial({
-      color: 0x93c5fd,
+    const limestoneMat = new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xf5f5f4, roughness: 0.72, metalness: 0.05 });
+    const charcoalSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.78 });
+    const asphaltMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.88 });
+    const glassFacadeMat = new THREE.MeshPhysicalMaterial({
+      map: glassMullionTex,
+      color: 0xbae6fd,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.42,
       roughness: 0.08,
-      metalness: 0.2,
-    });
-    const warmPodMat = new THREE.MeshStandardMaterial({
-      color: 0xf8fafc,
-      emissive: 0xfef3c7,
-      emissiveIntensity: 0.22,
-      roughness: 0.35,
-      metalness: 0.2,
+      metalness: 0.25,
     });
 
     const interactiveMeshes: THREE.Mesh[] = [];
     const nodeMap = new Map<string, { mesh: THREE.Mesh; node: PlacedNode }>();
 
     if (mapMode === "campus") {
-      // Paved Campus Boulevard Roads
-      const mainRoadEW = new THREE.Mesh(new THREE.BoxGeometry(105, 0.08, 6.5), asphaltMat);
-      mainRoadEW.position.set(0, 0.01, 9);
+      // Paved Campus Boulevard Roads with Lane Markings
+      const mainRoadEW = new THREE.Mesh(new THREE.BoxGeometry(110, 0.08, 6.8), asphaltMat);
+      mainRoadEW.position.set(0, 0.01, 11);
       mainRoadEW.receiveShadow = true;
       scene.add(mainRoadEW);
 
-      const mainRoadNS = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.08, 86), asphaltMat);
-      mainRoadNS.position.set(0, 0.01, -4);
+      const mainRoadNS = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.08, 92), asphaltMat);
+      mainRoadNS.position.set(0, 0.01, -2);
       mainRoadNS.receiveShadow = true;
       scene.add(mainRoadNS);
 
-      // Central Landscaped Reflecting Pool & Lawn
+      // Central Landscaped Lawn & Reflecting Pool
       const lawn = new THREE.Mesh(
-        new THREE.BoxGeometry(28, 0.12, 12),
+        new THREE.BoxGeometry(26, 0.12, 12),
         new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.9 })
       );
       lawn.position.set(0, 0.02, -16);
@@ -451,19 +531,18 @@ export default function AmcMepIsometricMap() {
       scene.add(lawn);
 
       const pool = new THREE.Mesh(
-        new THREE.BoxGeometry(12, 0.16, 5),
-        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.82 })
+        new THREE.BoxGeometry(12, 0.16, 5.2),
+        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 })
       );
       pool.position.set(0, 0.04, -16);
       scene.add(pool);
 
-      // Perimeter Architectural Landscaping Trees
       for (const [tx, tz] of [
-        [-44, 22], [-44, 8], [-44, -6], [-44, -20],
-        [44, 22], [44, 8], [44, -6], [44, -20],
-        [-22, 33], [0, 33], [22, 33], [-24, -38], [24, -38],
+        [-46, 24], [-46, 10], [-46, -4], [-46, -18],
+        [46, 24], [46, 10], [46, -4], [46, -18],
+        [-24, 35], [0, 35], [24, 35], [-24, -38], [24, -38],
       ]) {
-        addRealisticTree(scene, tx, tz, 1.15);
+        addRealisticTree(scene, tx, tz, 1.2);
       }
 
       const towerMap = new Map<string, StageTowerSpec>();
@@ -474,10 +553,10 @@ export default function AmcMepIsometricMap() {
 
         // Travertine Stone Podium
         const podium = new THREE.Mesh(
-          new THREE.BoxGeometry(t.width + 2.6, 0.65, t.depth + 2.6),
-          new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.75, transparent: !isTowerActive, opacity })
+          new THREE.BoxGeometry(t.width + 2.6, 0.7, t.depth + 2.6),
+          new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xd6d3d1, roughness: 0.75, transparent: !isTowerActive, opacity })
         );
-        podium.position.set(t.x, 0.32, t.z);
+        podium.position.set(t.x, 0.35, t.z);
         podium.receiveShadow = true;
         podium.castShadow = true;
         scene.add(podium);
@@ -486,23 +565,21 @@ export default function AmcMepIsometricMap() {
         const totalH = t.floors * t.floorHeight;
         for (const sx of [-1, 1]) {
           for (const sz of [-1, 1]) {
-            const col = new THREE.Mesh(
-              new THREE.BoxGeometry(0.45, totalH, 0.45),
-              charcoalSteelMat
-            );
-            col.position.set(t.x + sx * (t.width / 2 - 0.25), 0.65 + totalH / 2, t.z + sz * (t.depth / 2 - 0.25));
+            const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, totalH, 0.45), charcoalSteelMat);
+            col.position.set(t.x + sx * (t.width / 2 - 0.25), 0.7 + totalH / 2, t.z + sz * (t.depth / 2 - 0.25));
             col.castShadow = true;
             scene.add(col);
           }
         }
 
-        // Floor Slabs + Architectural Glass Curtain Walls
+        // Floor Slabs + Textured Curtain-Wall Glass per Floor
         for (let f = 1; f <= t.floors; f++) {
-          const floorY = 0.65 + (f - 1) * t.floorHeight;
+          const floorY = 0.7 + (f - 1) * t.floorHeight;
           const isUpperHidden = activeFloor !== "all" && f > activeFloor;
           const slab = new THREE.Mesh(
-            new THREE.BoxGeometry(t.width, 0.26, t.depth),
+            new THREE.BoxGeometry(t.width, 0.24, t.depth),
             new THREE.MeshStandardMaterial({
+              map: concreteTex,
               color: activeFloor === f ? 0xe0f2fe : 0xf5f5f4,
               roughness: 0.65,
               transparent: isUpperHidden || !isTowerActive,
@@ -515,17 +592,17 @@ export default function AmcMepIsometricMap() {
           scene.add(slab);
 
           const glass = new THREE.Mesh(
-            new THREE.BoxGeometry(t.width - 0.4, t.floorHeight - 0.3, t.depth - 0.4),
+            new THREE.BoxGeometry(t.width - 0.35, t.floorHeight - 0.26, t.depth - 0.35),
             isUpperHidden || !isTowerActive
               ? new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.05 })
-              : glassCurvedMat
+              : glassFacadeMat
           );
           glass.position.set(t.x, floorY + t.floorHeight / 2, t.z);
           scene.add(glass);
         }
 
         // Roof Slab & Realistic MEP Crown
-        const roofY = 0.65 + totalH;
+        const roofY = 0.7 + totalH;
         const roof = new THREE.Mesh(new THREE.BoxGeometry(t.width + 0.3, 0.38, t.depth + 0.3), limestoneMat);
         roof.position.set(t.x, roofY, t.z);
         roof.castShadow = true;
@@ -537,8 +614,8 @@ export default function AmcMepIsometricMap() {
             pad.position.set(t.x, roofY + 0.28, t.z);
             scene.add(pad);
           } else if (t.crownType === "spire") {
-            const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.28, 4.5, 8), charcoalSteelMat);
-            spire.position.set(t.x, roofY + 2.4, t.z);
+            const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.28, 5.2, 8), charcoalSteelMat);
+            spire.position.set(t.x, roofY + 2.7, t.z);
             scene.add(spire);
           } else if (t.crownType === "chiller") {
             const chiller = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.5, 2.8), charcoalSteelMat);
@@ -556,40 +633,50 @@ export default function AmcMepIsometricMap() {
         }
       }
 
-      // Elevated Architectural Glass Skybridges
+      // Elevated Glass Skybridges
       for (const [idA, idB, flr] of SKYBRIDGES) {
         const a = towerMap.get(idA);
         const b = towerMap.get(idB);
         if (!a || !b) continue;
-        const y = 0.65 + (flr - 0.5) * a.floorHeight;
+        const f = Math.min(flr, a.floors, b.floors);
+        const y = 0.7 + (f - 0.5) * a.floorHeight;
         const len = Math.hypot(b.x - a.x, b.z - a.z) - a.width;
         if (len <= 0.5) continue;
-        const bridge = new THREE.Mesh(new THREE.BoxGeometry(len, 1.25, 2.2), glassCurvedMat);
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(len, 1.25, 2.2), glassFacadeMat);
         bridge.position.set((a.x + b.x) / 2, y, (a.z + b.z) / 2);
         scene.add(bridge);
       }
 
-      // Warm Illuminated Interior Office Suites
+      // 1 Full Furnished Corporate Floor Interior Owned by Each Business
       for (const node of placedAll) {
         const acc = ACCENT_HEX[node.biz.category] || { hex: 0x0284c7 };
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.15, node.height, 2.15), warmPodMat.clone());
-        mesh.position.set(node.x, node.yBase + node.height / 2, node.z);
+        const floorPlateMat = new THREE.MeshStandardMaterial({
+          color: 0xfefce8,
+          emissive: 0xfef3c7,
+          emissiveIntensity: node.biz.verified ? 0.35 : 0.16,
+          roughness: 0.35,
+          metalness: 0.15,
+        });
+        // Full-floor interior volume (interactive clickable mesh for that business!)
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(8.8, node.height * 0.78, 8.8), floorPlateMat);
+        mesh.position.set(node.x, node.yBase + node.height * 0.46, node.z);
         mesh.castShadow = true;
         mesh.userData = { biz: node.biz, node };
         scene.add(mesh);
         interactiveMeshes.push(mesh);
 
-        // Subtle thin top trim band for discipline recognition
-        const trim = new THREE.Mesh(
-          new THREE.BoxGeometry(2.2, 0.16, 2.2),
-          new THREE.MeshStandardMaterial({ color: acc.hex, roughness: 0.35 })
+        // Subtle Brand-Discipline Perimeter Fascia Strip on the Floor Slab Edge
+        const fascia = new THREE.Mesh(
+          new THREE.BoxGeometry(9.4, 0.16, 9.4),
+          new THREE.MeshStandardMaterial({ color: acc.hex, roughness: 0.4 })
         );
-        trim.position.set(node.x, node.yBase + node.height + 0.05, node.z);
-        scene.add(trim);
+        fascia.position.set(node.x, node.yBase + node.height - 0.05, node.z);
+        scene.add(fascia);
+
         nodeMap.set(node.biz.id, { mesh, node });
       }
     } else {
-      // Geo Coordinates Architectural Map
+      // Geo Coordinates Map
       for (const r of [14, 28, 42, 58]) {
         const ring = new THREE.Mesh(
           new THREE.RingGeometry(r - 0.14, r + 0.14, 96),
@@ -612,11 +699,7 @@ export default function AmcMepIsometricMap() {
         const baseW = node.biz.verified ? 1.9 : 1.5;
         const mesh = new THREE.Mesh(
           new THREE.BoxGeometry(baseW, node.height, baseW),
-          new THREE.MeshStandardMaterial({
-            color: node.biz.verified ? 0xf8fafc : 0xcbd5e1,
-            roughness: 0.28,
-            metalness: 0.3,
-          })
+          new THREE.MeshStandardMaterial({ color: node.biz.verified ? 0xf8fafc : 0xcbd5e1, roughness: 0.28, metalness: 0.3 })
         );
         mesh.position.set(node.x, 0.32 + node.height / 2, node.z);
         mesh.castShadow = true;
@@ -694,7 +777,7 @@ export default function AmcMepIsometricMap() {
       if (hits.length > 0) {
         const biz = hits[0].object.userData.biz as EcosystemBusiness;
         const entry = nodeMap.get(biz.id);
-        if (entry) controls.target.set(entry.node.x, entry.node.yBase + 1.5, entry.node.z);
+        if (entry) controls.target.set(entry.node.x, entry.node.yBase + 1.2, entry.node.z);
         setSelected(biz);
       }
     };
@@ -706,8 +789,8 @@ export default function AmcMepIsometricMap() {
     focusTargetRef.current = (biz: EcosystemBusiness) => {
       const entry = nodeMap.get(biz.id);
       if (!entry) return;
-      controls.target.set(entry.node.x, entry.node.yBase + 1.2, entry.node.z);
-      camera.position.set(entry.node.x + 32, entry.node.yBase + 30, entry.node.z + 32);
+      controls.target.set(entry.node.x, entry.node.yBase + 1.0, entry.node.z);
+      camera.position.set(entry.node.x + 34, entry.node.yBase + 28, entry.node.z + 34);
       camera.zoom = 2.4;
       camera.updateProjectionMatrix();
       setSelected(biz);
@@ -715,8 +798,8 @@ export default function AmcMepIsometricMap() {
 
     focusTowerRef.current = (towerId: string) => {
       if (towerId === "All") {
-        controls.target.set(0, 4, 0);
-        camera.position.set(64, 52, 64);
+        controls.target.set(0, 12, 0);
+        camera.position.set(76, 62, 76);
         camera.zoom = 1;
         camera.updateProjectionMatrix();
         return;
@@ -724,8 +807,8 @@ export default function AmcMepIsometricMap() {
       const t = stageTowers.find((x) => x.id === towerId);
       if (!t) return;
       controls.target.set(t.x, (t.floors * t.floorHeight) / 2, t.z);
-      camera.position.set(t.x + 32, 32, t.z + 32);
-      camera.zoom = 1.9;
+      camera.position.set(t.x + 38, (t.floors * t.floorHeight) / 2 + 30, t.z + 38);
+      camera.zoom = 1.6;
       camera.updateProjectionMatrix();
     };
 
@@ -738,8 +821,8 @@ export default function AmcMepIsometricMap() {
     };
 
     resetViewRef.current = () => {
-      controls.target.set(0, 4, 0);
-      camera.position.set(64, 52, 64);
+      controls.target.set(0, 12, 0);
+      camera.position.set(76, 62, 76);
       camera.zoom = 1;
       camera.updateProjectionMatrix();
       setSelected(null);
@@ -772,11 +855,11 @@ export default function AmcMepIsometricMap() {
 
       for (const [id, entry] of nodeMap.entries()) {
         const isVis = visibleIds.has(id);
-        const isHov = hoveredId === id;
+        const isHov = hoveredId === id || selected?.id === id;
         const mat = entry.mesh.material as THREE.MeshStandardMaterial;
-        mat.opacity = isVis ? 1 : 0.12;
+        mat.opacity = isVis ? 1 : 0.1;
         mat.transparent = !isVis;
-        entry.mesh.scale.y = isHov ? 1.18 : 1.0;
+        mat.emissiveIntensity = isHov ? 0.65 : entry.node.biz.verified ? 0.35 : 0.16;
       }
 
       if (gpsRing) {
@@ -797,23 +880,30 @@ export default function AmcMepIsometricMap() {
             hoveredId === node.biz.id ||
             selected?.id === node.biz.id ||
             search.trim().length > 0 ||
-            camera.zoom >= 2.2 ||
-            (mapMode === "campus" && activeTowerId !== "All" && activeFloor !== "all");
+            (mapMode === "campus" && activeTowerId !== "All" && camera.zoom >= 1.35) ||
+            camera.zoom >= 2.2;
           if (!showLabel) continue;
-          projVec.set(node.x, node.yTop + 0.4, node.z);
+          projVec.set(node.x, node.yBase + node.height * 0.5, node.z);
           projVec.project(camera);
           const sx = (projVec.x * 0.5 + 0.5) * w;
           const sy = (-projVec.y * 0.5 + 0.5) * h;
           if (sx >= 24 && sx <= w - 24 && sy >= 24 && sy <= h - 24) {
-            nextLabels.push({ id: node.biz.id, name: node.biz.name, category: node.biz.category, x: sx, y: sy });
+            nextLabels.push({
+              id: node.biz.id,
+              name: node.biz.name,
+              floorNum: node.floorNum,
+              towerId: node.towerId,
+              x: sx,
+              y: sy,
+            });
           }
         }
-        setLabels(nextLabels.slice(0, 20));
+        setLabels(nextLabels.slice(0, 18));
 
         if (mapMode === "campus") {
           const nextTags: typeof towerTags = [];
           for (const t of stageTowers) {
-            projVec.set(t.x, 0.9 + t.floors * t.floorHeight + 2.6, t.z);
+            projVec.set(t.x, 0.9 + t.floors * t.floorHeight + 2.8, t.z);
             projVec.project(camera);
             const sx = (projVec.x * 0.5 + 0.5) * w;
             const sy = (-projVec.y * 0.5 + 0.5) * h;
@@ -822,7 +912,7 @@ export default function AmcMepIsometricMap() {
                 id: t.id,
                 code: t.code,
                 title: t.title,
-                sub: t.isEmptyReserved ? "Developers Ready" : `${t.businesses.length} Partners`,
+                sub: t.isEmptyReserved ? "Developers Ready" : `${t.floors} Floors`,
                 x: sx,
                 y: sy,
               });
@@ -842,6 +932,9 @@ export default function AmcMepIsometricMap() {
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      concreteTex.dispose();
+      glassMullionTex.dispose();
+      asphaltTex.dispose();
       controls.dispose();
       pmrem.dispose();
       renderer.dispose();
@@ -857,10 +950,9 @@ export default function AmcMepIsometricMap() {
 
   return (
     <div style={{ position: "relative", width: "100vw", height: "100vh", overflow: "hidden", background: "#dbeafe" }}>
-      {/* Full-Screen 3D Architectural Canvas */}
       <div ref={mountRef} style={{ width: "100%", height: "100%" }} />
 
-      {/* Minimal Floating Labels */}
+      {/* Minimal Floating Tower & Floor Owner Labels */}
       <div style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden" }}>
         {towerTags.map((hb) => (
           <div
@@ -870,7 +962,7 @@ export default function AmcMepIsometricMap() {
               left: `${hb.x}px`,
               top: `${hb.y}px`,
               transform: "translate(-50%, -50%)",
-              background: "rgba(255, 255, 255, 0.88)",
+              background: "rgba(255, 255, 255, 0.9)",
               backdropFilter: "blur(8px)",
               color: "#0f172a",
               border: "1px solid rgba(148, 163, 184, 0.55)",
@@ -878,12 +970,11 @@ export default function AmcMepIsometricMap() {
               padding: "3px 8px",
               fontSize: "10px",
               fontWeight: 700,
-              textAlign: "center",
               whiteSpace: "nowrap",
               boxShadow: "0 4px 12px rgba(15,23,42,0.08)",
             }}
           >
-            <span style={{ color: "#0284c7", fontWeight: 800 }}>{hb.code}</span> &bull; {hb.title}
+            <span style={{ color: "#0284c7", fontWeight: 800 }}>{hb.code}</span> &bull; {hb.title} ({hb.sub})
           </div>
         ))}
 
@@ -894,8 +985,8 @@ export default function AmcMepIsometricMap() {
               position: "absolute",
               left: `${lb.x}px`,
               top: `${lb.y}px`,
-              transform: "translate(-50%, -100%)",
-              background: "rgba(15, 23, 42, 0.88)",
+              transform: "translate(-50%, -50%)",
+              background: "rgba(15, 23, 42, 0.9)",
               color: "#f8fafc",
               borderRadius: "6px",
               padding: "3px 8px",
@@ -905,12 +996,13 @@ export default function AmcMepIsometricMap() {
               boxShadow: "0 4px 12px rgba(15,23,42,0.22)",
             }}
           >
+            {lb.floorNum ? `F${lb.floorNum}: ` : ""}
             {lb.name}
           </div>
         ))}
       </div>
 
-      {/* Top-Left Minimal Floating Glass Control Bar */}
+      {/* Top-Left Minimal Floating Glass Bar */}
       <div
         style={{
           position: "absolute",
@@ -944,7 +1036,6 @@ export default function AmcMepIsometricMap() {
           <ArrowLeft size={14} /> SGE
         </Link>
 
-        {/* Compact Search with Floating Dropdown */}
         <div style={{ position: "relative" }}>
           <div
             style={{
@@ -965,9 +1056,9 @@ export default function AmcMepIsometricMap() {
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Find partner, brand, city..."
+              placeholder="Find floor owner, brand, city..."
               style={{
-                width: "210px",
+                width: "215px",
                 padding: "0.5rem 0.5rem",
                 border: 0,
                 background: "transparent",
@@ -992,7 +1083,7 @@ export default function AmcMepIsometricMap() {
                 position: "absolute",
                 top: "calc(100% + 6px)",
                 left: 0,
-                width: "300px",
+                width: "305px",
                 background: "rgba(255, 255, 255, 0.97)",
                 backdropFilter: "blur(12px)",
                 border: "1px solid #cbd5e1",
@@ -1002,35 +1093,38 @@ export default function AmcMepIsometricMap() {
                 zIndex: 30,
               }}
             >
-              {searchResults.map((b) => (
-                <button
-                  key={b.id}
-                  onMouseDown={() => {
-                    focusTargetRef.current?.(b);
-                    setSearchFocused(false);
-                  }}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    textAlign: "left",
-                    padding: "0.45rem 0.6rem",
-                    borderRadius: "8px",
-                    border: 0,
-                    background: "transparent",
-                    cursor: "pointer",
-                  }}
-                >
-                  <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0f172a" }}>{b.name}</div>
-                  <div style={{ fontSize: "0.7rem", color: "#64748b" }}>
-                    {b.category} &bull; {b.cityShort || b.city}
-                  </div>
-                </button>
-              ))}
+              {searchResults.map((b) => {
+                const m = bizPlacementMeta.get(b.id);
+                return (
+                  <button
+                    key={b.id}
+                    onMouseDown={() => {
+                      focusTargetRef.current?.(b);
+                      setSearchFocused(false);
+                    }}
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      textAlign: "left",
+                      padding: "0.45rem 0.6rem",
+                      borderRadius: "8px",
+                      border: 0,
+                      background: "transparent",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0f172a" }}>{b.name}</div>
+                    <div style={{ fontSize: "0.7rem", color: "#64748b" }}>
+                      {m ? `${m.towerId} • Floor ${m.floorNum} • ` : ""}
+                      {b.cityShort || b.city}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
 
-        {/* Minimal Mode & GPS Controls */}
         <div
           style={{
             display: "inline-flex",
@@ -1055,7 +1149,7 @@ export default function AmcMepIsometricMap() {
               cursor: "pointer",
             }}
           >
-            3D Campus
+            3D Skyline
           </button>
           <button
             onClick={() => setMapMode("geo")}
@@ -1117,7 +1211,7 @@ export default function AmcMepIsometricMap() {
         </button>
       </div>
 
-      {/* Compact Floating Bottom Stage & Floor Dock */}
+      {/* Compact Floating Bottom Tower & Dynamic Floor Slicer Dock */}
       {mapMode === "campus" && (
         <div
           style={{
@@ -1128,7 +1222,7 @@ export default function AmcMepIsometricMap() {
             display: "flex",
             alignItems: "center",
             gap: "0.35rem",
-            background: "rgba(255, 255, 255, 0.9)",
+            background: "rgba(255, 255, 255, 0.92)",
             backdropFilter: "blur(12px)",
             border: "1px solid rgba(203, 213, 225, 0.85)",
             borderRadius: "14px",
@@ -1182,44 +1276,54 @@ export default function AmcMepIsometricMap() {
               {t.code}
             </button>
           ))}
-          <div style={{ width: "1px", height: "18px", background: "#cbd5e1", margin: "0 0.2rem" }} />
-          <button
-            onClick={() => setActiveFloor("all")}
-            style={{
-              padding: "0.28rem 0.5rem",
-              borderRadius: "7px",
-              border: 0,
-              background: activeFloor === "all" ? "#0284c7" : "transparent",
-              color: activeFloor === "all" ? "#fff" : "#475569",
-              fontSize: "0.72rem",
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            All F
-          </button>
-          {Array.from({ length: selectedTowerObj ? selectedTowerObj.floors : 6 }, (_, i) => i + 1).map((f) => (
-            <button
-              key={f}
-              onClick={() => setActiveFloor(f)}
-              style={{
-                padding: "0.28rem 0.45rem",
-                borderRadius: "7px",
-                border: 0,
-                background: activeFloor === f ? "#0284c7" : "transparent",
-                color: activeFloor === f ? "#fff" : "#475569",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              F{f}
-            </button>
-          ))}
+          {selectedTowerObj && !selectedTowerObj.isEmptyReserved && (
+            <>
+              <div style={{ width: "1px", height: "18px", background: "#cbd5e1", margin: "0 0.2rem", flexShrink: 0 }} />
+              <button
+                onClick={() => setActiveFloor("all")}
+                style={{
+                  padding: "0.28rem 0.55rem",
+                  borderRadius: "7px",
+                  border: 0,
+                  background: activeFloor === "all" ? "#0284c7" : "transparent",
+                  color: activeFloor === "all" ? "#fff" : "#475569",
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                All Floors
+              </button>
+              {Array.from({ length: selectedTowerObj.floors }, (_, i) => i + 1).map((f) => (
+                <button
+                  key={f}
+                  onClick={() => {
+                    setActiveFloor(f);
+                    const owner = selectedTowerObj.businesses[f - 1];
+                    if (owner) setSelected(owner);
+                  }}
+                  style={{
+                    padding: "0.28rem 0.45rem",
+                    borderRadius: "7px",
+                    border: 0,
+                    background: activeFloor === f ? "#0284c7" : "transparent",
+                    color: activeFloor === f ? "#fff" : "#475569",
+                    fontSize: "0.72rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  F{f}
+                </button>
+              ))}
+            </>
+          )}
         </div>
       )}
 
-      {/* Clean Floating Partner Inspector Card (Only on Hover/Click) */}
+      {/* Clean Floating Floor Owner Inspector Card */}
       {activeInspect && (
         <div
           style={{
@@ -1231,7 +1335,7 @@ export default function AmcMepIsometricMap() {
             border: "1px solid #cbd5e1",
             borderRadius: "14px",
             padding: "0.95rem 1.1rem",
-            maxWidth: "360px",
+            maxWidth: "365px",
             boxShadow: "0 16px 36px rgba(15,23,42,0.16)",
             zIndex: 25,
           }}
@@ -1241,7 +1345,7 @@ export default function AmcMepIsometricMap() {
               <Layers size={13} /> {activeInspect.category}
               {activeInspectMeta && (
                 <span style={{ background: "#e0f2fe", color: "#0369a1", padding: "1px 6px", borderRadius: "4px" }}>
-                  {activeInspectMeta.towerId} &bull; F{activeInspectMeta.floorNum}
+                  {activeInspectMeta.towerId} &bull; Floor {activeInspectMeta.floorNum} Owner
                 </span>
               )}
               {activeInspect.verified && (
