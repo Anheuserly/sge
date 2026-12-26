@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from "three-mesh-bvh";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { AnimatePresence } from "framer-motion";
@@ -534,7 +535,7 @@ export default function Fire3DSimulator() {
     renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
     renderer.domElement.addEventListener("webglcontextrestored", onContextRestored, false);
 
-    // Studio PMREM PBR reflections (guarded for older/restricted WebGL drivers)
+    // Studio PMREM PBR reflections + Poly Haven CC0 Sky HDRI
     let envTexture: THREE.Texture | null = null;
     try {
       const pmrem = new THREE.PMREMGenerator(renderer);
@@ -546,6 +547,17 @@ export default function Fire3DSimulator() {
     } catch {
       // Fallback gracefully without PMREM environment map
     }
+
+    let hdrSky: THREE.DataTexture | null = null;
+    new RGBELoader().load("/textures/3d/sky_1k.hdr", (tex) => {
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      hdrSky = tex;
+      (scene as THREE.Scene & { __hdrSky?: THREE.DataTexture }).__hdrSky = tex;
+      scene.environment = tex;
+      if (renderMode === "realistic") {
+        scene.background = tex;
+      }
+    });
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -793,11 +805,12 @@ export default function Fire3DSimulator() {
     if (!scene || !hemi || !sun || !renderer) return;
 
     if (renderMode === "realistic") {
-      scene.background = new THREE.Color(0xcbd5e1);
-      scene.fog = new THREE.FogExp2(0xcbd5e1, 0.00075);
-      hemi.intensity = 1.15;
-      sun.intensity = 1.8;
-      renderer.toneMappingExposure = 1.12;
+      const hdr = (scene as THREE.Scene & { __hdrSky?: THREE.DataTexture }).__hdrSky;
+      scene.background = hdr || new THREE.Color(0xcbd5e1);
+      scene.fog = new THREE.FogExp2(0xdbeafe, 0.00055);
+      hemi.intensity = 1.05;
+      sun.intensity = 1.85;
+      renderer.toneMappingExposure = 1.05;
     } else if (renderMode === "night") {
       scene.background = new THREE.Color(0x060b19);
       scene.fog = new THREE.FogExp2(0x060b19, 0.0014);

@@ -163,28 +163,43 @@ export function createSiteEnvironment(
   const halfPW = plotW / 2;
   const halfPD = plotD / 2;
 
-  // 1. Landscaped Ground Plot (grass/earth)
+  const texLoader = new THREE.TextureLoader();
+  const loadTex = (url: string, rx: number, ry: number, isColor = false) => {
+    const t = texLoader.load(url);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const grassDiff = loadTex("/textures/3d/grass_diff.jpg", 14, 12, true);
+  const asphaltDiff = loadTex("/textures/3d/asphalt_diff.jpg", 8, 8, true);
+  const asphaltRough = loadTex("/textures/3d/asphalt_rough.jpg", 8, 8);
+  const facadeDiff = loadTex("/textures/3d/facade_diff.jpg", 12, 1, true);
+  const facadeNor = loadTex("/textures/3d/facade_nor.jpg", 12, 1);
+
+  // 1. Landscaped Ground Plot (Poly Haven Grass PBR)
   const lawn = new THREE.Mesh(
     new THREE.BoxGeometry(plotW, 0.8, plotD),
-    new THREE.MeshStandardMaterial({ color: 0x1e3a24, roughness: 0.95 })
+    new THREE.MeshStandardMaterial({ map: grassDiff, roughness: 0.94 })
   );
   lawn.position.set(0, -0.8, 0);
   lawn.receiveShadow = true;
   env.add(lawn);
 
-  // 2. Asphalt Fire Tender Access Road & Apron around Building
+  // 2. Asphalt Fire Tender Access Road & Apron around Building (Poly Haven Asphalt PBR)
   const roadW = buildingW + 95;
   const roadD = buildingD + 95;
+  const driveMat = new THREE.MeshStandardMaterial({ map: asphaltDiff, roughnessMap: asphaltRough, roughness: 0.88 });
   const asphalt = new THREE.Mesh(
     new THREE.BoxGeometry(roadW, 0.4, roadD),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 })
+    driveMat
   );
   asphalt.position.set(0, -0.25, 0);
   asphalt.receiveShadow = true;
   env.add(asphalt);
 
   // Road Approach Driveways to Gates A, B, C, D
-  const driveMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
   const driveNS = new THREE.Mesh(new THREE.BoxGeometry(28, 0.42, plotD), driveMat);
   driveNS.position.set(0, -0.22, 0);
   env.add(driveNS);
@@ -193,8 +208,8 @@ export function createSiteEnvironment(
   driveEW.position.set(0, -0.22, 0);
   env.add(driveEW);
 
-  // 3. Compound Boundary Wall (4 sides with coping, structural pillars & gate openings)
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+  // 3. Compound Boundary Wall (Poly Haven Architectural Facade PBR)
+  const wallMat = new THREE.MeshStandardMaterial({ map: facadeDiff, normalMap: facadeNor, color: 0x94a3b8, roughness: 0.8 });
   const copingMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.65 });
   const wallH = 8;
   const segW = (plotW - 30) / 2;
