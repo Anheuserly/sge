@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -432,22 +433,15 @@ export default function AmcMepIsometricMap() {
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     const aspect = width / height;
-    const frustum = mapMode === "campus" ? 72 : 68;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xdbeafe);
-    scene.fog = new THREE.FogExp2(0xdbeafe, 0.0012);
+    scene.background = new THREE.Color(0xcce7ff);
+    scene.fog = new THREE.FogExp2(0xdbeafe, 0.0009);
 
-    const camera = new THREE.OrthographicCamera(
-      (-frustum * aspect) / 2,
-      (frustum * aspect) / 2,
-      frustum / 2,
-      -frustum / 2,
-      0.1,
-      600
-    );
-    camera.position.set(76, 62, 76);
-    camera.lookAt(0, 12, 0);
+    // PerspectiveCamera reveals real 360-degree HDRI sky dome & horizon behind the towers
+    const camera = new THREE.PerspectiveCamera(38, aspect, 0.5, 1200);
+    camera.position.set(82, 34, 82);
+    camera.lookAt(0, 14, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(width, height);
@@ -455,23 +449,33 @@ export default function AmcMepIsometricMap() {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.02;
     container.appendChild(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.05).texture;
 
+    // Load Poly Haven CC0 1K Sky HDRI for visible sky dome + realistic glass reflections
+    let hdrTex: THREE.DataTexture | null = null;
+    new RGBELoader().load("/textures/3d/sky_1k.hdr", (tex) => {
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      hdrTex = tex;
+      scene.background = tex;
+      scene.environment = tex;
+    });
+
     const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 14, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.maxPolarAngle = Math.PI / 2.2;
-    controls.minPolarAngle = 0.3;
-    controls.minZoom = 0.55;
-    controls.maxZoom = 5.5;
+    controls.maxPolarAngle = Math.PI / 2.02;
+    controls.minPolarAngle = 0.2;
+    controls.minDistance = 24;
+    controls.maxDistance = 220;
 
     // Warm Golden-Hour Architectural Daylight
-    scene.add(new THREE.HemisphereLight(0xf0f9ff, 0xd6d3d1, 0.98));
-    const sun = new THREE.DirectionalLight(0xfff7ed, 2.25);
+    scene.add(new THREE.HemisphereLight(0xf0f9ff, 0xd6d3d1, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff7ed, 2.1);
     sun.position.set(70, 110, 50);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -481,13 +485,36 @@ export default function AmcMepIsometricMap() {
     sun.shadow.camera.bottom = -95;
     scene.add(sun);
 
+    const texLoader = new THREE.TextureLoader();
+    const loadTiled = (url: string, repX: number, repY: number, isColor = false) => {
+      const t = texLoader.load(url);
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(repX, repY);
+      if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    };
+
+    const phConcreteDiff = loadTiled("/textures/3d/concrete_diff.jpg", 18, 18, true);
+    const phConcreteNor = loadTiled("/textures/3d/concrete_nor.jpg", 18, 18);
+    const phConcreteRough = loadTiled("/textures/3d/concrete_rough.jpg", 18, 18);
+    const phAsphaltDiff = loadTiled("/textures/3d/asphalt_diff.jpg", 2, 16, true);
+    const phAsphaltRough = loadTiled("/textures/3d/asphalt_rough.jpg", 2, 16);
+    const phGrassDiff = loadTiled("/textures/3d/grass_diff.jpg", 4, 2, true);
+
     const concreteTex = createConcreteTexture();
     const glassMullionTex = createGlassMullionTexture();
     const asphaltTex = createAsphaltTexture();
 
     const terrain = new THREE.Mesh(
-      new THREE.PlaneGeometry(380, 380),
-      new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xe7e5e4, roughness: 0.94 })
+      new THREE.PlaneGeometry(460, 460),
+      new THREE.MeshStandardMaterial({
+        map: phConcreteDiff,
+        normalMap: phConcreteNor,
+        roughnessMap: phConcreteRough,
+        color: 0xe7e5e4,
+        roughness: 0.92,
+      })
     );
     terrain.rotation.x = -Math.PI / 2;
     terrain.position.y = -0.05;
@@ -495,15 +522,16 @@ export default function AmcMepIsometricMap() {
     scene.add(terrain);
 
     const limestoneMat = new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xf5f5f4, roughness: 0.72, metalness: 0.05 });
-    const charcoalSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.78 });
-    const asphaltMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.88 });
+    const charcoalSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.82 });
+    const asphaltMat = new THREE.MeshStandardMaterial({ map: phAsphaltDiff, roughnessMap: phAsphaltRough, roughness: 0.88 });
     const glassFacadeMat = new THREE.MeshPhysicalMaterial({
       map: glassMullionTex,
       color: 0xbae6fd,
       transparent: true,
-      opacity: 0.42,
-      roughness: 0.08,
-      metalness: 0.25,
+      opacity: 0.44,
+      roughness: 0.06,
+      metalness: 0.2,
+      envMapIntensity: 1.65,
     });
 
     const interactiveMeshes: THREE.Mesh[] = [];
@@ -521,10 +549,10 @@ export default function AmcMepIsometricMap() {
       mainRoadNS.receiveShadow = true;
       scene.add(mainRoadNS);
 
-      // Central Landscaped Lawn & Reflecting Pool
+      // Central Landscaped Lawn & Reflecting Pool (Poly Haven Grass Texture)
       const lawn = new THREE.Mesh(
         new THREE.BoxGeometry(26, 0.12, 12),
-        new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.9 })
+        new THREE.MeshStandardMaterial({ map: phGrassDiff, roughness: 0.9 })
       );
       lawn.position.set(0, 0.02, -16);
       lawn.receiveShadow = true;
@@ -790,41 +818,32 @@ export default function AmcMepIsometricMap() {
       const entry = nodeMap.get(biz.id);
       if (!entry) return;
       controls.target.set(entry.node.x, entry.node.yBase + 1.0, entry.node.z);
-      camera.position.set(entry.node.x + 34, entry.node.yBase + 28, entry.node.z + 34);
-      camera.zoom = 2.4;
-      camera.updateProjectionMatrix();
+      camera.position.set(entry.node.x + 26, entry.node.yBase + 16, entry.node.z + 26);
       setSelected(biz);
     };
 
     focusTowerRef.current = (towerId: string) => {
       if (towerId === "All") {
-        controls.target.set(0, 12, 0);
-        camera.position.set(76, 62, 76);
-        camera.zoom = 1;
-        camera.updateProjectionMatrix();
+        controls.target.set(0, 14, 0);
+        camera.position.set(82, 34, 82);
         return;
       }
       const t = stageTowers.find((x) => x.id === towerId);
       if (!t) return;
-      controls.target.set(t.x, (t.floors * t.floorHeight) / 2, t.z);
-      camera.position.set(t.x + 38, (t.floors * t.floorHeight) / 2 + 30, t.z + 38);
-      camera.zoom = 1.6;
-      camera.updateProjectionMatrix();
+      const midY = (t.floors * t.floorHeight) / 2;
+      controls.target.set(t.x, midY, t.z);
+      camera.position.set(t.x + 36, midY + 18, t.z + 36);
     };
 
     focusCoordRef.current = (lat: number, lng: number) => {
       const [tx, tz] = projectLatLngToXZ(lat, lng);
       controls.target.set(tx, 0.5, tz);
-      camera.position.set(tx + 40, 40, tz + 40);
-      camera.zoom = 1.9;
-      camera.updateProjectionMatrix();
+      camera.position.set(tx + 38, 26, tz + 38);
     };
 
     resetViewRef.current = () => {
-      controls.target.set(0, 12, 0);
-      camera.position.set(76, 62, 76);
-      camera.zoom = 1;
-      camera.updateProjectionMatrix();
+      controls.target.set(0, 14, 0);
+      camera.position.set(82, 34, 82);
       setSelected(null);
       setActiveTowerId("All");
       setActiveFloor("all");
@@ -835,11 +854,7 @@ export default function AmcMepIsometricMap() {
       if (!container) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
-      const asp = w / h;
-      camera.left = (-frustum * asp) / 2;
-      camera.right = (frustum * asp) / 2;
-      camera.top = frustum / 2;
-      camera.bottom = -frustum / 2;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -874,14 +889,15 @@ export default function AmcMepIsometricMap() {
         const w = container.clientWidth;
         const h = container.clientHeight;
         const nextLabels: typeof labels = [];
+        const camDist = camera.position.distanceTo(controls.target);
         for (const node of placedAll) {
           if (!visibleIds.has(node.biz.id)) continue;
           const showLabel =
             hoveredId === node.biz.id ||
             selected?.id === node.biz.id ||
             search.trim().length > 0 ||
-            (mapMode === "campus" && activeTowerId !== "All" && camera.zoom >= 1.35) ||
-            camera.zoom >= 2.2;
+            (mapMode === "campus" && activeTowerId !== "All" && camDist < 85) ||
+            camDist < 55;
           if (!showLabel) continue;
           projVec.set(node.x, node.yBase + node.height * 0.5, node.z);
           projVec.project(camera);
@@ -935,6 +951,13 @@ export default function AmcMepIsometricMap() {
       concreteTex.dispose();
       glassMullionTex.dispose();
       asphaltTex.dispose();
+      phConcreteDiff.dispose();
+      phConcreteNor.dispose();
+      phConcreteRough.dispose();
+      phAsphaltDiff.dispose();
+      phAsphaltRough.dispose();
+      phGrassDiff.dispose();
+      if (hdrTex) hdrTex.dispose();
       controls.dispose();
       pmrem.dispose();
       renderer.dispose();
