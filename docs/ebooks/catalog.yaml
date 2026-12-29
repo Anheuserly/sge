@@ -234,6 +234,48 @@ ebooks:
     level: Beginner
     accent: "#9F2D20"
     source_videos: ["खुद से मिलने का समय | Episode 9 (4:45) | iR3pLIztGu8"]
+  - slug: ye-ghamasaan-kaise-roke
+    number: 34
+    title: "Ye Ghamasaan Kaise Roke"
+    subtitle: "Inner Peace, Overthinking Control & Conflict Mastery"
+    level: Beginner
+    accent: "#DC2626"
+    source_videos: ["Anil Saini Business Coach — Mental Peace Series"]
+  - slug: 86-billion-neurons-46-million-heart
+    number: 35
+    title: "86 Billion Neurons in Mind & 46 Million in Heart"
+    subtitle: "Neuroscience, Heart-Brain Coherence & Conscious Decisions"
+    level: Intermediate
+    accent: "#0284C7"
+    source_videos: ["Anil Saini Business Coach — Mind & Heart Coherence"]
+  - slug: sabse-badi-safalta-ya-jhooth
+    number: 36
+    title: "Sabse Badi Safalta Ya Sabse Bada Jhooth"
+    subtitle: "True Fulfillment vs. The Illusion of Busy Success"
+    level: Beginner
+    accent: "#D97706"
+    source_videos: ["Anil Saini Business Coach — Success Clarity Series"]
+  - slug: vishwa-ka-sabse-bada-doctor-mind
+    number: 37
+    title: "Vishwa Ka Sabse Bada Doctor Aapka Mind"
+    subtitle: "Mind-Body Healing, Stress Reset & Cellular Vitality"
+    level: Beginner
+    accent: "#059669"
+    source_videos: ["Anil Saini Business Coach — Mind-Body Healing"]
+  - slug: how-to-influence-subconscious-mind
+    number: 38
+    title: "How to Influence Your Subconscious Mind"
+    subtitle: "Practical Autosuggestion, Sleep-Gate & Habit Reprogramming"
+    level: Intermediate
+    accent: "#7C3AED"
+    source_videos: ["Anil Saini Business Coach — Subconscious Mastery"]
+  - slug: telekinesis-focus-energy
+    number: 39
+    title: "Telekinesis & Deep Focus Energy"
+    subtitle: "Mastering Attention, Mental Energy & Laser Concentration"
+    level: Intermediate
+    accent: "#0F766E"
+    source_videos: ["Anil Saini Business Coach — Focus & Energy Series"]
 batch_2_ideas:
   - "AMC & Preventive Maintenance Playbook for MEP (AMC MEP 24x7 App)"
   - "Emergency Response Plan & Mock Drill Kit"

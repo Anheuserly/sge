@@ -1319,5 +1319,217 @@
     "sample": "/ebooks/samples/khud-se-milne-ka-samay-ep9-sample.pdf",
     "pdf": "/ebooks/pdf/khud-se-milne-ka-samay-ep9.pdf",
     "promptYaml": "docs/ebooks/khud-se-milne-ka-samay-ep9.yaml"
+  },
+  {
+    "slug": "ye-ghamasaan-kaise-roke",
+    "number": 34,
+    "docCode": "SGE-EB-2026-34",
+    "title": "Ye Ghamasaan Kaise Roke",
+    "subtitle": "Inner Peace, Overthinking Control & Conflict Mastery",
+    "level": "Beginner",
+    "accent": "#DC2626",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: Dimag Ke Andar Ka Ghamasaan Kyon Shuru Hota Hai?",
+      "Chapter 2: The 90-Second Rule Before You React",
+      "Chapter 3: Facts vs. Stories — Stopping Imaginary Wars",
+      "Chapter 4: High-Authority Calm in Business & Home",
+      "Chapter 5: Your 10-Minute Daily Peace Checklist"
+    ],
+    "summary": "Ye Ghamasaan Kaise Roke is a practical Hinglish guide to stopping the inner war of overthinking, anger, and daily stress so you can lead your business and family with calm clarity.",
+    "audience": "Entrepreneurs, professionals, students, and leaders feeling mentally exhausted by constant inner noise, arguments, and pressure.",
+    "whatYouLearn": [
+      "Identify the 3 triggers that start mental 'ghamasaan' (inner battle)",
+      "Use the 90-second physiological reset before reacting in anger",
+      "Separate real problems from imaginary future stories",
+      "Replace reactive arguments with calm, high-authority communication",
+      "Build a 10-minute evening mental declutter routine"
+    ],
+    "sourceVideos": [
+      "Anil Saini Business Coach — Mental Peace Series"
+    ],
+    "cover": "/ebooks/covers/ye-ghamasaan-kaise-roke.png",
+    "sample": "/ebooks/samples/ye-ghamasaan-kaise-roke-sample.pdf",
+    "pdf": "/ebooks/pdf/ye-ghamasaan-kaise-roke.pdf",
+    "promptYaml": "docs/ebooks/ye-ghamasaan-kaise-roke.yaml"
+  },
+  {
+    "slug": "86-billion-neurons-46-million-heart",
+    "number": 35,
+    "docCode": "SGE-EB-2026-35",
+    "title": "86 Billion Neurons in Mind & 46 Million in Heart",
+    "subtitle": "Neuroscience, Heart-Brain Coherence & Conscious Decisions",
+    "level": "Intermediate",
+    "accent": "#0284C7",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 6,
+    "chapters": [
+      "Chapter 1: The Two Intelligence Centers Inside You",
+      "Chapter 2: Coherence vs. Chaos",
+      "Chapter 3: The 3-Minute Heart-Brain Coherence Protocol",
+      "Chapter 4: Making High-Stakes Business Decisions",
+      "Chapter 5: Daily Mind-Heart Alignment Checklist"
+    ],
+    "summary": "86 Billion Neurons in Mind & 46 Million in Heart explores how the brain's analytical power and the heart's intrinsic nervous system work together for intuition, health, and fearless decisions.",
+    "audience": "Business leaders, coaches, learners, and anyone seeking alignment between logic (head) and conviction (heart).",
+    "whatYouLearn": [
+      "Understand the 86 billion neurons in the brain vs the 40,000+ / millions of neural connections in the heart-gut axis",
+      "How Heart-Brain Coherence improves clarity under pressure",
+      "Why purely logical decisions fail without emotional conviction",
+      "Practice the 3-minute Heart-Focus Breathing technique",
+      "Use coherence before high-stakes negotiations and presentations"
+    ],
+    "sourceVideos": [
+      "Anil Saini Business Coach — Mind & Heart Coherence"
+    ],
+    "cover": "/ebooks/covers/86-billion-neurons-46-million-heart.png",
+    "sample": "/ebooks/samples/86-billion-neurons-46-million-heart-sample.pdf",
+    "pdf": "/ebooks/pdf/86-billion-neurons-46-million-heart.pdf",
+    "promptYaml": "docs/ebooks/86-billion-neurons-46-million-heart.yaml"
+  },
+  {
+    "slug": "sabse-badi-safalta-ya-jhooth",
+    "number": 36,
+    "docCode": "SGE-EB-2026-36",
+    "title": "Sabse Badi Safalta Ya Sabse Bada Jhooth",
+    "subtitle": "True Fulfillment vs. The Illusion of Busy Success",
+    "level": "Beginner",
+    "accent": "#D97706",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 5,
+    "chapters": [
+      "Chapter 1: Kya Bhaag-Daud Hi Safalta Hai?",
+      "Chapter 2: The 4 Pillars of Real Success",
+      "Chapter 3: From Firefighter to System Builder",
+      "Chapter 4: The 90-Day Real Success Audit"
+    ],
+    "summary": "Sabse Badi Safalta Ya Sabse Bada Jhooth challenges the myth of busy, stressed success and lays out a clear blueprint for wealth, health, relationships, and lasting fulfillment.",
+    "audience": "Founders, working professionals, and ambitious youth who work 14 hours a day yet still feel empty or stuck.",
+    "whatYouLearn": [
+      "Spot the 5 traps of fake success (busy-ness, show-off debt, burnout)",
+      "Define true success across 4 pillars: Health, Wealth, Relationships, Peace",
+      "Shift from 'time-selling' to 'system-building' in your business",
+      "Audit your daily calendar for high-leverage vs low-value work",
+      "Build a 90-day Real Success Scorecard"
+    ],
+    "sourceVideos": [
+      "Anil Saini Business Coach — Success Clarity Series"
+    ],
+    "cover": "/ebooks/covers/sabse-badi-safalta-ya-jhooth.png",
+    "sample": "/ebooks/samples/sabse-badi-safalta-ya-jhooth-sample.pdf",
+    "pdf": "/ebooks/pdf/sabse-badi-safalta-ya-jhooth.pdf",
+    "promptYaml": "docs/ebooks/sabse-badi-safalta-ya-jhooth.yaml"
+  },
+  {
+    "slug": "vishwa-ka-sabse-bada-doctor-mind",
+    "number": 37,
+    "docCode": "SGE-EB-2026-37",
+    "title": "Vishwa Ka Sabse Bada Doctor Aapka Mind",
+    "subtitle": "Mind-Body Healing, Stress Reset & Cellular Vitality",
+    "level": "Beginner",
+    "accent": "#059669",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 5,
+    "chapters": [
+      "Chapter 1: Aapka Dimag Aur Aapka Shareer Ek Hi Team Hain",
+      "Chapter 2: Placebo vs. Nocebo — The Power of Expectation",
+      "Chapter 3: Switching Into Rest-and-Repair Mode",
+      "Chapter 4: Daily Mind-Doctor Habits"
+    ],
+    "summary": "Vishwa Ka Sabse Bada Doctor Aapka Mind explains how mental states, stress hormones, sleep, and belief directly influence immunity, recovery, and daily physical vitality.",
+    "audience": "Anyone wanting to reduce stress-driven fatigue, understand the mind-body healing connection, and build natural resilience.",
+    "whatYouLearn": [
+      "How chronic worry triggers cortisol and weakens daily energy",
+      "Understand the science of the Placebo vs Nocebo effect",
+      "Use positive expectation and deep sleep as daily medicine",
+      "Practice guided relaxation to switch from Fight-or-Flight to Rest-and-Repair",
+      "Pair medical guidance with powerful mental hygiene"
+    ],
+    "sourceVideos": [
+      "Anil Saini Business Coach — Mind-Body Healing"
+    ],
+    "cover": "/ebooks/covers/vishwa-ka-sabse-bada-doctor-mind.png",
+    "sample": "/ebooks/samples/vishwa-ka-sabse-bada-doctor-mind-sample.pdf",
+    "pdf": "/ebooks/pdf/vishwa-ka-sabse-bada-doctor-mind.pdf",
+    "promptYaml": "docs/ebooks/vishwa-ka-sabse-bada-doctor-mind.yaml"
+  },
+  {
+    "slug": "how-to-influence-subconscious-mind",
+    "number": 38,
+    "docCode": "SGE-EB-2026-38",
+    "title": "How to Influence Your Subconscious Mind",
+    "subtitle": "Practical Autosuggestion, Sleep-Gate & Habit Reprogramming",
+    "level": "Intermediate",
+    "accent": "#7C3AED",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 5,
+    "chapters": [
+      "Chapter 1: Conscious 5% vs. Subconscious 95%",
+      "Chapter 2: The Golden Theta Window (Night & Morning)",
+      "Chapter 3: Rules of Effective Autosuggestion",
+      "Chapter 4: Mental Rehearsal Before Action"
+    ],
+    "summary": "How to Influence Your Subconscious Mind gives step-by-step techniques—autosuggestion, Alpha/Theta sleep-gate programming, and visual rehearsal—to replace limiting beliefs.",
+    "audience": "Entrepreneurs, students, speakers, and self-improvers ready to turn subconscious habits into automatic success drivers.",
+    "whatYouLearn": [
+      "Why willpower fails when it fights subconscious programming",
+      "Use the 10-minute Golden Window right before sleep and after waking",
+      "Craft present-tense, emotion-backed affirmations that actually stick",
+      "Replace self-sabotaging inner dialogue using pattern interrupts",
+      "Rehearse big meetings and goals mentally before they happen"
+    ],
+    "sourceVideos": [
+      "Anil Saini Business Coach — Subconscious Mastery"
+    ],
+    "cover": "/ebooks/covers/how-to-influence-subconscious-mind.png",
+    "sample": "/ebooks/samples/how-to-influence-subconscious-mind-sample.pdf",
+    "pdf": "/ebooks/pdf/how-to-influence-subconscious-mind.pdf",
+    "promptYaml": "docs/ebooks/how-to-influence-subconscious-mind.yaml"
+  },
+  {
+    "slug": "telekinesis-focus-energy",
+    "number": 39,
+    "docCode": "SGE-EB-2026-39",
+    "title": "Telekinesis & Deep Focus Energy",
+    "subtitle": "Mastering Attention, Mental Energy & Laser Concentration",
+    "level": "Intermediate",
+    "accent": "#0F766E",
+    "coverBg": "#0B132B",
+    "coverInk": "#FFFFFF",
+    "isLightCover": false,
+    "pages": 5,
+    "chapters": [
+      "Chapter 1: Where Attention Goes, Energy Flows",
+      "Chapter 2: Trataka & Single-Point Concentration Drill",
+      "Chapter 3: Turning Mental Energy Into Real Results",
+      "Chapter 4: Your Daily Focus Energy Protocol"
+    ],
+    "summary": "Telekinesis & Deep Focus Energy demystifies the science of extreme concentration, bio-energy awareness, and laser-like attention control for peak mental performance.",
+    "audience": "Seekers, students, creators, and professionals fascinated by mind power, deep focus, and untapped human attention.",
+    "whatYouLearn": [
+      "Understand what people mean by mental energy & extreme focus",
+      "Why scattered attention drains your personal power",
+      "Practice Trataka (steady-gaze) & single-point concentration drills",
+      "Channel focused intention into real-world creative & business breakthroughs",
+      "Build an unbreakable 45-minute Deep Work block daily"
+    ],
+    "sourceVideos": [
+      "Anil Saini Business Coach — Focus & Energy Series"
+    ],
+    "cover": "/ebooks/covers/telekinesis-focus-energy.png",
+    "sample": "/ebooks/samples/telekinesis-focus-energy-sample.pdf",
+    "pdf": "/ebooks/pdf/telekinesis-focus-energy.pdf",
+    "promptYaml": "docs/ebooks/telekinesis-focus-energy.yaml"
   }
 ]
