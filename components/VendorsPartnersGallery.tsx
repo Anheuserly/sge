@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, MapPin, X } from "lucide-react";
 import ecosystemData from "@/lib/amcmep-ecosystem.json";
 
 interface PartnerBusiness {
@@ -21,11 +20,25 @@ interface PartnerBusiness {
   public_url: string;
 }
 
-const BUSINESSES = (ecosystemData as PartnerBusiness[]).filter((b) => Boolean(b.logo_url));
+const EXCLUDED_PARTNERS = [
+  "arc 11",
+  "arc11",
+  "shree ganesh",
+  "s.s. engineers",
+  "ss engineers",
+];
+
+function isExcludedPartner(name: string): boolean {
+  const lower = name.toLowerCase();
+  return EXCLUDED_PARTNERS.some((term) => lower.includes(term));
+}
+
+const BUSINESSES = (ecosystemData as PartnerBusiness[]).filter(
+  (b) => Boolean(b.logo_url) && !isExcludedPartner(b.name)
+);
 
 export default function VendorsPartnersGallery() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [activePartner, setActivePartner] = useState<PartnerBusiness | null>(null);
   const [brokenLogos, setBrokenLogos] = useState<Record<string, boolean>>({});
 
   const categories = useMemo(() => {
@@ -90,7 +103,7 @@ export default function VendorsPartnersGallery() {
               Vendors &amp; Business Partners
             </h2>
             <p style={{ margin: "0.45rem 0 0", color: "#475569", fontSize: "0.95rem", maxWidth: "560px" }}>
-              Click any partner logo to view their profile and portfolio on AMC MEP 24x7 One.
+              Click any partner logo to open their live portfolio on AMC MEP 24x7 One.
             </p>
           </div>
 
@@ -136,7 +149,7 @@ export default function VendorsPartnersGallery() {
           })}
         </div>
 
-        {/* Logo-Only Grid */}
+        {/* Logo-Only Direct-Link Grid */}
         <div
           style={{
             display: "grid",
@@ -145,23 +158,24 @@ export default function VendorsPartnersGallery() {
           }}
         >
           {displayed.map((partner) => (
-            <button
+            <a
               key={partner.id}
-              type="button"
-              title={partner.name}
-              aria-label={partner.name}
-              onClick={() => setActivePartner(partner)}
+              href={partner.public_url}
+              target="_blank"
+              rel="noreferrer"
+              title={`${partner.name} — Open Portfolio`}
+              aria-label={`Open ${partner.name} portfolio`}
               style={{
                 backgroundColor: "#ffffff",
                 border: "1px solid #e2e8f0",
                 borderRadius: "14px",
                 height: "110px",
                 padding: "1rem",
-                cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
+                textDecoration: "none",
                 transition: "transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease",
               }}
             >
@@ -172,132 +186,10 @@ export default function VendorsPartnersGallery() {
                 style={{ maxHeight: "72px", maxWidth: "100%", objectFit: "contain" }}
                 loading="lazy"
               />
-            </button>
+            </a>
           ))}
         </div>
       </div>
-
-      {/* Clickable Partner Detail Modal */}
-      {activePartner && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setActivePartner(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 60,
-            backgroundColor: "rgba(15, 23, 42, 0.6)",
-            backdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1rem",
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: "#ffffff",
-              borderRadius: "18px",
-              maxWidth: "480px",
-              width: "100%",
-              padding: "1.5rem",
-              boxShadow: "0 24px 48px rgba(15, 23, 42, 0.25)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
-              <div>
-                <span style={{ fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", color: "var(--brand)" }}>
-                  {activePartner.category} • {activePartner.business_type}
-                </span>
-                <h3 style={{ margin: "0.25rem 0 0", fontSize: "1.25rem", fontWeight: 800, color: "#0f172a" }}>
-                  {activePartner.name}
-                </h3>
-                <p style={{ margin: "0.25rem 0 0", fontSize: "0.85rem", color: "#475569", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                  <MapPin size={14} /> {activePartner.city}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActivePartner(null)}
-                aria-label="Close partner details"
-                style={{ border: "none", background: "#f1f5f9", borderRadius: "8px", padding: "0.4rem", cursor: "pointer" }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {activePartner.brands && activePartner.brands.length > 0 && (
-              <div style={{ marginTop: "1rem" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase", margin: "0 0 0.4rem" }}>
-                  Authorized Brands &amp; Specialties
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-                  {activePartner.brands.slice(0, 8).map((brand) => (
-                    <span
-                      key={brand}
-                      style={{
-                        fontSize: "0.76rem",
-                        backgroundColor: "#f1f5f9",
-                        color: "#334155",
-                        padding: "0.25rem 0.6rem",
-                        borderRadius: "6px",
-                        fontWeight: 600,
-                      }}
-                    >
-                      {brand}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div style={{ display: "flex", gap: "0.75rem", marginTop: "1.5rem", flexWrap: "wrap" }}>
-              <a
-                href={activePartner.public_url}
-                target="_blank"
-                rel="noreferrer"
-                style={{
-                  flex: 1,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "0.4rem",
-                  backgroundColor: "var(--brand)",
-                  color: "#ffffff",
-                  padding: "0.68rem 1rem",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  fontSize: "0.86rem",
-                  textDecoration: "none",
-                }}
-              >
-                <span>Open Portfolio on amcmep.in</span>
-                <ExternalLink size={14} />
-              </a>
-              <Link
-                href="/about#contact"
-                onClick={() => setActivePartner(null)}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: "0.68rem 1rem",
-                  borderRadius: "10px",
-                  border: "1px solid #cbd5e1",
-                  color: "#0f172a",
-                  fontWeight: 600,
-                  fontSize: "0.86rem",
-                  textDecoration: "none",
-                }}
-              >
-                Enquire via SGE
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
