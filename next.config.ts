@@ -31,7 +31,7 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://images.unsplash.com https://storage.amcmep.in https://assets.amcmep.in https://i.ytimg.com https://*.ytimg.com",
+      "img-src 'self' data: blob: https://images.unsplash.com https://storage.amcmep.in https://assets.amcmep.in https://amcmep.in https://i.ytimg.com https://*.ytimg.com",
       "font-src 'self' data:",
       "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
       "connect-src 'self' https://storage.amcmep.in https://assets.amcmep.in https://amcmep.in https://translate.googleapis.com",
@@ -86,6 +86,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "storage.amcmep.in",
+      },
+      {
+        protocol: "https",
+        hostname: "amcmep.in",
       },
     ],
   },

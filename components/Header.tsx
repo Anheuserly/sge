@@ -2,15 +2,26 @@ import Image from "next/image";
 import Link from "next/link";
 import HeaderSearch from "./HeaderSearch";
 
+const PRIMARY_NAV = [
+  { label: "Services", href: "/services" },
+  { label: "Partners", href: "/#vendors-gallery" },
+  { label: "Tools", href: "/tools" },
+  { label: "About", href: "/about" },
+];
+
 export default function Header() {
   return (
     <header
       className="site-header"
       suppressHydrationWarning
       style={{
+        position: "sticky",
+        top: 0,
+        zIndex: 40,
         borderBottom: "1px solid var(--line)",
-        backgroundColor: "rgba(255, 255, 255, 0.97)",
-        padding: "0.65rem 0",
+        backgroundColor: "rgba(255, 255, 255, 0.94)",
+        backdropFilter: "blur(12px)",
+        padding: "0.7rem 0",
       }}
     >
       <div
@@ -38,8 +49,8 @@ export default function Header() {
           <Image
             src="/shreeganeshlogo.jpeg"
             alt="Shree Ganesh Enterprises logo"
-            width={46}
-            height={46}
+            width={42}
+            height={42}
             style={{
               borderRadius: "50%",
               objectFit: "cover",
@@ -49,8 +60,8 @@ export default function Header() {
           />
           <span
             style={{
-              fontSize: "1.08rem",
-              fontWeight: 700,
+              fontSize: "1.02rem",
+              fontWeight: 800,
               color: "var(--navy)",
               letterSpacing: "0.02em",
               fontFamily: "Arial, Helvetica, sans-serif",
@@ -66,118 +77,49 @@ export default function Header() {
             flex: 1,
             display: "flex",
             justifyContent: "center",
-            padding: "0 1rem",
+            padding: "0 0.75rem",
           }}
         >
           <HeaderSearch />
         </div>
 
-        <div style={{ display: "flex", gap: "1.1rem", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: "1.25rem", alignItems: "center" }}>
           <nav
             className="header-nav"
-            style={{ display: "flex", alignItems: "center", gap: "1.15rem" }}
+            style={{ display: "flex", alignItems: "center", gap: "1.35rem" }}
           >
-            <Link
-              href="/about"
-              style={{
-                textDecoration: "none",
-                color: "var(--navy)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-              }}
-            >
-              About
-            </Link>
-            <Link
-              href="/services"
-              style={{
-                textDecoration: "none",
-                color: "var(--navy)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-              }}
-            >
-              Services
-            </Link>
-            <Link
-              href="/tools"
-              style={{
-                textDecoration: "none",
-                color: "var(--navy)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-              }}
-            >
-              Tools
-            </Link>
-            <Link
-              href="/ebooks"
-              style={{
-                textDecoration: "none",
-                color: "var(--navy)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-              }}
-            >
-              E-Books
-            </Link>
-            <Link
-              href="/about-platform"
-              style={{
-                textDecoration: "none",
-                color: "var(--navy)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-              }}
-            >
-              Platform
-            </Link>
-            <Link
-              href="/pricing"
-              style={{
-                textDecoration: "none",
-                color: "var(--navy)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-              }}
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/activity"
-              style={{
-                textDecoration: "none",
-                color: "var(--navy)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.35rem",
-              }}
-            >
-              <span
+            {PRIMARY_NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
                 style={{
-                  display: "inline-block",
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "50%",
-                  backgroundColor: "var(--brand)",
+                  textDecoration: "none",
+                  color: "var(--navy)",
+                  fontWeight: 600,
+                  fontSize: "0.9rem",
+                  whiteSpace: "nowrap",
                 }}
-              />
-              Activity
-            </Link>
-            <Link
-              href="/academy"
-              style={{
-                textDecoration: "none",
-                color: "var(--navy)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-              }}
-            >
-              Academy
-            </Link>
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
+
+          <Link
+            href="/about#contact"
+            style={{
+              textDecoration: "none",
+              backgroundColor: "var(--brand)",
+              color: "#ffffff",
+              fontWeight: 700,
+              fontSize: "0.84rem",
+              padding: "0.52rem 1rem",
+              borderRadius: "8px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Get Quote
+          </Link>
 
           <Link
             href="/bucket"
@@ -193,6 +135,7 @@ export default function Header() {
               backgroundColor: "var(--surface-alt)",
               border: "1px solid var(--line)",
               color: "var(--navy)",
+              flexShrink: 0,
             }}
             aria-label="Bucket / Cart"
           >

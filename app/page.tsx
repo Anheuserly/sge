@@ -5,6 +5,7 @@ import SectionHeading from "@/components/SectionHeading";
 import CatalogSlider from "@/components/CatalogSlider";
 import ClientMarquee from "@/components/ClientMarquee";
 import HeroSection from "@/components/HeroSection";
+import VendorsPartnersGallery from "@/components/VendorsPartnersGallery";
 
 import { appLinks } from "@/lib/content";
 import { createProductJsonLd } from "@/lib/merchant-schema";
@@ -62,6 +63,9 @@ export default async function HomePage() {
 
       {/* Trusted Client Logos */}
       <ClientMarquee />
+
+      {/* Clickable Vendors & Business Partners Logo Gallery */}
+      <VendorsPartnersGallery />
 
       {/* Service Marketplace Catalog */}
       <section id="marketplace" className="section alt">
@@ -195,7 +199,7 @@ export default async function HomePage() {
               }}
             >
               <Image
-                src="/banners/amc-mep-app-banner.png"
+                src="/hero/hero-amc-platform.jpg"
                 alt="AMC MEP 24x7 One App Preview"
                 width={560}
                 height={700}

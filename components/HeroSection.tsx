@@ -17,7 +17,7 @@ interface HeroSlide {
 const slides: HeroSlide[] = [
   {
     id: "amc-app",
-    image: "/banners/slide-amc-mep-app.jpg",
+    image: "/hero/hero-amc-platform.jpg",
     tag: "AMC MEP 24x7 One App",
     title: "Service Work, Organised.",
     subtitle: "QR asset tagging, instant service requests, and 24/7 digital AMC management in one platform.",
@@ -33,7 +33,7 @@ const slides: HeroSlide[] = [
   },
   {
     id: "turnkey-mep",
-    image: "/banners/slide-sge-turnkey-mep.jpg",
+    image: "/hero/hero-turnkey-mep.jpg",
     tag: "Shree Ganesh Enterprises • Est. 1997",
     title: "Turnkey Fire, MEP & Electrical.",
     subtitle: "Design, supply, installation, testing, and commissioning for India's critical infrastructure.",
@@ -48,7 +48,7 @@ const slides: HeroSlide[] = [
   },
   {
     id: "fire-substation",
-    image: "/banners/slide-fire-substation.jpg",
+    image: "/hero/hero-substation-chiller.jpg",
     tag: "Data Centers & Commercial Towers",
     title: "Engineered for Zero Downtime.",
     subtitle: "Trusted by Adani Connex, Voltas, DLF, L & T , DMRC, Mahagun, Sabdajang Hospital and premier healthcare & government institutions.",
@@ -65,19 +65,19 @@ const slides: HeroSlide[] = [
 
 const visualAdCards = [
   {
-    image: "/banners/slide-sge-turnkey-mep.jpg",
+    image: "/hero/hero-turnkey-mep.jpg",
     badge: "Turnkey Execution",
     title: "Fire Fighting & Pump Rooms",
     href: "/services",
   },
   {
-    image: "/banners/slide-fire-substation.jpg",
+    image: "/hero/hero-substation-chiller.jpg",
     badge: "Power & Cooling",
     title: "11kV Substations & Chillers",
     href: "/services",
   },
   {
-    image: "/banners/slide-amc-mep-app.jpg",
+    image: "/hero/hero-amc-platform.jpg",
     badge: "Digital Companion",
     title: "AMC MEP 24x7 Mobile App",
     href: "https://amcmep.in/?utm_source=sge&utm_medium=cta&utm_campaign=ad_card",
