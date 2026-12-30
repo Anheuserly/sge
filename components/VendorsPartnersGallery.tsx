@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ExternalLink, MapPin, Search, X } from "lucide-react";
+import { ExternalLink, MapPin, X } from "lucide-react";
 import ecosystemData from "@/lib/amcmep-ecosystem.json";
 
 interface PartnerBusiness {
@@ -21,58 +21,28 @@ interface PartnerBusiness {
   public_url: string;
 }
 
-const BUSINESSES = ecosystemData as PartnerBusiness[];
-
-const CATEGORY_COLORS: Record<string, string> = {
-  "Fire Safety": "#dc2626",
-  Electrical: "#d97706",
-  "Plumbing & Piping": "#0284c7",
-  HVAC: "#059669",
-  "ELV & Security": "#7c3aed",
-  "Interiors & Consulting": "#2563eb",
-};
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() || "")
-    .join("");
-}
+const BUSINESSES = (ecosystemData as PartnerBusiness[]).filter((b) => Boolean(b.logo_url));
 
 export default function VendorsPartnersGallery() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [query, setQuery] = useState("");
-  const [showAll, setShowAll] = useState(false);
   const [activePartner, setActivePartner] = useState<PartnerBusiness | null>(null);
   const [brokenLogos, setBrokenLogos] = useState<Record<string, boolean>>({});
 
   const categories = useMemo(() => {
-    const counts: Record<string, number> = {};
+    const set = new Set<string>();
     for (const b of BUSINESSES) {
-      counts[b.category] = (counts[b.category] || 0) + 1;
+      if (b.category) set.add(b.category);
     }
-    return ["All", ...Object.keys(counts).sort()];
+    return ["All", ...Array.from(set).sort()];
   }, []);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = BUSINESSES.filter((b) => {
+  const displayed = useMemo(() => {
+    return BUSINESSES.filter((b) => {
+      if (brokenLogos[b.id]) return false;
       if (selectedCategory !== "All" && b.category !== selectedCategory) return false;
-      if (!q) return true;
-      return (
-        b.name.toLowerCase().includes(q) ||
-        b.city.toLowerCase().includes(q) ||
-        b.category.toLowerCase().includes(q) ||
-        (b.brands || []).some((br) => br.toLowerCase().includes(q))
-      );
+      return true;
     });
-    // Show businesses with logos first so the logo gallery is visually rich immediately
-    return [...list].sort((a, b) => Number(Boolean(b.logo_url)) - Number(Boolean(a.logo_url)));
-  }, [selectedCategory, query]);
-
-  const displayed = showAll || query.trim() ? filtered : filtered.slice(0, 16);
+  }, [selectedCategory, brokenLogos]);
 
   return (
     <section
@@ -92,7 +62,7 @@ export default function VendorsPartnersGallery() {
             alignItems: "flex-end",
             justifyContent: "space-between",
             gap: "1.25rem",
-            marginBottom: "2rem",
+            marginBottom: "1.75rem",
           }}
         >
           <div>
@@ -107,7 +77,7 @@ export default function VendorsPartnersGallery() {
                 marginBottom: "0.4rem",
               }}
             >
-              Verified Network • {BUSINESSES.length} Partners
+              Registered Ecosystem Partners
             </span>
             <h2
               style={{
@@ -117,50 +87,27 @@ export default function VendorsPartnersGallery() {
                 color: "var(--navy)",
               }}
             >
-              Vendors &amp; Business Partners Gallery
+              Vendors &amp; Business Partners
             </h2>
-            <p style={{ margin: "0.45rem 0 0", color: "#475569", fontSize: "0.95rem", maxWidth: "620px" }}>
-              Click any vendor or partner logo to inspect their capabilities, brands, and live portfolio on AMC MEP 24x7 One.
+            <p style={{ margin: "0.45rem 0 0", color: "#475569", fontSize: "0.95rem", maxWidth: "560px" }}>
+              Click any partner logo to view their profile and portfolio on AMC MEP 24x7 One.
             </p>
           </div>
 
-          <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", alignItems: "center" }}>
-            <div style={{ position: "relative" }}>
-              <Search
-                size={15}
-                style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#64748b" }}
-              />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search vendor, brand, city..."
-                style={{
-                  padding: "0.55rem 0.9rem 0.55rem 2.2rem",
-                  borderRadius: "10px",
-                  border: "1px solid #cbd5e1",
-                  backgroundColor: "#ffffff",
-                  fontSize: "0.86rem",
-                  minWidth: "230px",
-                  color: "#0f172a",
-                }}
-              />
-            </div>
-            <Link
-              href="/map"
-              style={{
-                padding: "0.55rem 1rem",
-                borderRadius: "10px",
-                backgroundColor: "var(--navy)",
-                color: "#ffffff",
-                fontSize: "0.84rem",
-                fontWeight: 700,
-                textDecoration: "none",
-              }}
-            >
-              Open 3D Campus Map ↗
-            </Link>
-          </div>
+          <Link
+            href="/map"
+            style={{
+              padding: "0.58rem 1.1rem",
+              borderRadius: "10px",
+              backgroundColor: "var(--navy)",
+              color: "#ffffff",
+              fontSize: "0.84rem",
+              fontWeight: 700,
+              textDecoration: "none",
+            }}
+          >
+            Open 3D Campus Map ↗
+          </Link>
         </div>
 
         {/* Category Filter Pills */}
@@ -171,10 +118,7 @@ export default function VendorsPartnersGallery() {
               <button
                 key={cat}
                 type="button"
-                onClick={() => {
-                  setSelectedCategory(cat);
-                  setShowAll(false);
-                }}
+                onClick={() => setSelectedCategory(cat)}
                 style={{
                   padding: "0.42rem 0.9rem",
                   borderRadius: "999px",
@@ -192,129 +136,48 @@ export default function VendorsPartnersGallery() {
           })}
         </div>
 
-        {/* Clickable Logo Cards Grid */}
+        {/* Logo-Only Grid */}
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))",
             gap: "1rem",
           }}
         >
-          {displayed.map((partner) => {
-            const accent = CATEGORY_COLORS[partner.category] || "#2563eb";
-            const hasValidLogo = Boolean(partner.logo_url) && !brokenLogos[partner.id];
-
-            return (
-              <button
-                key={partner.id}
-                type="button"
-                onClick={() => setActivePartner(partner)}
-                style={{
-                  textAlign: "left",
-                  backgroundColor: "#ffffff",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "14px",
-                  padding: "1rem",
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.75rem",
-                  boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
-                  transition: "transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease",
-                }}
-              >
-                <div
-                  style={{
-                    height: "76px",
-                    borderRadius: "10px",
-                    backgroundColor: "#f8fafc",
-                    border: "1px solid #f1f5f9",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: "0.5rem",
-                    overflow: "hidden",
-                  }}
-                >
-                  {hasValidLogo ? (
-                    <img
-                      src={partner.logo_url!}
-                      alt={partner.name}
-                      onError={() => setBrokenLogos((prev) => ({ ...prev, [partner.id]: true }))}
-                      style={{ maxHeight: "56px", maxWidth: "100%", objectFit: "contain" }}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span
-                      style={{
-                        width: "44px",
-                        height: "44px",
-                        borderRadius: "12px",
-                        backgroundColor: `${accent}18`,
-                        color: accent,
-                        fontWeight: 800,
-                        fontSize: "0.95rem",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      {initials(partner.name)}
-                    </span>
-                  )}
-                </div>
-
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                    <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "#0f172a", lineHeight: 1.3 }}>
-                      {partner.name}
-                    </span>
-                    {partner.verified && <CheckCircle2 size={14} style={{ color: "#16a34a", flexShrink: 0 }} />}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "0.4rem", gap: "0.5rem" }}>
-                    <span
-                      style={{
-                        fontSize: "0.7rem",
-                        fontWeight: 700,
-                        color: accent,
-                        backgroundColor: `${accent}14`,
-                        padding: "0.18rem 0.5rem",
-                        borderRadius: "6px",
-                      }}
-                    >
-                      {partner.category}
-                    </span>
-                    <span style={{ fontSize: "0.72rem", color: "#64748b" }}>{partner.cityShort || partner.city}</span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {!showAll && !query.trim() && filtered.length > 16 && (
-          <div style={{ textAlign: "center", marginTop: "2rem" }}>
+          {displayed.map((partner) => (
             <button
+              key={partner.id}
               type="button"
-              onClick={() => setShowAll(true)}
+              title={partner.name}
+              aria-label={partner.name}
+              onClick={() => setActivePartner(partner)}
               style={{
-                padding: "0.68rem 1.5rem",
-                borderRadius: "10px",
-                border: "1px solid #cbd5e1",
                 backgroundColor: "#ffffff",
-                color: "var(--navy)",
-                fontWeight: 700,
-                fontSize: "0.88rem",
+                border: "1px solid #e2e8f0",
+                borderRadius: "14px",
+                height: "110px",
+                padding: "1rem",
                 cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
+                transition: "transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease",
               }}
             >
-              Show All {filtered.length} Verified Partners
+              <img
+                src={partner.logo_url!}
+                alt={partner.name}
+                onError={() => setBrokenLogos((prev) => ({ ...prev, [partner.id]: true }))}
+                style={{ maxHeight: "72px", maxWidth: "100%", objectFit: "contain" }}
+                loading="lazy"
+              />
             </button>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
 
-      {/* Clickable Partner / Vendor Detail Modal */}
+      {/* Clickable Partner Detail Modal */}
       {activePartner && (
         <div
           role="dialog"

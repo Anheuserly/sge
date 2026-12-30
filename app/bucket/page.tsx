@@ -1,20 +1,27 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { bucketContent } from "@/lib/content";
 
-export default function BucketPage() {
-  const [bucket, setBucket] = useState<any[]>([]);
+interface BucketItem {
+  id: string;
+  title: string;
+  media_url?: string;
+}
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("sge_bucket");
-      if (stored) {
-        setBucket(JSON.parse(stored));
-      }
-    } catch (err) {}
-  }, []);
+function readInitialBucket(): BucketItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const stored = localStorage.getItem("sge_bucket");
+    return stored ? (JSON.parse(stored) as BucketItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export default function BucketPage() {
+  const [bucket, setBucket] = useState<BucketItem[]>(readInitialBucket);
 
   const removeItem = (id: string) => {
     const updated = bucket.filter(item => item.id !== id);

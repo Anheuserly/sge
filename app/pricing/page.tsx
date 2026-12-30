@@ -1,32 +1,26 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { appLinks, pricingPlans } from "@/lib/content";
 
-export default function PricingPage() {
-  const [currency, setCurrency] = useState<"INR" | "USD">("INR");
-  const [billingCycle, setBillingCycle] = useState<"yearly" | "monthly">("yearly");
+function detectInitialCurrency(): "INR" | "USD" {
+  if (typeof window === "undefined") return "INR";
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const isIndia = tz.includes("Calcutta") || tz.includes("Kolkata") || tz.includes("Asia/Colombo");
+    if (isIndia) return "INR";
+    const lang = navigator.language || "";
+    return lang.includes("IN") ? "INR" : "USD";
+  } catch {
+    return "INR";
+  }
+}
 
-  useEffect(() => {
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-      const isIndia = tz.includes("Calcutta") || tz.includes("Kolkata") || tz.includes("Asia/Colombo");
-      if (isIndia) {
-        setCurrency("INR");
-      } else {
-        const lang = navigator.language || "";
-        if (lang.includes("IN")) {
-          setCurrency("INR");
-        } else {
-          setCurrency("USD");
-        }
-      }
-    } catch (e) {
-      setCurrency("INR");
-    }
-  }, []);
+export default function PricingPage() {
+  const [currency, setCurrency] = useState<"INR" | "USD">(detectInitialCurrency);
+  const [billingCycle, setBillingCycle] = useState<"yearly" | "monthly">("yearly");
 
   return (
     <main id="main-content" className="container mx-auto px-4 py-10" style={{ maxWidth: '1160px' }}>

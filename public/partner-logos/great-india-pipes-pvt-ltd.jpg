@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+
+  <!-- Primary SEO Meta Tags -->
+  <title>AMC MEP 24x7 One | Architecture, Construction, MEP, Fire Safety, BMS &amp; B2B Marketplace</title>
+  <meta name="title" content="AMC MEP 24x7 One | Architecture, Construction, MEP, Fire Safety, BMS &amp; B2B Marketplace">
+  <meta name="description" content="India's unified B2B platform for Architecture, Construction, Interiors, MEP Contracting, Fire Safety, BMS/IoT, Glass Facades, Storage Tanks, BOQ &amp; Tenders, and 24/7 AMC.">
+  <meta name="keywords" content="AMC MEP, MEP business directory India, verified MEP contractors, MEP business portfolio, HVAC AMC, chiller repair, VRV VRF system, electrical AMC, HT LT panel maintenance, transformer maintenance, commercial plumbing, STP WTP maintenance, fire fighting AMC, fire alarm system, fire hydrant testing, facility management, MEP products marketplace, MEP client directory, amcmep, amcmep.in">
+  <meta name="author" content="AMC MEP 24x7 One">
+  <meta name="publisher" content="AMC MEP 24x7 One">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://amcmep.in/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link rel="canonical" href="https://amcmep.in/">
+  <link rel="alternate" type="text/plain" href="https://amcmep.in/llms.txt" title="AI & LLM Discovery Directory">
+
+  <!-- Geo & Regional Tags -->
+  <meta name="geo.region" content="IN">
+  <meta name="geo.placename" content="India">
+  <meta name="language" content="English">
+
+  <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AMC MEP 24x7 One">
+  <meta property="og:url" content="https://amcmep.in/">
+  <meta property="og:title" content="AMC MEP 24x7 One | Architecture, Construction, MEP, Fire, BMS &amp; Facility Network">
+  <meta property="og:description" content="India's unified B2B platform for Architecture, Construction, Interiors, Fire Safety, HVAC, Electrical, BMS/IoT, Glass Facades, Storage Tanks, BOQ &amp; Tenders, and 24x7 AMC.">
+  <meta property="og:image" content="https://amcmep.in/icons/amcmep-og-card.jpg">
+  <meta property="og:image:secure_url" content="https://amcmep.in/icons/amcmep-og-card.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AMC MEP 24x7 One Platform">
+  <meta property="og:locale" content="en_IN">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@amcmep247">
+  <meta name="twitter:creator" content="@amcmep247">
+  <meta name="twitter:url" content="https://amcmep.in/">
+  <meta name="twitter:title" content="AMC MEP 24x7 One | Architecture, Construction, MEP, Fire, BMS &amp; Facility Network">
+  <meta name="twitter:description" content="Verified partners, product catalogs, BOQ &amp; tenders, and 24/7 AMC across Architecture, Construction, MEP, Fire Safety, BMS, Glass &amp; Industrial Storage.">
+  <meta name="twitter:image" content="https://amcmep.in/icons/amcmep-og-card.jpg">
+
+  <!-- iOS & Mobile Web App Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AMC MEP 24x7">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/Icon-512.png">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="msapplication-TileColor" content="#0F172A">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Structured Data: JSON-LD Schema for Google & Search Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["HomeAndConstructionBusiness", "HVACBusiness", "Electrician", "Plumber"],
+        "@id": "https://amcmep.in/#business",
+        "name": "AMC MEP 24x7 One",
+        "alternateName": "AMC MEP",
+        "url": "https://amcmep.in/",
+        "logo": "https://amcmep.in/icons/Icon-512.png",
+        "image": "https://amcmep.in/icons/Icon-512.png",
+        "description": "Comprehensive 24/7 MEP contracting and Annual Maintenance Contracts (AMC) covering HVAC, electrical systems, plumbing, fire fighting and facility management across commercial, industrial and residential properties.",
+        "email": "info@amcmep.in",
+        "priceRange": "₹₹",
+        "currenciesAccepted": "INR",
+        "paymentAccepted": "Cash, Credit Card, Debit Card, Net Banking, UPI",
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "00:00",
+            "closes": "23:59"
+          }
+        ],
+        "areaServed": {
+          "@type": "Country",
+          "name": "India"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "IN"
+        },
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "MEP & Facility Management Services",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "MEP Annual Maintenance Contract (AMC)",
+                "description": "Comprehensive and preventive maintenance contracts for MEP equipment in commercial buildings, factories, hospitals, and societies."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "HVAC & Chiller Maintenance",
+                "description": "Commercial air conditioning, central chillers, VRV/VRF systems, AHUs, FCUs, ducting, and cooling tower servicing."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Electrical Contracting & Maintenance",
+                "description": "HT/LT panels, substations, transformers, diesel generators (DG sets), power cabling, and energy audits."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Commercial Plumbing & Water Infrastructure",
+                "description": "Water supply piping, drainage, booster pumps, STP, WTP, plumbing sanitary fixtures, and leak detection."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Fire Fighting & Safety Protection",
+                "description": "Fire alarms, smoke detectors, hydrants, automatic sprinklers, fire extinguishers, and NOC compliance audits."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://amcmep.in/#website",
+        "name": "AMC MEP 24x7 One — Verified MEP Businesses, Client Portfolios & Marketplace",
+        "url": "https://amcmep.in/",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://amcmep.in/store?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://amcmep.in/#webapp",
+        "name": "AMC MEP 24x7 One Application",
+        "url": "https://amcmep.in/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All modern browsers, Android, iOS, Windows, macOS, Linux",
+        "browserRequirements": "Requires JavaScript. Requires HTML5.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body>
+  <!-- Instant First-Paint Branded Shell (removed on flutter-first-frame) -->
+  <div id="amcmep-splash" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0F172A;color:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-align:center;padding:24px;">
+    <img src="icons/Icon-192.png" alt="AMC MEP 24x7 One" width="72" height="72" style="border-radius:16px;margin-bottom:16px;box-shadow:0 10px 25px rgba(0,0,0,0.35);">
+    <div style="font-size:20px;font-weight:700;letter-spacing:-0.01em;">AMC MEP 24x7 One</div>
+    <div style="font-size:13px;color:#94A3B8;margin-top:6px;">Verified MEP Businesses &middot; 24/7 AMC &amp; Marketplace</div>
+    <div style="width:28px;height:28px;margin-top:20px;border:3px solid rgba(148,163,184,0.25);border-top-color:#38BDF8;border-radius:50%;animation:amcmepSpin .8s linear infinite;"></div>
+    <style>@keyframes amcmepSpin{to{transform:rotate(360deg)}}</style>
+  </div>
+  <script>
+    (function () {
+      function hideSplash() {
+        var el = document.getElementById('amcmep-splash');
+        if (el) el.remove();
+      }
+      window.addEventListener('flutter-first-frame', hideSplash, { once: true });
+      setTimeout(hideSplash, 15000);
+    })();
+  </script>
+
+  <!-- Semantic Crawler Content for Search Engine Bots (Googlebot, Bingbot, Yahoo) -->
+  <noscript>
+    <main style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; color: #1e293b;">
+      <h1>AMC MEP 24x7 One — Complete MEP, HVAC, Electrical, Plumbing & Fire Fighting AMC Services</h1>
+      <p>AMC MEP 24x7 One is India's leading platform for 24/7 MEP contracting, Annual Maintenance Contracts (AMC), and emergency repair solutions for commercial, industrial, and residential properties.</p>
+      
+      <h2>Core Engineering & Maintenance Services</h2>
+      <ul>
+        <li><strong>HVAC & Air Conditioning:</strong> Central chillers, VRV/VRF cooling, AHUs, FCUs, ducting, and cooling towers.</li>
+        <li><strong>Electrical Systems:</strong> HT/LT electrical panels, substations, DG sets, transformers, power distribution, and testing.</li>
+        <li><strong>Commercial Plumbing:</strong> Water supply piping, drainage, booster pumps, STP, WTP plants, and leak inspections.</li>
+        <li><strong>Fire Fighting & Safety:</strong> Fire alarms, smoke detectors, fire hydrants, sprinkler systems, and safety compliance.</li>
+        <li><strong>Annual Maintenance Contracts (AMC):</strong> Scheduled preventive maintenance (PPM), emergency breakdown support, and asset tracking.</li>
+        <li><strong>MEP Marketplace:</strong> Verified vendors, contractor directory, spare parts catalog, and work request matching.</li>
+      </ul>
+
+      <nav aria-label="Primary Sections">
+        <ul>
+          <li><a href="/store">MEP Store &amp; Marketplace</a></li>
+          <li><a href="/businesses">Verified MEP Businesses</a></li>
+          <li><a href="/products">MEP Products &amp; Spare Parts</a></li>
+          <li><a href="/services">MEP Services</a></li>
+          <li><a href="/amc">Annual Maintenance Contracts (AMC)</a></li>
+          <li><a href="/privacy.html">Privacy Policy</a></li>
+          <li><a href="/terms.html">Terms of Service</a></li>
+        </ul>
+      </nav>
+
+      <p>Contact Support: <a href="mailto:amcmep247@gmail.com">amcmep247@gmail.com</a> | Visit: <a href="https://amcmep.in/">https://amcmep.in/</a></p>
+    </main>
+  </noscript>
+
+  <!-- Generated by Flutter for the active SDK -->
+  <script src="flutter_bootstrap.js" async></script>
+
+  <!-- Firebase Messaging Background Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('/firebase-messaging-sw.js')
+        .then((registration) => {
+          console.log('✅ Firebase Service Worker registered:', registration.scope);
+        })
+        .catch((err) => {
+          console.warn('⚠️ Firebase Service Worker registration failed:', err);
+        });
+    }
+  </script>
+</body>
+</html>

@@ -363,11 +363,13 @@ export default function AmcMepIsometricMap() {
   const walkPitchRef = useRef<number>(-0.08);
   const keysPressedRef = useRef<Set<string>>(new Set());
   const walkModeRef = useRef(false);
-  walkModeRef.current = walkMode;
   const remoteVisitorsRef = useRef<{ id: string; name: string; role: string; x: number; y?: number; z: number }[]>([]);
   const simEnabledRef = useRef(true);
-  simEnabledRef.current = simEnabled;
-  remoteVisitorsRef.current = remoteVisitors;
+  useEffect(() => {
+    walkModeRef.current = walkMode;
+    simEnabledRef.current = simEnabled;
+    remoteVisitorsRef.current = remoteVisitors;
+  }, [walkMode, simEnabled, remoteVisitors]);
   const [labels, setLabels] = useState<{ id: string; name: string; floorNum?: number; towerId?: string; x: number; y: number }[]>([]);
   const [towerTags, setTowerTags] = useState<{ id: string; code: string; title: string; sub: string; x: number; y: number }[]>([]);
 

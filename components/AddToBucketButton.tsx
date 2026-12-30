@@ -1,6 +1,6 @@
 "use client";
 
-export default function AddToBucketButton({ product }: { product: any }) {
+export default function AddToBucketButton({ product }: { product: { id: string; title: string; media_url?: string } }) {
   const handleAdd = () => {
     const existing = JSON.parse(localStorage.getItem("sge_bucket") || "[]");
     existing.push(product);

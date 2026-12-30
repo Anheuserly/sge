@@ -29,14 +29,27 @@ async function getListings() {
   }
 }
 
+interface HomeListing {
+  id: string;
+  title: string;
+  description?: string;
+  category?: string;
+  price?: number | string;
+  currency?: string;
+  media_url?: string;
+  business_id?: string;
+  business_name?: string;
+  [key: string]: unknown;
+}
+
 export default async function HomePage() {
-  const listings = await getListings();
+  const listings = (await getListings()) as HomeListing[];
   const businessId =
     process.env.NEXT_PUBLIC_BUSINESS_ID ||
     "c8327498-66ae-4867-be53-90e644653f5c";
 
   const myListings = listings.filter(
-    (l: any) =>
+    (l) =>
       l.business_id === businessId ||
       l.business_id === "c8327498-66ae-4867-be53-90e644653f5c" ||
       l.business_id === "hmjzdn40ym_rkva9098szah9a4i" ||
@@ -44,10 +57,10 @@ export default async function HomePage() {
   );
 
   const categories = Array.from(
-    new Set(myListings.map((l: any) => l.category || "General"))
-  ) as string[];
+    new Set(myListings.map((l) => l.category || "General"))
+  );
 
-  const jsonLdProducts = myListings.map((listing: any) =>
+  const jsonLdProducts = myListings.map((listing) =>
     createProductJsonLd(listing)
   );
 
@@ -79,7 +92,7 @@ export default async function HomePage() {
           <div style={{ marginTop: "2rem" }}>
             {categories.map((category) => {
               const catListings = myListings.filter(
-                (l: any) => (l.category || "General") === category
+                (l) => (l.category || "General") === category
               );
               return (
                 <CatalogSlider
